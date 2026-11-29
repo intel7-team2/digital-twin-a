@@ -1,13 +1,13 @@
 # pil2ya · 2A 포장·출고 단독 검증본
 
-첫 라인에서 셀이 픽업 위치까지 들어오면 클램프, Pick & Place, 팔레트 네 칸 적재, 원점 복귀, 롤러스톱 하강과 팔레트 배출을 확인한 검증본이다. 첫 라인 푸셔는 단독 시연을 위한 투입 보조다. 턴테이블 포트는 씬에 연결돼 있으며 회전·재배출 시퀀스는 이 CSV의 검증 범위 밖이다.
+첫 라인에서 셀이 픽업 위치까지 들어오면 클램프, Pick & Place, 팔레트 네 칸 적재, 원점 복귀, 롤러스톱 하강과 팔레트 배출을 확인한 검증본이다. 첫 라인 푸셔는 단독 시연을 위한 투입 보조다. 11월 29일 갱신본에는 턴테이블 진입 및 회전 단계가 추가됐다. 턴테이블 연속 사이클 검증 결과는 아직 기록되지 않았다.
 
 ## 파일과 실행
 
 1. Factory I/O에서 [검증 씬](../factoryio/scenes/pil2ya_packout.factoryio)을 연다.
 2. GX Works2의 Q03UDV 프로젝트에서 [래더 CSV](../plc/pil2ya_packout.csv)를 가져와 컴파일한다. [글로벌 코멘트](../plc/pil2ya_packout_comments.csv)는 Global Device Comment로 가져온다.
 3. GX Simulator2를 시작하고 MX Component에서 해당 시뮬레이터를 가리키는 논리국을 설정한다.
-4. 저장소 루트에서 아래 명령을 실행한다. 논리국이 1번이 아니면 값을 바꾼다.
+4. [브리지 GUI](../plc/pil2ya_packout_gui.pyw)를 더블클릭하고 ON을 누른다. GUI는 논리국 1을 사용한다. 다른 논리국은 아래 명령의 번호를 바꿔 실행한다.
 5. Factory I/O Modbus TCP/IP Client를 127.0.0.1:502에 연결하고 Run을 누른다.
 
 ```powershell
@@ -34,7 +34,14 @@ python -u .\plc\pil2ya_packout_bridge.py --station 1 --trace
 
 ## 팀원 인계
 
-- AI에 작업을 넘길 때 이 문서와 함께 씬, 래더 CSV, 브리지 두 파일을 읽도록 한다. 래더 CSV와 글로벌 코멘트는 GX Works2 내보내기/가져오기 형식에 맞춘 UTF-16LE 탭 구분 파일이다. 전체 포트 순서는 브리지의 INPUTS / OUTPUTS / NUMERIC_DEVICES / TARGET_DEVICES와 씬의 ModbusTCPClient 블록으로 대조할 수 있다.
+- AI에 작업을 넘길 때 이 문서와 함께 씬, 래더 CSV, 브리지 두 파일을 읽도록 한다. [GX Works2 프로젝트](../plc/pil2ya_packout.gxw)와 [F4 입출력표](pil2ya-packout-io.html)도 함께 제공한다. 래더 CSV와 글로벌 코멘트는 GX Works2 내보내기/가져오기 형식에 맞춘 UTF-16LE 탭 구분 파일이다. 전체 포트 순서는 브리지의 INPUTS / OUTPUTS / NUMERIC_DEVICES / TARGET_DEVICES와 씬의 ModbusTCPClient 블록으로 대조할 수 있다.
 - ②에서 셀을 인계받는 경계는 M2710 셀 도착과 M2750 픽업 이송이다. 단독 시험용 색상 판정, M2551 본선 벨트, M2552 푸셔와 T1은 통합 시 ②의 구현과 중복되지 않게 분리한다.
-- ③의 후속 경계는 C400 완료와 팔레트 배출이다. 턴테이블 작업은 M2715~M2718의 위치·팔레트 센서와 M2761~M2763의 회전·롤러 명령부터 이어간다. 센서 극성과 진입·배출 방향은 씬에서 확인한 뒤 래더에 적용한다.
+- ③의 후속 경계는 C400 완료와 팔레트 배출이다. 턴테이블 작업은 M2715~M2718의 위치·팔레트 센서와 M2761~M2763의 회전·롤러 명령에서 이어간다. 센서 극성과 진입·배출 방향은 씬에서 확인한 뒤 래더에 적용한다.
 - 팀 씬과 래더에 합칠 때는 팀 태그맵과 실제 장치 소유권을 먼저 대조하고, 합의된 주소로 팀 생성 스크립트를 갱신한다. 이 검증본은 독립 실행과 비교에 사용한다.
+
+## 2026-11-29 작업 상태
+
+- Coil 8의 Before Turntable1 Sensor는 M2722이며 팔레트가 빔을 가리면 LOW다. Input 8의 remover conv stop1은 M2769다.
+- CSV는 C400 완료 시 M2533을 SET하고, M2533과 /M2722로 M2531에 진입한다. Front Limit 하강 및 0° 조건에서 M2532를 SET하고, 90°에서 M2532~M2533을 초기화한다. 연속 사이클에서는 C400이 90° 도달 전에 해제되는지 확인한다.
+- GXW 저장본이 CSV 내보내기보다 최신이다. 명령어 단위 검토는 제공된 CSV 기준이며, 최신 GXW의 변경과 일치하는지는 GX Works2에서 다시 내보내 대조한다.
+- 제공된 CSV에는 SM402의 광범위한 초기화가 남아 있다. 적용 시 BKRST M2520 K14, BKRST T1 K7, RST C400, RST M2760, RST M2781로 범위를 좁히고 브리지가 쓰는 센서와 좌표는 초기화 대상에서 제외한다.

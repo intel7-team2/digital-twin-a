@@ -2,6 +2,8 @@
 import argparse
 from pathlib import Path
 import struct
+import sys
+from threading import Thread
 
 import pil2ya_packout_transport as base
 
@@ -12,7 +14,8 @@ INPUTS = {
     "Diffuse Sensor 4": "M2510",
     "Pusher 1 (Front Limit)": "M2511", "Pusher 1 (Back Limit)": "M2512",
     "Retroreflective Sensor 0": "M2710", "Retroreflective Sensor 4": "M2711",
-    "Unused coil 8": None, "Unused coil 9": None,
+    "Before Turntable1 Sensor": "M2722",  # 0 when a pallet blocks the beam.
+    "Unused coil 9": None,
     "Pick & Place 2 (Box Detected)": "M2714",
     "Turntable 2 (Limit 0)": "M2715", "Turntable 2 (Limit 90)": "M2716",
     "Turntable 2 (Front Limit)": "M2717", "Turntable 2 (Back Limit)": "M2718",
@@ -23,7 +26,7 @@ OUTPUTS = {
     "Belt Conveyor (6m) 17": "M2750", "Emitter 3 (Emit)": "M2751",
     "Roller Conveyor (4m) 3": "M2752", "Roller Conveyor (6m) 2": "M2753",
     "Roller Stop 0": "M2768",
-    "Unused input 8": None, "Unused input 9": None, "Unused input 10": None,
+    "remover conv stop1": "M2769", "Unused input 9": None, "Unused input 10": None,
     "Unused input 11": None, "Unused input 12": None,
     "Pick & Place 2 (Grab)": "M2760", "Turntable 2 Turn": "M2761",
     "Turntable 2 Roll (+)": "M2762", "Turntable 2 Roll (-)": "M2763",
@@ -86,6 +89,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--station", type=int, default=1)
     parser.add_argument("--trace", action="store_true")
+    parser.add_argument('--stop-on-stdin', action='store_true', help=argparse.SUPPRESS)
     args = parser.parse_args()
     folder = Path(__file__).resolve().parent.parent
     scene = folder / "factoryio" / "scenes" / "pil2ya_packout.factoryio"
@@ -99,6 +103,13 @@ def main():
             inputs.extend((*NUMERIC_DEVICES, READY, ARM))
             mx.write(inputs, [0] * len(inputs))
             print(f"MX station {args.station} connected. Listening on 127.0.0.1:502.", flush=True)
+            if args.stop_on_stdin:
+                def stop_on_input():
+                    sys.stdin.readline()
+                    server.stop_requested.set()
+                    server.shutdown()
+
+                Thread(target=stop_on_input, daemon=True).start()
             server.serve_forever()
     except KeyboardInterrupt:
         pass

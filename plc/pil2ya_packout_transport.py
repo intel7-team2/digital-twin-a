@@ -7,6 +7,7 @@ import socketserver
 import struct
 import subprocess
 import time
+from threading import Event
 
 # Use the installed Mitsubishi 32-bit ACT control for direct PLC device addresses.
 # JSON lines keep the CLR and the logical station open for the life of the bridge.
@@ -130,7 +131,7 @@ class ModbusBridge(socketserver.StreamRequestHandler):
         self.connected_at = time.monotonic()
         print("Factory I/O connected.", flush=True)
         try:
-            while header := self.rfile.read(7):
+            while not self.server.stop_requested.is_set() and (header := self.rfile.read(7)):
                 if len(header) != 7:
                     break
                 transaction, protocol, length, unit = struct.unpack(">HHHB", header)
@@ -231,3 +232,7 @@ class ModbusBridge(socketserver.StreamRequestHandler):
 
 class LocalServer(socketserver.TCPServer):
     allow_reuse_address = True
+
+    def __init__(self, *args, **kwargs):
+        self.stop_requested = Event()
+        super().__init__(*args, **kwargs)
