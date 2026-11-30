@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Cellect 2A 역할② 합류 · 분류 · 재측정 I/O 표 (2026/11/30)</title>
+<style>
+  :root {
+    --bg: #0f172a; --panel: #1e293b; --dark: #0b1220; --line: #334155;
+    --txt: #f1f5f9; --muted: #94a3b8; --blue: #38bdf8; --green: #4ade80;
+    --amber: #fbbf24; --purple: #a78bfa;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--txt); font-family: "Malgun Gothic", "Apple SD Gothic Neo", sans-serif; line-height: 1.5; }
+  .wrap { max-width: 1280px; margin: 0 auto; padding: 20px; }
+  .header {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
+    padding: 18px 22px; margin-bottom: 16px;
+  }
+  .header h1 { margin: 0 0 6px; font-size: 21px; color: var(--blue); }
+  .sub { font-size: 13px; color: var(--muted); }
+  .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+  .tab {
+    cursor: pointer; background: var(--panel); color: var(--muted); border: 1px solid var(--line);
+    padding: 9px 16px; border-radius: 9px; font-weight: 700; font-size: 13px;
+  }
+  .tab.active { background: #0284c7; color: #fff; border-color: var(--blue); }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 18px; margin-bottom: 14px; }
+  .card h2 { margin: 0 0 12px; font-size: 16px; color: #7dd3fc; }
+  .note {
+    background: #172554; border: 1px solid #3b82f6; border-radius: 10px;
+    padding: 12px 15px; margin-bottom: 14px; font-size: 13px; color: #e0f2fe;
+  }
+  .note strong { color: #fde047; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; margin-bottom: 14px; }
+  th, td { border-bottom: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top; }
+  th { background: var(--dark); color: #7dd3fc; position: sticky; top: 0; }
+  .mono { font-family: Consolas, "D2Coding", monospace; }
+  .filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; align-items: center; }
+  select, input[type="text"] {
+    background: var(--dark); color: var(--txt); border: 1px solid var(--line);
+    padding: 7px 10px; border-radius: 8px; font-size: 13px;
+  }
+  .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+  .pX { background: #0369a1; color: #e0f2fe; }
+  .pY { background: #15803d; color: #dcfce7; }
+  .pM { background: #7e22ce; color: #f3e8ff; }
+  .pD { background: #b45309; color: #fef3c7; }
+  .pTC { background: #be123c; color: #ffe4e6; }
+  pre.il {
+    margin: 6px 0 0; background: #020617; border: 1px solid var(--line); border-radius: 8px;
+    padding: 10px 12px; font-family: Consolas, "D2Coding", monospace; font-size: 12px; color: #a5f3fc;
+    overflow-x: auto; white-space: pre;
+  }
+  .rung { background: var(--dark); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; margin-bottom: 12px; }
+  .rung-title { font-weight: 700; color: #7dd3fc; font-size: 14px; margin-bottom: 4px; }
+  .rung-desc { font-size: 12px; color: #fde68a; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="header">
+    <h1>Cellect 2A 역할② 합류 · 분류 · 재측정 I/O 표 (2026/11/30 검증본)</h1>
+    <div class="sub">
+      GX Works2 (Q03UDE) · GX Simulator2 · Zone2BridgeV2 (Modbus TCP 127.0.0.1:502 ↔ MX Component 국번 1) · Factory I/O (role2_sorter.factoryio)
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" data-tab="IO">① Factory I/O Modbus 매핑 &amp; 실행 순서</button>
+    <button class="tab" data-tab="CMT">② 전체 디바이스 코멘트 검색 (102개)</button>
+    <button class="tab" data-tab="LADDER">③ 10렁 래더 요약 (IL)</button>
+  </div>
+
+  <div id="tabIO" class="card">
+    <div class="note">
+      <strong>Modbus TCP 설정:</strong> Driver = <code>Modbus TCP/IP Client</code> · Host = <code>127.0.0.1</code> · Port = <code>502</code> · Slave ID = <code>1</code> · Read Digital = <code>Inputs</code> · Read Register = <code>Input Registers</code> · Scale = <code>1</code><br />
+      <strong>비전 설정:</strong> 상단 <code>Vision Sensor 11 (ID)</code> · MC5 입구 비전 · MC5 출구 비전 3대 모두 <code>All ID</code> 모드 (강제고정 해제 확인)
+    </div>
+
+    <h2>1. 센서 및 비전 입력 (Factory I/O → PLC)</h2>
+    <table>
+      <thead>
+        <tr><th style="width:140px;">구분</th><th style="width:145px;">Modbus 핀</th><th style="width:115px;">PLC 주소</th><th style="width:230px;">Factory I/O 태그</th><th>역할</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>센서</td><td class="mono">Coil 0</td><td class="mono">X1100</td><td class="mono">DS_A</td><td>A 등급 분기 앞 Diffuse 센서</td></tr>
+        <tr><td>센서</td><td class="mono">Coil 1</td><td class="mono">X1101</td><td class="mono">DS_B</td><td>B 등급 분기 앞 Diffuse 센서</td></tr>
+        <tr><td>센서</td><td class="mono">Coil 2</td><td class="mono">X1102</td><td class="mono">DS_C</td><td>C 등급 분기 앞 Diffuse 센서</td></tr>
+        <tr><td>센서</td><td class="mono">Coil 3</td><td class="mono">X1103</td><td class="mono">DS_1</td><td>하단 NG Pivot 앞 Diffuse 센서</td></tr>
+        <tr><td>센서</td><td class="mono">Coil 4</td><td class="mono">X1104</td><td class="mono">DS_2</td><td>재측정 입구 R1 앞 Diffuse 센서 (하강 엣지 E1 발사)</td></tr>
+        <tr><td>비전 (All ID)</td><td class="mono">Holding Reg 0</td><td class="mono">D2030</td><td class="mono">Vision Sensor 11 (ID)</td><td>상단 진입 셀 ID 판독 · 등급 주입 및 재합류 ID 복원 트리거</td></tr>
+        <tr><td>비전 (All ID)</td><td class="mono">Holding Reg 1</td><td class="mono">D2031</td><td class="mono">MC5 입구 비전 (R1 앞)</td><td>재측정 진입 셀 원래 ID FIFO 적재</td></tr>
+        <tr><td>비전 (All ID)</td><td class="mono">Holding Reg 2</td><td class="mono">D2032</td><td class="mono">MC5 출구 비전 (MC5 뒤)</td><td>재생성된 새 물리 ID 에 원래 ID 승계</td></tr>
+      </tbody>
+    </table>
+
+    <h2>2. 액추에이터 및 컨베이어 출력 (PLC → Factory I/O)</h2>
+    <table>
+      <thead>
+        <tr><th style="width:140px;">구분</th><th style="width:145px;">Modbus 핀</th><th style="width:115px;">PLC 주소</th><th style="width:230px;">Factory I/O 태그</th><th>역할</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>분기 Turn</td><td class="mono">Input 0</td><td class="mono">Y1100</td><td class="mono">Pivot Arm Sorter 1 Turn</td><td>A 분기 Turn (코드 1 · T300 K17 = 1.7초)</td></tr>
+        <tr><td>분기 Turn</td><td class="mono">Input 1</td><td class="mono">Y1101</td><td class="mono">Pivot Arm Sorter 2 Turn</td><td>B 분기 Turn (코드 2 · T301 K17 = 1.7초)</td></tr>
+        <tr><td>분기 Turn</td><td class="mono">Input 2</td><td class="mono">Y1102</td><td class="mono">Pivot Arm Sorter 3 Turn</td><td>C 분기 Turn (코드 3 · T302 K17 = 1.7초)</td></tr>
+        <tr><td>분기 Turn</td><td class="mono">Input 3</td><td class="mono">Y1103</td><td class="mono">Pivot Arm Sorter 0 Turn</td><td>하단 NG 분기 Turn (코드 9 · T303 K17 = 1.7초)</td></tr>
+        <tr><td>핵심 상시</td><td class="mono">Input 4</td><td class="mono">Y1104</td><td class="mono">Pivot Arm Sorter 0 Belt (+)</td><td>하단 NG Pivot 벨트 상시 ON</td></tr>
+        <tr><td>예비</td><td class="mono">Input 5</td><td class="mono">Y1105</td><td class="mono">(미연결)</td><td>예비 출력</td></tr>
+        <tr><td>재측정 펄스</td><td class="mono">Input 6</td><td class="mono">Y1106</td><td class="mono">E1</td><td>재측정용 Emitter (T304 K5 = 0.5초)</td></tr>
+        <tr><td>핵심 상시</td><td class="mono">Input 7</td><td class="mono">Y1107</td><td class="mono">R1</td><td>재측정 입구 Remover 상시 ON</td></tr>
+        <tr><td>핵심 상시</td><td class="mono">Input 8</td><td class="mono">Y1108</td><td class="mono">R2</td><td>최종 NG 폐기 Remover 상시 ON</td></tr>
+        <tr><td>재측정 MC5</td><td class="mono">Input 9</td><td class="mono">Y1109</td><td class="mono">Machining Center 5 (Start)</td><td>MC5 가동 Start 상시 ON</td></tr>
+        <tr><td>재측정 MC5</td><td class="mono">Input 10</td><td class="mono">Y110A</td><td class="mono">Machining Center 5 (Produce Lids)</td><td>MC5 Lid / Base 모드 (M2510 연동)</td></tr>
+        <tr><td>재측정 MC5</td><td class="mono">Input 11</td><td class="mono">Y110B</td><td class="mono">Machining Center 5 (Reset)</td><td>운전 시작 시 초기 Reset 0.5초 (T305 K5)</td></tr>
+        <tr><td>벨트 1그룹</td><td class="mono">Input 16 ~ 27</td><td class="mono">Y1110 ~ Y111B</td><td class="mono">c1 ~ c12</td><td>컨베이어 1그룹 일괄 ON/OFF (K4Y1110)</td></tr>
+        <tr><td>벨트 2그룹</td><td class="mono">Input 32 ~ 42</td><td class="mono">Y1120 ~ Y112A</td><td class="mono">c17 ~ c27</td><td>컨베이어 2그룹 일괄 ON/OFF (K4Y1120)</td></tr>
+        <tr><td>벨트 3그룹</td><td class="mono">Input 48 ~ 50</td><td class="mono">Y1130 ~ Y1132</td><td class="mono">Pivot Arm Sorter 1/2/3 Belt (+)</td><td>A / B / C Pivot 벨트 일괄 ON/OFF (K4Y1130)</td></tr>
+        <tr><td>벨트 3그룹</td><td class="mono">Input 51 ~ 54</td><td class="mono">Y1133 ~ Y1136</td><td class="mono">c13 ~ c16</td><td>컨베이어 3그룹 일괄 ON/OFF (K4Y1130)</td></tr>
+      </tbody>
+    </table>
+
+    <h2>3. 브리지 자동 기록 ID 추적 레지스터 (D2579 ~ D2587)</h2>
+    <table>
+      <thead>
+        <tr><th style="width:140px;">PLC 주소</th><th>자동 기록 내용 (정지 M2501=0 시 자동 0 초기화)</th></tr>
+      </thead>
+      <tbody>
+        <tr><td class="mono">D2579</td><td>재측정 입구 (R1 앞) 에서 읽은 원래 셀 ID</td></tr>
+        <tr><td class="mono">D2580</td><td>MC5 출구에서 승계 부여된 원래 셀 ID</td></tr>
+        <tr><td class="mono">D2581</td><td>MC5 출구에서 새로 생성된 물리 ID</td></tr>
+        <tr><td class="mono">D2582</td><td>해당 셀의 재측정 누적 횟수</td></tr>
+        <tr><td class="mono">D2583</td><td>현재 재측정 구간 대기 큐 개수 (RWQ)</td></tr>
+        <tr><td class="mono">D2584</td><td>A 등급 분류 완료 셀 원래 ID</td></tr>
+        <tr><td class="mono">D2585</td><td>B 등급 분류 완료 셀 원래 ID</td></tr>
+        <tr><td class="mono">D2586</td><td>C 등급 분류 완료 셀 원래 ID</td></tr>
+        <tr><td class="mono">D2587</td><td>NG 최종 분기 완료 셀 원래 ID</td></tr>
+      </tbody>
+    </table>
+
+    <h2>4. 단독 시운전 실행 순서 및 조작키</h2>
+    <table>
+      <thead>
+        <tr><th style="width:120px;">단계</th><th>내용</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>1단계</strong></td><td>GX Works2 에서 <code>plc/role2/zone2_sorter.gxw</code> 열기 → <code>Debug &gt; Start/Stop Simulation</code> (RUN 초록불)</td></tr>
+        <tr><td><strong>2단계</strong></td><td><code>plc/role2/run_zone2_v2.bat</code> 더블클릭 → <code>[PLC 연결 성공]</code> 및 <code>127.0.0.1:502</code> 대기 확인</td></tr>
+        <tr><td><strong>3단계</strong></td><td>Factory I/O 에서 <code>factoryio/scenes/role2_sorter.factoryio</code> 열기 → <code>Drivers (F4) &gt; CONNECT</code> → <code>Play (▶)</code></td></tr>
+        <tr><td><strong>4단계</strong></td><td>브리지 콘솔 키: <code>1</code>(M2699 운전) · <code>2</code>(M2508 분기억제) · <code>3</code>(M2510 Lid/Base) · <code>4</code>(M2507 E1 1발) · <code>5</code>(등급 주입 모드 전환) · <code>6</code>(수동 1건 주입) · <code>7</code>(M2509 카운터 리셋) · <code>Q</code>(안전 종료)</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div id="tabCMT" class="card hidden">
+    <div class="filters">
+      <select id="selCat">
+        <option value="ALL">전체 디바이스 (102개)</option>
+        <option value="X">입력 X (X1100 ~ X1104)</option>
+        <option value="Y">출력 Y (Y1100 ~ Y1136)</option>
+        <option value="M">내부 M (M2501 ~ M2699)</option>
+        <option value="D">데이터 D (D2030 ~ D2595)</option>
+        <option value="TC">타이머 / 카운터 (T300 ~ T305, C300 ~ C302)</option>
+      </select>
+      <input id="txtQ" type="text" placeholder="주소 또는 설명 검색 (예: Y1130, D2584, Pivot)" style="width:280px;" />
+    </div>
+    <div style="overflow-x:auto; max-height:620px;">
+      <table>
+        <thead>
+          <tr><th style="width:90px;">구분</th><th style="width:120px;">디바이스</th><th>GX Works2 Device Comment</th></tr>
+        </thead>
+        <tbody id="cmtBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div id="tabLADDER" class="card hidden">
+    <h2>②번 구역 10렁 래더 구조 (Q03UDE · IL 요약)</h2>
+    <div id="ladderRoot"></div>
+  </div>
+</div>
+
+<script>
+const CMTS = [
+  ['X','X1100','A분기 앞 Diffuse DS_A'],['X','X1101','B분기 앞 Diffuse DS_B'],['X','X1102','C분기 앞 Diffuse DS_C'],
+  ['X','X1103','하단 NG앞 Diffuse DS_1'],['X','X1104','재측정 R1앞 Diffuse DS_2'],
+  ['Y','Y1100','Pivot 1 Turn A분기(코드1)'],['Y','Y1101','Pivot 2 Turn B분기(코드2)'],['Y','Y1102','Pivot 3 Turn C분기(코드3)'],
+  ['Y','Y1103','Pivot 0 Turn NG분기(코드9)'],['Y','Y1104','Pivot 0 Belt(+) 상시'],['Y','Y1105','예비 출력(미연결)'],
+  ['Y','Y1106','재측정 Emitter E1'],['Y','Y1107','재측정입구 Remover R1'],['Y','Y1108','NG폐기출구 Remover R2'],
+  ['Y','Y1109','MC5 가동 Start'],['Y','Y110A','MC5 Lid모드 ProduceLids'],['Y','Y110B','MC5 리셋 Reset'],
+  ['Y','Y1110','컨베이어 c1 (1그룹 시작)'],['Y','Y1111','컨베이어 c2'],['Y','Y1112','컨베이어 c3'],['Y','Y1113','컨베이어 c4'],
+  ['Y','Y1114','컨베이어 c5'],['Y','Y1115','컨베이어 c6'],['Y','Y1116','컨베이어 c7'],['Y','Y1117','컨베이어 c8'],
+  ['Y','Y1118','컨베이어 c9'],['Y','Y1119','컨베이어 c10'],['Y','Y111A','컨베이어 c11'],['Y','Y111B','컨베이어 c12'],
+  ['Y','Y1120','컨베이어 c17 (2그룹 시작)'],['Y','Y1121','컨베이어 c18'],['Y','Y1122','컨베이어 c19'],['Y','Y1123','컨베이어 c20'],
+  ['Y','Y1124','컨베이어 c21'],['Y','Y1125','컨베이어 c22'],['Y','Y1126','컨베이어 c23'],['Y','Y1127','컨베이어 c24'],
+  ['Y','Y1128','컨베이어 c25'],['Y','Y1129','컨베이어 c26'],['Y','Y112A','컨베이어 c27'],
+  ['Y','Y1130','Pivot 1 Belt(+) (3그룹)'],['Y','Y1131','Pivot 2 Belt(+) 상시'],['Y','Y1132','Pivot 3 Belt(+) 상시'],
+  ['Y','Y1133','컨베이어 c13'],['Y','Y1134','컨베이어 c14'],['Y','Y1135','컨베이어 c15'],['Y','Y1136','컨베이어 c16'],
+  ['M','M2501','2구역 실가동 플래그'],['M','M2507','Emitter E1 초기 수동1발'],['M','M2508','단독씬 분기억제 스위치'],
+  ['M','M2509','카운터 리셋 스위치'],['M','M2510','MC5 Lid(ON) Base(OFF)'],
+  ['M','M2523','ZoneA Pop 1스캔펄스'],['M','M2527','ZoneB Pop 1스캔펄스'],['M','M2529','ZoneC Pop 1스캔펄스'],
+  ['M','M2530','Pivot A 1.7초 유지래치'],['M','M2531','Pivot B 1.7초 유지래치'],['M','M2532','Pivot C 1.7초 유지래치'],
+  ['M','M2535','Pivot NG 1.7초 유지래치'],['M','M2538','Emitter E1 0.5초 래치'],['M','M2539','MC5 초기Reset 0.5초래치'],
+  ['M','M2544','등급코드 도착 트리거'],['M','M2545','등급코드 수신 1스캔펄스'],['M','M2547','재측정 통과 1스캔펄스'],
+  ['M','M2548','NG폐기 카운트 1스캔펄스'],['M','M2699','2구역 단독테스트 운전'],
+  ['D','D2030','상단 Vision 11 All ID'],['D','D2031','MC5입구 Vision All ID'],['D','D2032','MC5출구 Vision All ID'],
+  ['D','D2500','ZoneA FIFO 저장개수'],['D','D2501','ZoneA FIFO 선두등급'],['D','D2519','ZoneA 마지막 Pop등급'],
+  ['D','D2520','ZoneB FIFO 저장개수'],['D','D2521','ZoneB FIFO 선두등급'],['D','D2539','ZoneB 마지막 Pop등급'],
+  ['D','D2540','ZoneC FIFO 저장개수'],['D','D2541','ZoneC FIFO 선두등급'],['D','D2559','ZoneC 마지막 Pop등급'],
+  ['D','D2560','Sorter 대기코드(5재측 9NG)'],['D','D2561','수신 등급코드 1/2/3/5/9'],['D','D2564','복사 등급코드 1/2/3/5/9'],
+  ['D','D2579','재측정 입구 원래 셀 ID'],['D','D2580','MC5 출구 승계 원래 ID'],['D','D2581','MC5 출구 새 물리 ID'],
+  ['D','D2582','재측정 누적 횟수'],['D','D2583','재측정 대기 큐 개수'],
+  ['D','D2584','A 분류 완료 셀 원래 ID'],['D','D2585','B 분류 완료 셀 원래 ID'],
+  ['D','D2586','C 분류 완료 셀 원래 ID'],['D','D2587','NG 분기 완료 셀 원래 ID'],
+  ['D','D2593','ZoneA Pop 임시등급'],['D','D2594','ZoneB Pop 임시등급'],['D','D2595','ZoneC Pop 임시등급'],
+  ['TC','T300','Pivot A 1.7초 타이머'],['TC','T301','Pivot B 1.7초 타이머'],['TC','T302','Pivot C 1.7초 타이머'],
+  ['TC','T303','Pivot NG 1.7초 타이머'],['TC','T304','Emitter E1 0.5초 타이머'],['TC','T305','MC5 Reset 0.5초 타이머'],
+  ['TC','C300','2구역 수신 총 셀수량'],['TC','C301','재측정 통과 수량'],['TC','C302','NG 폐기 분기수량']
+];
+
+const RUNGS = [
+  ['Rung 01','단독 운전 (M2699 → M2501) 및 가동 시 MC5 초기 Reset 0.5초 (T305)','추후 팀 합본 시 M2699 아래에 OR M2000 병렬 추가',
+   'LD M2699\nOUT M2501\nLDP M2501\nSET M2539\nLD M2539\nOUT T305 K5\nLD T305\nRST M2539'],
+  ['Rung 02','상시 설비 (Y1104 ~ Y110B) 및 벨트 3그룹 일괄 구동 (K4Y1110 / K4Y1120 / K4Y1130)','Input 16 ~ 54 컨베이어 및 Pivot 1/2/3 벨트 일괄 ON/OFF',
+   'LD M2501\nOUT Y1104\nOUT Y1105\nOUT Y1107\nOUT Y1108\nOUT Y1109\nLD M2510\nOUT Y110A\nLD M2539\nOUT Y110B\nLD M2501\nMOV HFFFF K4Y1110\nMOV HFFFF K4Y1120\nMOV HFFFF K4Y1130\nLDI M2501\nMOV K0 K4Y1110\nMOV K0 K4Y1120\nMOV K0 K4Y1130'],
+  ['Rung 03','정지 (/M2501) 시 FIFO 60워드 · 대기코드 · 래치 자동 초기화 및 카운터 리셋 (M2509)','정지 시 D2500 ~ D2559, D2560, D2564 및 출력 래치 6개 클리어',
+   'LDI M2501\nFMOV K0 D2500 K60\nMOV K0 D2560\nMOV K0 D2564\nRST M2530\nRST M2531\nRST M2532\nRST M2535\nRST M2538\nRST M2539\nLD M2509\nRST C300\nRST C301\nRST C302'],
+  ['Rung 04','등급 코드 (1/2/3/5/9) 수신 → Zone A FIFO (D2500) 적재 및 C300 카운트','추후 팀 합본 시 ①번 측정기 출구 등급 주소 연결',
+   'LD M2501\nANDP M2544\nOUT M2545\nLD M2545\nMOV D2561 D2564\nLD M2545\nAND> D2564 K0\nAND< D2500 K18\nFIFWP D2564 D2500\nLD M2545\nAND> D2564 K0\nOUT C300 K9999'],
+  ['Rung 05','Zone A (DS_A, X1100): 코드 1 → Pivot A (M2530), 그 외 Zone B (D2520) 승계','M2508 ON 시 분기 억제 및 통과',
+   'LD M2501\nANDP X1100\nAND> D2500 K0\nOUT M2523\nLD M2523\nFIFRP D2593 D2500\nMOV D2593 D2519\nLD M2523\nAND= D2593 K1\nANI M2508\nSET M2530\nLD M2523\nLD<> D2593 K1\nOR M2508\nANB\nAND< D2520 K18\nFIFWP D2593 D2520'],
+  ['Rung 06','Zone B (DS_B, X1101): 코드 2 → Pivot B (M2531), 그 외 Zone C (D2540) 승계','M2508 ON 시 분기 억제 및 통과',
+   'LD M2501\nANDP X1101\nAND> D2520 K0\nOUT M2527\nLD M2527\nFIFRP D2594 D2520\nMOV D2594 D2539\nLD M2527\nAND= D2594 K2\nANI M2508\nSET M2531\nLD M2527\nLD<> D2594 K2\nOR M2508\nANB\nAND< D2540 K18\nFIFWP D2594 D2540'],
+  ['Rung 07','Zone C (DS_C, X1102): 코드 3 → Pivot C (M2532), 그 외 하단 Sorter (D2560) 전달','코드 5(재측정) 또는 9(NG) 를 하단으로 인계',
+   'LD M2501\nANDP X1102\nAND> D2540 K0\nOUT M2529\nLD M2529\nFIFRP D2595 D2540\nMOV D2595 D2559\nLD M2529\nAND= D2595 K3\nANI M2508\nSET M2532\nLD M2529\nLD<> D2595 K3\nOR M2508\nANB\nMOV D2595 D2560'],
+  ['Rung 08','Pivot A / B / C Turn 출력 (Y1100 ~ Y1102) 및 1.7초 유지 타이머 (T300 ~ T302)','K17 = 1.7초 유지 후 자동 원복',
+   'LD M2530\nOUT T300 K17\nOUT Y1100\nLD T300\nRST M2530\nLD M2531\nOUT T301 K17\nOUT Y1101\nLD T301\nRST M2531\nLD M2532\nOUT T302 K17\nOUT Y1102\nLD T302\nRST M2532'],
+  ['Rung 09','하단 NG 분기 (DS_1, X1103): 코드 9 → Pivot 0 (Y1103, 1.7초) · 코드 5 → 직진 (MC5)','NG 분기 시 C302 카운트',
+   'LD M2501\nANDP X1103\nAND= D2560 K9\nSET M2535\nOUT M2548\nLD M2501\nANDP X1103\nMOV K0 D2560\nLD M2535\nOUT T303 K17\nOUT Y1103\nLD T303\nRST M2535\nLD M2548\nOUT C302 K9999'],
+  ['Rung 10','재측정 입구 하강 (↓X1104) 또는 수동 1발 (↑M2507) → E1 (Y1106, 0.5초) 및 C301 카운트','R1 통과 완료 시 E1 에서 새 원자재 발사 → MC5 진입',
+   'LD M2501\nANDF X1104\nOUT M2547\nLD M2547\nOUT C301 K9999\nLD M2501\nLD M2547\nORP M2507\nANB\nSET M2538\nLD M2538\nOUT T304 K5\nOUT Y1106\nLD T304\nRST M2538\nEND']
+];
+
+function renderComments() {
+  const cat = document.getElementById('selCat').value;
+  const q = document.getElementById('txtQ').value.trim().toLowerCase();
+  const body = document.getElementById('cmtBody');
+  body.innerHTML = '';
+  CMTS.filter(([c, d, t]) => {
+    if (cat !== 'ALL' && c !== cat) return false;
+    if (q && !(d.toLowerCase().includes(q) || t.toLowerCase().includes(q))) return false;
+    return true;
+  }).forEach(([c, d, t]) => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td><span class="pill p${c}">${c}</span></td><td class="mono">${d}</td><td>${t}</td>`;
+    body.appendChild(tr);
+  });
+}
+
+function renderLadder() {
+  const root = document.getElementById('ladderRoot');
+  root.innerHTML = '';
+  RUNGS.forEach(([id, title, desc, il]) => {
+    const div = document.createElement('div');
+    div.className = 'rung';
+    div.innerHTML = `<div class="rung-title">${id} · ${title}</div><div class="rung-desc">${desc}</div><pre class="il">${il}</pre>`;
+    root.appendChild(div);
+  });
+}
+
+document.querySelectorAll('.tab').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const t = btn.dataset.tab;
+    ['IO', 'CMT', 'LADDER'].forEach(k => {
+      document.getElementById('tab' + k).classList.toggle('hidden', k !== t);
+    });
+  });
+});
+document.getElementById('selCat').addEventListener('change', renderComments);
+document.getElementById('txtQ').addEventListener('input', renderComments);
+renderComments();
+renderLadder();
+</script>
+</body>
+</html>

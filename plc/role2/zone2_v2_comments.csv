@@ -1,0 +1,103 @@
+﻿Device,Comment
+X1100,A분기 앞 Diffuse DS_A
+X1101,B분기 앞 Diffuse DS_B
+X1102,C분기 앞 Diffuse DS_C
+X1103,하단 NG앞 Diffuse DS_1
+X1104,재측정 R1앞 Diffuse DS_2
+Y1100,Pivot 1 Turn A분기(코드1)
+Y1101,Pivot 2 Turn B분기(코드2)
+Y1102,Pivot 3 Turn C분기(코드3)
+Y1103,Pivot 0 Turn NG분기(코드9)
+Y1104,Pivot 0 Belt(+) 상시
+Y1105,예비 출력(미연결)
+Y1106,재측정 Emitter E1
+Y1107,재측정입구 Remover R1
+Y1108,NG폐기출구 Remover R2
+Y1109,MC5 가동 Start
+Y110A,MC5 Lid모드 ProduceLids
+Y110B,MC5 리셋 Reset
+Y1110,컨베이어 c1 (1그룹 시작)
+Y1111,컨베이어 c2
+Y1112,컨베이어 c3
+Y1113,컨베이어 c4
+Y1114,컨베이어 c5
+Y1115,컨베이어 c6
+Y1116,컨베이어 c7
+Y1117,컨베이어 c8
+Y1118,컨베이어 c9
+Y1119,컨베이어 c10
+Y111A,컨베이어 c11
+Y111B,컨베이어 c12
+Y1120,컨베이어 c17 (2그룹 시작)
+Y1121,컨베이어 c18
+Y1122,컨베이어 c19
+Y1123,컨베이어 c20
+Y1124,컨베이어 c21
+Y1125,컨베이어 c22
+Y1126,컨베이어 c23
+Y1127,컨베이어 c24
+Y1128,컨베이어 c25
+Y1129,컨베이어 c26
+Y112A,컨베이어 c27
+Y1130,Pivot 1 Belt(+) (3그룹)
+Y1131,Pivot 2 Belt(+) 상시
+Y1132,Pivot 3 Belt(+) 상시
+Y1133,컨베이어 c13
+Y1134,컨베이어 c14
+Y1135,컨베이어 c15
+Y1136,컨베이어 c16
+M2501,2구역 실가동 플래그
+M2507,Emitter E1 초기 수동1발
+M2508,단독씬 분기억제 스위치
+M2509,카운터 리셋 스위치
+M2510,MC5 Lid(ON) Base(OFF)
+M2523,ZoneA Pop 1스캔펄스
+M2527,ZoneB Pop 1스캔펄스
+M2529,ZoneC Pop 1스캔펄스
+M2530,Pivot A 1.7초 유지래치
+M2531,Pivot B 1.7초 유지래치
+M2532,Pivot C 1.7초 유지래치
+M2535,Pivot NG 1.7초 유지래치
+M2538,Emitter E1 0.5초 래치
+M2539,MC5 초기Reset 0.5초래치
+M2544,등급코드 도착 트리거
+M2545,등급코드 수신 1스캔펄스
+M2547,재측정 통과 1스캔펄스
+M2548,NG폐기 카운트 1스캔펄스
+M2699,2구역 단독테스트 운전
+D2030,상단 Vision 11 All ID
+D2031,MC5입구 Vision All ID
+D2032,MC5출구 Vision All ID
+D2500,ZoneA FIFO 저장개수
+D2501,ZoneA FIFO 선두등급
+D2519,ZoneA 마지막 Pop등급
+D2520,ZoneB FIFO 저장개수
+D2521,ZoneB FIFO 선두등급
+D2539,ZoneB 마지막 Pop등급
+D2540,ZoneC FIFO 저장개수
+D2541,ZoneC FIFO 선두등급
+D2559,ZoneC 마지막 Pop등급
+D2560,Sorter 대기코드(5재측 9NG)
+D2561,수신 등급코드 1/2/3/5/9
+D2564,복사 등급코드 1/2/3/5/9
+D2579,재측정 입구 원래 셀 ID
+D2580,MC5 출구 승계 원래 ID
+D2581,MC5 출구 새 물리 ID
+D2582,재측정 누적 횟수
+D2583,재측정 대기 큐 개수
+D2584,A 분류 완료 셀 원래 ID
+D2585,B 분류 완료 셀 원래 ID
+D2586,C 분류 완료 셀 원래 ID
+D2587,NG 분기 완료 셀 원래 ID
+D2593,ZoneA Pop 임시등급
+D2594,ZoneB Pop 임시등급
+D2595,ZoneC Pop 임시등급
+T300,Pivot A 1.7초 타이머
+T301,Pivot B 1.7초 타이머
+T302,Pivot C 1.7초 타이머
+T303,Pivot NG 1.7초 타이머
+T304,Emitter E1 0.5초 타이머
+T305,MC5 Reset 0.5초 타이머
+C300,2구역 수신 총 셀수량
+C301,재측정 통과 수량
+C302,NG 폐기 분기수량
