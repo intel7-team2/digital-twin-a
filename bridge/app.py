@@ -5,6 +5,7 @@ import logging
 
 from . import __version__
 from .alarms import AlarmMonitor
+from .collect import Collector
 from .core import Engine
 from .drivers import make_driver
 from .fio import FioServer
@@ -48,9 +49,12 @@ class Bridge:
         if hmi.get("enabled"):
             gateway = HmiGateway(self.engine, self.desk, hmi, self.fio, self.heartbeat, self.alarms)
             self.mc = McServer(hmi.get("host", "127.0.0.1"), int(hmi.get("port", 5010)), gateway)
+        col = cfg.get("collector", {})
+        self.collector = Collector(self.engine, col, self.line, self.alarms, self.desk) if col.get("enabled") else None
         live = cfg.get("live")
         self.live = LiveApi(self.engine, live, self.line, self.fio, self.heartbeat, cfg.get("compat"),
-                            desk=self.desk, mc=self.mc, alarms=self.alarms) if live else None
+                            desk=self.desk, mc=self.mc, alarms=self.alarms,
+                            collector=self.collector) if live else None
 
     def start(self) -> None:
         log.info("bridge %s for line %s: %d tags", __version__, self.line, len(self.tags.tags))
@@ -63,6 +67,8 @@ class Bridge:
             self.fio.start()
         if self.alarms:
             self.alarms.start()
+        if self.collector:
+            self.collector.start()
         if self.mc:
             self.mc.start()
             log.info("HMI MC 3E server on %s:%d", *self.mc.server_address)
@@ -70,7 +76,7 @@ class Bridge:
             self.live.start()
 
     def stop(self) -> None:
-        for part in (self.live, self.mc, self.alarms, self.fio, self.heartbeat):
+        for part in (self.live, self.mc, self.collector, self.alarms, self.fio, self.heartbeat):
             if part:
                 part.stop()
         self.engine.stop()

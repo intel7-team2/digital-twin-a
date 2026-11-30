@@ -68,6 +68,41 @@ estop_ok_tag = "emergency_stop_0"  # NC: true = not pressed
 enabled = true                     # bridge alarms only until the PLC has D2910~ (docs/hmi/alarm-contract.md)
 definitions = "docs/hmi/alarms.csv"
 
+[collector]                 # B5: events -> battery-db API (bridge/collect.py). Key: $env:BATTERY_API_KEY (write:2a)
+enabled = true              # URL: $env:BATTERY_API_URL. Without them events wait in the outbox
+purpose = "demo"            # sim_run.purpose for the run this bridge opens
+outbox_path = "bridge/logs/role1-outbox.sqlite3"
+event_station = "2A-IN"     # station for alarm / HMI command events
+flush_ms = 1000
+
+[[collector.rule]]          # 측정기1 측정 끝 (Is Busy ↓, X1042) -> 검사 결과 1건. 측정완료 M2402는 래더에 아직 없음
+when = "!machining_center_0_is_busy"
+event = "cell.test_end"
+station = "2A-T1"
+values = { ocv_mv = "tester1_voltage*1000", ir_mohm = "tester1_ir", vxr = "tester1_vxr", result_code = "tester1_grade" }
+payload = { attempt = 1, source_ladder = "role1" }
+
+[[collector.rule]]          # 측정기2 측정 끝 (Is Busy ↓, X1052) -> 검사 결과 1건. 측정완료 M2412는 래더에 아직 없음
+when = "!machining_center_1_is_busy"
+event = "cell.test_end"
+station = "2A-T2"
+values = { ocv_mv = "tester2_voltage*1000", ir_mohm = "tester2_ir", vxr = "tester2_vxr", result_code = "tester2_grade" }
+payload = { attempt = 1, source_ladder = "role1" }
+
+[[collector.rule]]          # 측정기3 측정 끝 (Is Busy ↓, X1062) -> 검사 결과 1건. 측정완료 M2422는 래더에 아직 없음
+when = "!machining_center_2_is_busy"
+event = "cell.test_end"
+station = "2A-T3"
+values = { ocv_mv = "tester3_voltage*1000", ir_mohm = "tester3_ir", vxr = "tester3_vxr", result_code = "tester3_grade" }
+payload = { attempt = 1, source_ladder = "role1" }
+
+[[collector.rule]]          # 측정기4 측정 끝 (Is Busy ↓, X1072) -> 검사 결과 1건. 측정완료 M2432는 래더에 아직 없음
+when = "!machining_center_3_is_busy"
+event = "cell.test_end"
+station = "2A-T4"
+values = { ocv_mv = "tester4_voltage*1000", ir_mohm = "tester4_ir", vxr = "tester4_vxr", result_code = "tester4_grade" }
+payload = { attempt = 1, source_ladder = "role1" }
+
 [compat]
 event_tags = ["line_running", "tester1_grade", "tester2_grade", "tester3_grade", "tester4_grade"]
 

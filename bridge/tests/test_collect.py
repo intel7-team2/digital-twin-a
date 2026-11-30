@@ -1,0 +1,200 @@
+"""B5 collector: rules -> outbox -> POST /events, against a fake battery-db API."""
+import json
+import tempfile
+import threading
+import time
+import unittest
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from unittest import mock
+
+from bridge.collect import Collector, event_uuid
+from bridge.core import Engine
+from bridge.drivers.mem import MemoryDriver
+from bridge.tags import TagTable
+from bridge.tests.test_e2e import wait_until
+
+KEY = "test-key-not-secret"
+STATIONS = {"2A-IN", "2A-T1", "2A-T2"}
+
+
+class FakeApi:
+    """Just enough of battery-db api/app/routes_write.py: runs, events with event_id dedupe."""
+
+    def __init__(self):
+        self.events: dict[str, dict] = {}
+        self.runs: dict[int, dict] = {}
+        self.down = False
+        api = self
+
+        class H(BaseHTTPRequestHandler):
+            def do_POST(self):
+                body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+                if api.down:
+                    return self.reply(503, {"detail": "down"})
+                if self.headers.get("Authorization") != f"Bearer {KEY}":
+                    return self.reply(401, {"detail": "bad key"})
+                if self.path == "/runs":
+                    rid = len(api.runs) + 1
+                    api.runs[rid] = body | {"ended": False}
+                    return self.reply(201, {"run_id": rid, "line": body["line"], "purpose": body["purpose"]})
+                if self.path.startswith("/runs/") and self.path.endswith("/end"):
+                    api.runs[int(self.path.split("/")[2])]["ended"] = True
+                    return self.reply(200, {})
+                if self.path == "/events":
+                    evs = body["events"]
+                    bad = sorted({e["station_code"] for e in evs} - STATIONS)
+                    if bad:
+                        return self.reply(422, {"detail": {"unknown_stations": bad}})
+                    new = [e for e in evs if e["event_id"] not in api.events]
+                    for e in new:
+                        assert e["event_id"] == event_uuid(e["run_id"], e["seq"])
+                        api.events[e["event_id"]] = e
+                    return self.reply(200, {"received": len(evs), "inserted": len(new),
+                                            "duplicates": len(evs) - len(new)})
+                self.reply(404, {})
+
+            def reply(self, code, body):
+                data = json.dumps(body).encode()
+                self.send_response(code)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(data)))
+                self.end_headers()
+                self.wfile.write(data)
+
+            def log_message(self, *a):
+                pass
+
+        self.server = ThreadingHTTPServer(("127.0.0.1", 0), H)
+        threading.Thread(target=self.server.serve_forever, daemon=True).start()
+        self.url = f"http://127.0.0.1:{self.server.server_address[1]}"
+
+    def stop(self):
+        self.server.shutdown()
+        self.server.server_close()
+
+
+TAGS = TagTable.from_config([
+    {"name": "t1_done", "device": "M2402"},
+    {"name": "t1_voltage", "device": "D2402", "kind": "word", "scale": 0.01},
+    {"name": "t1_ir", "device": "D2403", "kind": "word"},
+    {"name": "t1_grade", "device": "D2405", "kind": "word"},
+])
+RULES = [{"when": "t1_done", "event": "cell.test_end", "station": "2A-T1",
+          "values": {"ocv_mv": "t1_voltage*1000", "ir_mohm": "t1_ir", "result_code": "t1_grade"},
+          "payload": {"attempt": 1}}]
+
+
+class CollectorTest(unittest.TestCase):
+    def setUp(self):
+        self.api = FakeApi()
+        self.tmp = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)  # sqlite WAL files on Windows
+        self.plc = MemoryDriver()
+        self.engine = Engine(lambda: self.plc, TAGS, scan_ms=10)
+        self.engine.start()
+
+    def tearDown(self):
+        self.engine.stop()
+        self.api.stop()
+        self.tmp.cleanup()
+
+    def make(self, key=KEY, rules=RULES, station="2A-IN"):
+        cfg = {"enabled": True, "rule": rules, "outbox_path": str(Path(self.tmp.name) / "o.sqlite3"),
+               "flush_ms": 50, "event_station": station, "end_run_on_stop": True}
+        with mock.patch.dict("os.environ", {"BATTERY_API_URL": self.api.url, "BATTERY_API_KEY": key}):
+            return Collector(self.engine, cfg)
+
+    def measure(self, v, ir, grade):
+        self.plc.poke("D2402", v)
+        self.plc.poke("D2403", ir)
+        self.plc.poke("D2405", grade)
+        self.plc.poke("M2402", 1)
+        time.sleep(0.15)
+        self.plc.poke("M2402", 0)
+        time.sleep(0.15)
+
+    def test_rule_events_reach_api_once(self):
+        col = self.make()
+        col.start()
+        time.sleep(0.1)
+        self.measure(372, 16, 1)
+        self.measure(381, 0, 9)
+        self.assertTrue(wait_until(lambda: len(self.api.events) == 2))
+        evs = sorted(self.api.events.values(), key=lambda e: e["seq"])
+        self.assertEqual([e["entity_id"] for e in evs], ["R0001-000001", "R0001-000002"])
+        self.assertEqual(evs[0]["payload"] | {}, {"attempt": 1, "ocv_mv": 3720, "ir_mohm": 16, "result_code": 1,
+                                                  "cell_no_source": "bridge"})
+        self.assertEqual((evs[0]["station_code"], evs[0]["event_type"], evs[0]["source"]),
+                         ("2A-T1", "cell.test_end", "2A"))
+
+        # resending the same rows (e.g. outbox restored) is harmless: same ids, counted as duplicates
+        col.outbox.db.execute("UPDATE event SET sent = 0")
+        self.assertTrue(wait_until(lambda: col.stats["duplicates"] == 2))
+        self.assertEqual(len(self.api.events), 2)
+
+        col.stop()
+        self.assertTrue(self.api.runs[1]["ended"], "run ended on stop")
+        self.assertIsNone(col.outbox.meta("run_id"))
+
+    def test_api_down_then_back(self):
+        self.api.down = True
+        col = self.make()
+        col.start()
+        time.sleep(0.1)
+        self.measure(370, 20, 1)
+        self.measure(360, 40, 2)
+        time.sleep(0.3)
+        self.assertEqual(col.outbox.counts()["pending"], 2, "kept locally while the API is down")
+        self.assertIn("503", col.last_error or "")
+        self.api.down = False
+        self.assertTrue(wait_until(lambda: col.outbox.counts() == {"pending": 0, "sent": 2, "dead": 0}, timeout=4))
+        self.assertEqual(len(self.api.events), 2)
+        col.stop()
+
+    def test_bad_key_blocks_and_bad_event_is_set_aside(self):
+        col = self.make(key="wrong")
+        col.start()
+        self.measure(370, 20, 1)
+        self.assertTrue(wait_until(lambda: col.blocked is not None))
+        self.assertEqual(self.api.events, {})
+        self.assertEqual(col.outbox.counts()["pending"], 1, "nothing lost, waits for a good key")
+        col._stop.set()
+
+        rules = RULES + [{"when": "t1_done", "event": "cell.weird", "station": "2A-NOPE"}]
+        col2 = Collector(self.engine, {"rule": rules, "outbox_path": str(Path(self.tmp.name) / "o2.sqlite3"),
+                                       "flush_ms": 50})
+        col2.api = col.api.__class__(self.api.url, KEY)
+        col2.start()
+        self.measure(371, 21, 1)
+        self.assertTrue(wait_until(lambda: col2.outbox.counts()["dead"] == 1))
+        self.assertEqual(col2.outbox.counts()["sent"], 1, "the good event of the batch still goes")
+        col2._stop.set()
+
+    def test_falling_edge_rule(self):
+        rules = [dict(RULES[0], when="!t1_done")]
+        self.plc.poke("M2402", 1)
+        time.sleep(0.1)
+        col = self.make(rules=rules)
+        col.start()
+        time.sleep(0.15)
+        self.assertEqual(col.stats["events"], 0, "no event for the state at start")
+        self.plc.poke("M2402", 0)
+        self.assertTrue(wait_until(lambda: len(self.api.events) == 1))
+        col.stop()
+
+    def test_alarm_and_command_events(self):
+        class Alarms:
+            events = [{"seq": 1, "type": "alarm.raised", "code": 1, "at": time.time(),
+                       "priority": "EMERGENCY", "station": "조작반", "what": "비상정지 눌림"}]
+
+        col = self.make()
+        col.alarms = Alarms()
+        col.start()
+        self.assertTrue(wait_until(lambda: len(self.api.events) == 1))
+        e = next(iter(self.api.events.values()))
+        self.assertEqual((e["event_type"], e["station_code"], e["payload"]["code"]), ("alarm.raised", "2A-IN", 1))
+        col.stop()
+
+
+if __name__ == "__main__":
+    unittest.main()

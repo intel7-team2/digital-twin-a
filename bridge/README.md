@@ -63,6 +63,31 @@ PLC 쪽 명령 주소가 다른 라인은 `[hmi.commands]`로 바꾼다 (`!X10E1
 정의: [docs/hmi/alarms.csv](../docs/hmi/alarms.csv). PLC와의 계약: [docs/hmi/alarm-contract.md](../docs/hmi/alarm-contract.md) (D2910~ 알람 워드, M2204 점멸, M2210~ 탑 라이트).
 시뮬레이션 PLC(`sim/alarms.py`)는 이 계약대로 알람·점멸·램프를 낸다. 브리지는 발생·확인·해제 이벤트를 만들고 `/alarms`로 보인다.
 
+## DB로 보내기 (B5 수집기, `collect.py`)
+
+PLC 이벤트 메일박스(D2700~)가 합의 전이라, 브리지가 매 스캔 보는 값에서 이벤트를 만든다.
+
+| 이벤트 | 만드는 조건 |
+|---|---|
+| `[[collector.rule]]` (예: `cell.test_end`) | 태그가 0→1 (예: 역할① `tester1_done` M2402). 값은 다른 태그에서 (`"tester1_voltage*1000"` = mV) |
+| `alarm.raised` / `alarm.acked` / `alarm.cleared` | 알람 감시 |
+| `hmi.command` | HMI·API 명령이 끝날 때 (누가, 무엇을, 결과) |
+
+- 로컬 outbox(SQLite, `bridge/logs/*-outbox.sqlite3`)에 먼저 쌓고 1초마다 `POST /events`로 묶어 보낸다. API·인터넷이 끊겨도 쌓였다가 이어서 보낸다.
+- 이벤트 ID는 API 규칙 `uuid5(run, seq)` 그대로. 다시 보내도 DB에는 한 번만 (`duplicates`로 셈).
+- 브리지가 시작할 때 `POST /runs`로 run을 열고, 정상 종료하면 `/runs/{id}/end`.
+- 셀 번호: PLC 셀 번호(D2100)가 아직 없어 브리지가 run 안에서 매긴다 (`R<run>-<번호>`, payload `cell_no_source = "bridge"`).
+- 키는 환경 변수로만 (파일·저장소에 쓰지 않음):
+
+```powershell
+$env:BATTERY_API_URL = 'https://<API 도메인>'
+$env:BATTERY_API_KEY = '<write:2a 키>'      # ssh tunnel@<서버 IP> new  또는 관리자에게
+python -m bridge --config bridge/config/role1_mx.toml
+```
+
+키가 없으면 이벤트는 outbox에만 쌓인다. 상태는 `/health`의 `collector` (보낸 수, 대기, 막힘 사유).
+지금 API는 이벤트를 `event_log`에만 넣는다. 셀·검사 테이블로 옮기는 규칙은 battery-db 쪽 다음 단계.
+
 ## 라이브 API
 
 | 경로 | 내용 |
