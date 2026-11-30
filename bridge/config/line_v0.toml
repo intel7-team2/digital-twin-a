@@ -1,0 +1,330 @@
+# 2A bridge config for the line_v0 demo: Factory I/O -> bridge -> simulated PLC (line_v0 ladder).
+# Addresses follow plc/tagmap.md and docs/interface.md. No secrets in this file.
+#
+#   python -m bridge --config bridge/config/line_v0.toml
+#
+# Factory I/O stays configured as before (Modbus TCP Client -> 127.0.0.1:502).
+# Do not run plc/softplc.py at the same time: both use ports 502 and 8765.
+
+line = "2A"
+
+[plc]
+backend = "modbus"          # mem | modbus  (mx: B6, mc/pymcprotocol: B7)
+scan_ms = 50
+
+[plc.modbus]                # simulated PLC below; for a real Q + MODBUS module set its address and offsets
+host = "127.0.0.1"
+port = 5020
+unit = 1
+timeout_s = 1.0
+coils = "M"                 # coil n = M (n + coil_offset)
+coil_offset = 0
+holding = "D"               # holding register n = D (n + holding_offset)
+holding_offset = 0
+
+[sim]                       # start the line_v0 ladder as a Modbus PLC inside this process
+enabled = true
+port = 5020
+
+[fio]
+enabled = true
+host = "127.0.0.1"
+port = 502
+link_timeout_s = 1.0        # Factory I/O silent this long -> Running bit cleared
+max_age_s = 0.5             # snapshot older than this -> Factory I/O reads all actuators OFF
+sensors   = { device = "M2000", count = 19 }
+control   = { first_coil = 19, running = "M2253", paused = "M2254", reset = "M2255" }
+actuators = { device = "M2100", count = 20 }
+registers = { device = "D2000", count = 1 }
+
+[heartbeat]
+device = "M2252"            # bridge -> PLC, toggles every period_s
+period_s = 1.0
+plc_tag = "plc_heartbeat"   # PLC -> bridge (M2203)
+plc_timeout_s = 3.0
+
+[live]
+host = "127.0.0.1"
+port = 8765
+sse_min_interval_ms = 250
+
+[compat]                    # GET / keeps plc/softplc.py's "events" list with these tags
+event_tags = ["cell_counter", "sort_destination", "line_fault", "lane_a_stock", "lane_b_stock", "lane_c_stock", "inspect_timeout_count"]
+
+# ---- tags ------------------------------------------------------------------------------
+# writer: plc = ladder owns it, bridge = this program writes it, fio = Factory I/O via the bridge
+
+# Factory I/O sensors -> PLC (plc/tagmap.md)
+[[tag]]
+name = "cell_arrived"
+device = "M2000"
+writer = "fio"
+label = "Cell arrived"
+[[tag]]
+name = "at_inspection"
+device = "M2001"
+writer = "fio"
+label = "At inspection"
+[[tag]]
+name = "pusher_ng_front"
+device = "M2002"
+writer = "fio"
+[[tag]]
+name = "pusher_ng_back"
+device = "M2003"
+writer = "fio"
+[[tag]]
+name = "at_pusher_ng"
+device = "M2004"
+writer = "fio"
+[[tag]]
+name = "pusher_a_front"
+device = "M2005"
+writer = "fio"
+[[tag]]
+name = "pusher_a_back"
+device = "M2006"
+writer = "fio"
+[[tag]]
+name = "at_pusher_a"
+device = "M2007"
+writer = "fio"
+[[tag]]
+name = "pusher_b_front"
+device = "M2008"
+writer = "fio"
+[[tag]]
+name = "pusher_b_back"
+device = "M2009"
+writer = "fio"
+[[tag]]
+name = "at_pusher_b"
+device = "M2010"
+writer = "fio"
+[[tag]]
+name = "pusher_c_front"
+device = "M2011"
+writer = "fio"
+[[tag]]
+name = "pusher_c_back"
+device = "M2012"
+writer = "fio"
+[[tag]]
+name = "at_pusher_c"
+device = "M2013"
+writer = "fio"
+[[tag]]
+name = "set_at_exit"
+device = "M2014"
+writer = "fio"
+[[tag]]
+name = "panel_start"
+device = "M2015"
+writer = "fio"
+label = "조작반 Start"
+[[tag]]
+name = "panel_stop"
+device = "M2016"
+writer = "fio"
+label = "조작반 Stop (B접점: 안 눌림 = 1)"
+[[tag]]
+name = "panel_reset"
+device = "M2017"
+writer = "fio"
+label = "조작반 Reset"
+[[tag]]
+name = "panel_estop"
+device = "M2018"
+writer = "fio"
+label = "비상정지 (B접점: 안 눌림 = 1)"
+
+# PLC -> Factory I/O actuators
+[[tag]]
+name = "emit_cell"
+device = "M2100"
+[[tag]]
+name = "entry_conveyor"
+device = "M2101"
+[[tag]]
+name = "main_conveyor"
+device = "M2102"
+[[tag]]
+name = "inspection_stop"
+device = "M2103"
+[[tag]]
+name = "pusher_ng"
+device = "M2104"
+[[tag]]
+name = "pusher_a"
+device = "M2105"
+[[tag]]
+name = "pusher_b"
+device = "M2106"
+[[tag]]
+name = "pusher_c"
+device = "M2107"
+[[tag]]
+name = "ng_remover"
+device = "M2108"
+[[tag]]
+name = "lane_a_conveyor"
+device = "M2109"
+[[tag]]
+name = "lane_a_stop"
+device = "M2110"
+[[tag]]
+name = "lane_b_conveyor"
+device = "M2111"
+[[tag]]
+name = "lane_b_stop"
+device = "M2112"
+[[tag]]
+name = "lane_c_conveyor"
+device = "M2113"
+[[tag]]
+name = "lane_c_stop"
+device = "M2114"
+[[tag]]
+name = "supply_conveyor"
+device = "M2115"
+[[tag]]
+name = "supply_remover"
+device = "M2116"
+[[tag]]
+name = "start_light"
+device = "M2117"
+[[tag]]
+name = "stop_light"
+device = "M2118"
+[[tag]]
+name = "reset_light"
+device = "M2119"
+
+# Factory I/O word input
+[[tag]]
+name = "lot_vision"
+device = "D2000"
+kind = "word"
+writer = "fio"
+label = "비전 LOT 값 (1 파랑, 4 초록, 7 금속 가정)"
+
+# PLC -> bridge signals
+[[tag]]
+name = "plc_heartbeat"
+device = "M2203"
+label = "PLC 하트비트 (1초 토글)"
+
+# bridge -> PLC signals (M2250~M2299)
+[[tag]]
+name = "bridge_heartbeat"
+device = "M2252"
+writer = "bridge"
+[[tag]]
+name = "sim_running"
+device = "M2253"
+writer = "bridge"
+label = "Factory I/O 실행 중 (시뮬레이터 전용)"
+[[tag]]
+name = "sim_paused"
+device = "M2254"
+writer = "bridge"
+[[tag]]
+name = "sim_reset"
+device = "M2255"
+writer = "bridge"
+
+# judgement criteria (ladder writes defaults on first scan; later SCADA/HMI via the bridge)
+[[tag]]
+name = "ocv_min"
+device = "D2200"
+kind = "word"
+unit = "mV"
+label = "전압 하한"
+[[tag]]
+name = "ocv_max"
+device = "D2201"
+kind = "word"
+unit = "mV"
+label = "전압 상한"
+[[tag]]
+name = "ir_max"
+device = "D2202"
+kind = "word"
+unit = "mΩ"
+label = "내부저항 상한"
+[[tag]]
+name = "grade_a_min"
+device = "D2203"
+kind = "word"
+unit = "mV"
+[[tag]]
+name = "grade_b_min"
+device = "D2204"
+kind = "word"
+unit = "mV"
+[[tag]]
+name = "lot_hold_ng_count"
+device = "D2205"
+kind = "word"
+label = "LOT 보류 NG 횟수"
+
+# line state (ladder internals, read only)
+[[tag]]
+name = "line_running"
+device = "M2300"
+label = "운전 자기유지"
+[[tag]]
+name = "infeed_request"
+device = "M2310"
+[[tag]]
+name = "line_fault"
+device = "M2390"
+label = "이상 (분류 구간 20초 초과 등)"
+[[tag]]
+name = "cell_counter"
+device = "D2400"
+kind = "word"
+label = "셀 ID 순번"
+[[tag]]
+name = "lot_latched"
+device = "D2410"
+kind = "word"
+[[tag]]
+name = "cell_lot"
+device = "D2412"
+kind = "word"
+[[tag]]
+name = "cell_ocv"
+device = "D2420"
+kind = "word"
+unit = "mV"
+[[tag]]
+name = "cell_ir"
+device = "D2421"
+kind = "word"
+unit = "mΩ"
+[[tag]]
+name = "destination"
+device = "D2422"
+kind = "word"
+label = "목적지 0 NG, 1 A, 2 B, 3 C"
+[[tag]]
+name = "sort_destination"
+device = "D2423"
+kind = "word"
+[[tag]]
+name = "lane_a_stock"
+device = "D2451"
+kind = "word"
+[[tag]]
+name = "lane_b_stock"
+device = "D2452"
+kind = "word"
+[[tag]]
+name = "lane_c_stock"
+device = "D2453"
+kind = "word"
+[[tag]]
+name = "inspect_timeout_count"
+device = "D2460"
+kind = "word"
