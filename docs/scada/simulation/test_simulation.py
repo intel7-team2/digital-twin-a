@@ -53,10 +53,8 @@ class SimulationTest(unittest.TestCase):
                 rejected_at.add(history[-1]["kind"])
             if "SORTED" in stages:
                 measurement, sort_event = history[2:4]
-                nearest = min(CENTERS, key=lambda group: self.simulation.distance(
-                    group, measurement["ocv_v"], measurement["ir_mohm"]
-                ))
-                self.assertEqual(sort_event["group_code"], nearest)
+                expected = "A" if measurement["ocv_v"] >= 3.75 else "B" if measurement["ocv_v"] >= 3.65 else "C"
+                self.assertEqual(sort_event["group_code"], expected)
         self.assertEqual(rejected_at, {"VISION", "ELECTRICAL"})
 
         self.assertGreater(len(kits), 0)
@@ -71,6 +69,20 @@ class SimulationTest(unittest.TestCase):
                 self.assertNotIn(cell, packed_cells)
                 packed_cells.add(cell)
                 self.assertEqual(cells[cell][-2]["group_code"], row["group_code"])
+
+    def test_rehearsal_acceptance_and_group_boundaries(self):
+        for ocv, ir, expected in [
+            (3499, 30, False), (3500, 60, True), (3650, 10, True),
+            (3800, 60, True), (3801, 30, False), (3700, 61, False),
+        ]:
+            with self.subTest(ocv=ocv, ir=ir):
+                self.assertEqual(Simulation.accepts(ocv, ir), expected)
+        for ocv, expected in [(3500, "C"), (3649, "C"), (3650, "B"), (3749, "B"), (3750, "A"), (3800, "A")]:
+            with self.subTest(ocv=ocv):
+                self.assertEqual(Simulation.sort_group(ocv), expected)
+        failed = {(row["ocv_v"], row["ir_mohm"]) for row in self.events
+                  if row["kind"] == "ELECTRICAL" and row["result"] == "FAIL"}
+        self.assertEqual(failed, {(3.45, 38.0), (3.85, 38.0), (3.70, 72.0)})
 
     def test_grafana_metrics_match_ledger_at_each_tick_in_requested_window(self):
         start = self.first + 10

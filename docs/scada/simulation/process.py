@@ -5,8 +5,13 @@ from collections import deque
 from contextlib import contextmanager
 
 
-# Demo calibration only. Group assignment uses the two measured values.
-CENTERS = {"A": (3.64, 22.0), "B": (3.73, 18.0), "C": (3.82, 25.0)}
+# Rehearsal defaults from docs/interface.md (D2200–D2204).
+OCV_MIN_MV = 3500
+OCV_MAX_MV = 3800
+IR_MAX_MOHM = 60
+GROUP_A_MIN_MV = 3750
+GROUP_B_MIN_MV = 3650
+CENTERS = {"A": (3.77, 25.0), "B": (3.70, 32.0), "C": (3.60, 38.0)}
 
 
 @contextmanager
@@ -73,8 +78,8 @@ class Simulation:
                 record("KIT_CREATED", group=group, kit=kit)
 
         if self.sort:
-            cell, ocv, ir = self.sort
-            group = min(CENTERS, key=lambda name: self.distance(name, ocv, ir))
+            cell, ocv_mv = self.sort
+            group = self.sort_group(ocv_mv)
             self.buffers[group].append(cell)
             record("SORTED", cell=cell, group=group)
 
@@ -82,10 +87,11 @@ class Simulation:
         if self.test:
             cell, number = self.test
             ocv, ir = self.measure(number)
-            passed = 3.55 <= ocv <= 3.92 and 14 <= ir <= 32
+            ocv_mv = round(ocv * 1000)
+            passed = self.accepts(ocv_mv, ir)
             record("ELECTRICAL", cell=cell, result="PASS" if passed else "FAIL", ocv=ocv, ir=ir)
             if passed:
-                self.sort = cell, ocv, ir
+                self.sort = cell, ocv_mv
 
         self.test = None
         if self.vision:
@@ -106,13 +112,24 @@ class Simulation:
             """, pending)
 
     @staticmethod
-    def distance(group, ocv, ir):
-        center_v, center_ir = CENTERS[group]
-        return ((ocv - center_v) / 0.04) ** 2 + ((ir - center_ir) / 4.0) ** 2
+    def accepts(ocv_mv, ir_mohm):
+        return OCV_MIN_MV <= ocv_mv <= OCV_MAX_MV and ir_mohm <= IR_MAX_MOHM
+
+    @staticmethod
+    def sort_group(ocv_mv):
+        if ocv_mv >= GROUP_A_MIN_MV:
+            return "A"
+        if ocv_mv >= GROUP_B_MIN_MV:
+            return "B"
+        return "C"
 
     def measure(self, number):
-        if number % 17 == 8:
+        if number % 51 == 8:
             return 3.45, 38.0
+        if number % 51 == 25:
+            return 3.85, 38.0
+        if number % 51 == 42:
+            return 3.70, 72.0
         center_v, center_ir = CENTERS["ABC"[(number - 1) % 3]]
         return (
             round(center_v + self.random.uniform(-0.012, 0.012), 3),
