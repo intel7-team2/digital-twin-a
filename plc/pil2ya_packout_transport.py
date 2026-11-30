@@ -7,7 +7,7 @@ import socketserver
 import struct
 import subprocess
 import time
-from threading import Event
+from threading import Event, Lock
 
 # Use the installed Mitsubishi 32-bit ACT control for direct PLC device addresses.
 # JSON lines keep the CLR and the logical station open for the life of the bridge.
@@ -22,16 +22,50 @@ function Check($code, $operation) {
 $opened = $false
 try {
     $settings = ConvertFrom-Json -InputObject ([Console]::ReadLine())
-    $mx = New-Object -ComObject ActUtlType.ActUtlType.1
+    $bulk = $false
+    $interop = Join-Path ${env:ProgramFiles(x86)} 'MELSOFT\ACT\Control\ActUtlTypeLib.dll'
+    try {
+        Add-Type -Path $interop
+        Add-Type -ReferencedAssemblies $interop -TypeDefinition @"
+using System;
+using ActUtlTypeLib;
+public static class CellectMxBatch {
+    public static int[] Read(IActUtlType mx, string[] devices) {
+        int[] values = new int[devices.Length];
+        int code = mx.ReadDeviceRandom(String.Join("\n", devices), devices.Length, out values[0]);
+        Check(code, "ReadDeviceRandom");
+        return values;
+    }
+    public static void Write(IActUtlType mx, string[] devices, int[] values) {
+        int code = mx.WriteDeviceRandom(String.Join("\n", devices), devices.Length, ref values[0]);
+        Check(code, "WriteDeviceRandom");
+    }
+    private static void Check(int code, string operation) {
+        if (code != 0)
+            throw new InvalidOperationException(String.Format("{0}: MX return 0x{1:X8}", operation, code));
+    }
+}
+"@
+        $mx = New-Object ActUtlTypeLib.ActUtlTypeClass
+        $bulk = $true
+    } catch {
+        $mx = New-Object -ComObject ActUtlType.ActUtlType.1
+    }
     $mx.ActLogicalStationNumber = [int]$settings.station
     Check ($mx.Open()) 'Open logical station'
     $opened = $true
-    Reply @{ok=$true}
+    Reply @{ok=$true; bulk=$bulk}
     while ($null -ne ($line = [Console]::ReadLine())) {
         $request = ConvertFrom-Json -InputObject $line
         try {
             [string[]]$devices = @($request.devices)
-            if ($request.op -eq 'read') {
+            if ($request.op -eq 'read_batch') {
+                $values = [CellectMxBatch]::Read($mx, $devices)
+                Reply @{ok=$true; values=@($values)}
+            } elseif ($request.op -eq 'write_batch') {
+                [CellectMxBatch]::Write($mx, $devices, [int[]]$request.values)
+                Reply @{ok=$true}
+            } elseif ($request.op -eq 'read') {
                 $values = foreach ($device in $devices) {
                     [int]$value = 0
                     Check ($mx.GetDevice($device, [ref]$value)) "Read $device"
@@ -61,6 +95,7 @@ class MxStation:
     def __init__(self, station):
         self.station = station
         self.grouped_reads = True
+        self.exchange_lock = Lock()
 
     def __enter__(self):
         script = base64.b64encode(MX_WORKER.encode("utf-16-le")).decode("ascii")
@@ -71,7 +106,9 @@ class MxStation:
             stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True,
         )
         try:
-            self.exchange({"station": self.station})
+            capabilities = self.exchange({"station": self.station})
+            self.batch_reads = self.batch_writes = capabilities.get("bulk", False)
+            print(f"MX batch access: {'enabled' if self.batch_reads else 'unavailable'}", flush=True)
         except BaseException:
             self.__exit__(None, None, None)
             raise
@@ -86,6 +123,10 @@ class MxStation:
             self.worker.wait()
 
     def exchange(self, request):
+        with self.exchange_lock:
+            return self.exchange_worker(request)
+
+    def exchange_worker(self, request):
         self.worker.stdin.write(json.dumps(request, ensure_ascii=True) + "\n")
         self.worker.stdin.flush()
         line = self.worker.stdout.readline()
@@ -97,6 +138,12 @@ class MxStation:
         return reply
 
     def read(self, devices):
+        if self.batch_reads and len(devices) > 1:
+            try:
+                return self.exchange({"op": "read_batch", "devices": devices})["values"]
+            except RuntimeError as error:
+                print(f"Batch MX read failed; using previous read path: {error}", flush=True)
+                self.batch_reads = False
         if self.grouped_reads and all(device.startswith("M") for device in devices):
             numbers = [int(device[1:]) for device in devices]
             bases = []
@@ -116,6 +163,13 @@ class MxStation:
         return self.exchange({"op": "read", "devices": devices})["values"]
 
     def write(self, devices, values):
+        if self.batch_writes and len(devices) > 1:
+            try:
+                self.exchange({"op": "write_batch", "devices": devices, "values": values})
+                return
+            except RuntimeError as error:
+                print(f"Batch MX write failed; using point writes: {error}", flush=True)
+                self.batch_writes = False
         self.exchange({"op": "write", "devices": devices, "values": values})
 
 
@@ -140,13 +194,16 @@ class ModbusBridge(socketserver.StreamRequestHandler):
                 message = self.rfile.read(length - 1)
                 if len(message) != length - 1:
                     break
+                received_at = time.monotonic()
                 response = self.dispatch(message)
                 self.wfile.write(struct.pack(">HHHB", transaction, 0, len(response) + 1, unit) + response)
+                self.response_sent(message, response, received_at)
         except OSError:
             pass
         except RuntimeError as error:
             print(f"MX communication stopped: {error}", flush=True)
         finally:
+            self.clear_connection()
             # Remove stale run and sensor requests from the PLC on a normal disconnect.
             try:
                 devices = [device for device in (*self.input_devices, *self.numeric_devices) if device]
@@ -154,6 +211,15 @@ class ModbusBridge(socketserver.StreamRequestHandler):
             except (OSError, RuntimeError) as error:
                 print(f"Could not clear PLC inputs: {error}", flush=True)
             print("Factory I/O disconnected.", flush=True)
+
+    def clear_connection(self):
+        pass
+
+    def read_digital_outputs(self, devices):
+        return self.server.mx.read(devices)
+
+    def response_sent(self, request, response, received_at):
+        pass
 
     def trace(self, addresses, values, elapsed=None):
         if not self.server.trace:
@@ -194,7 +260,7 @@ class ModbusBridge(socketserver.StreamRequestHandler):
                 addresses = available[start:start + arg]
                 started = time.monotonic()
                 devices = [address for address in addresses if address is not None]
-                values = self.server.mx.read(devices) if devices else []
+                values = self.read_digital_outputs(devices) if devices else []
                 self.trace(devices, values, time.monotonic() - started)
                 values = iter(values)
                 bits = [0 if address is None else next(values) for address in addresses]
