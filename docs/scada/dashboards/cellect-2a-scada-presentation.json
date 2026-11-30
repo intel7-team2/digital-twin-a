@@ -126,14 +126,14 @@
       },
       "datasource": {
         "type": "grafana-postgresql-datasource",
-        "uid": "bg551q8i4v6rkb"
+        "uid": "battery-db"
       },
       "targets": [
         {
           "refId": "A",
           "datasource": {
             "type": "grafana-postgresql-datasource",
-            "uid": "bg551q8i4v6rkb"
+            "uid": "battery-db"
           },
           "editorMode": "code",
           "format": "table",
@@ -6219,14 +6219,14 @@
       "description": "선택 회차의 마지막 상태 전이와 전기검사 실적입니다. 끝난 구간은 종료로 표시합니다.",
       "datasource": {
         "type": "grafana-postgresql-datasource",
-        "uid": "bg551q8i4v6rkb"
+        "uid": "battery-db"
       },
       "targets": [
         {
           "refId": "A",
           "datasource": {
             "type": "grafana-postgresql-datasource",
-            "uid": "bg551q8i4v6rkb"
+            "uid": "battery-db"
           },
           "editorMode": "code",
           "format": "table",
@@ -6539,14 +6539,14 @@
       "description": "선택 기간의 원본 검사값입니다. Cell ID로 필터링합니다.",
       "datasource": {
         "type": "grafana-postgresql-datasource",
-        "uid": "bg551q8i4v6rkb"
+        "uid": "battery-db"
       },
       "targets": [
         {
           "refId": "A",
           "datasource": {
             "type": "grafana-postgresql-datasource",
-            "uid": "bg551q8i4v6rkb"
+            "uid": "battery-db"
           },
           "editorMode": "code",
           "format": "table",
@@ -7294,14 +7294,14 @@
       },
       "datasource": {
         "type": "grafana-postgresql-datasource",
-        "uid": "bg551q8i4v6rkb"
+        "uid": "battery-db"
       },
       "targets": [
         {
           "refId": "A",
           "datasource": {
             "type": "grafana-postgresql-datasource",
-            "uid": "bg551q8i4v6rkb"
+            "uid": "battery-db"
           },
           "editorMode": "code",
           "format": "table",
@@ -7332,14 +7332,14 @@
       },
       "datasource": {
         "type": "grafana-postgresql-datasource",
-        "uid": "bg551q8i4v6rkb"
+        "uid": "battery-db"
       },
       "targets": [
         {
           "refId": "A",
           "datasource": {
             "type": "grafana-postgresql-datasource",
-            "uid": "bg551q8i4v6rkb"
+            "uid": "battery-db"
           },
           "editorMode": "code",
           "format": "table",

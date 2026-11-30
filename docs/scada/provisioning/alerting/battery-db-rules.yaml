@@ -1,0 +1,154 @@
+apiVersion: 1
+
+# Grafana 알림 규칙 (docs/scada/ux-review.md 12번). 값은 battery-db 뷰 v_alert_signals 한 곳에서 온다
+# (battery-db schema/07_scada_views.sql). 가짜 run(purpose = 'fake')은 뷰에서 이미 뺐다.
+#
+#   2A 수신 끊김          feed_age_s > 60 s          (데이터가 한 번도 없으면 알리지 않음)
+#   상·비상 알람 열림     high_alarms_open > 0
+#   LOT 보류              lots_held > 0
+#   인계 수신 확인 지연   handoff_overdue > 0        (5분 넘게 확인 없음)
+#
+# 알림은 Grafana 알림 목록(Alerting → Alert rules)과 대시보드 Alert list 패널에 뜬다.
+# 팀 Discord 등으로 보내려면 discord-contact-point.yaml.example 참고 (웹훅 URL은 저장소에 두지 않음).
+
+groups:
+  - orgId: 1
+    name: battery-db 2A
+    folder: Cellect SCADA
+    interval: 30s
+    rules:
+      - uid: bdb-2a-feed-stale
+        title: 2A 수신 끊김
+        condition: C
+        for: 0s
+        noDataState: OK
+        execErrState: Error
+        labels:
+          line: 2A
+          priority: high
+        annotations:
+          summary: 2A 이벤트가 {{ $values.B.Value }}초째 안 들어옴
+          description: 수집기·브리지·API·SSH 터널 확인. 화면 값은 마지막 수신 시각 기준.
+        data:
+          - refId: A
+            relativeTimeRange: { from: 600, to: 0 }
+            datasourceUid: battery-db
+            model:
+              refId: A
+              format: table
+              rawQuery: true
+              editorMode: code
+              rawSql: SELECT value FROM v_alert_signals WHERE signal = 'feed_age_s' AND line = '2A' AND value IS NOT NULL
+          - refId: B
+            datasourceUid: __expr__
+            model: { refId: B, type: reduce, expression: A, reducer: last }
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              refId: C
+              type: threshold
+              expression: B
+              conditions:
+                - evaluator: { type: gt, params: [60] }
+
+      - uid: bdb-2a-high-alarm
+        title: 2A 상·비상 알람 열림
+        condition: C
+        for: 0s
+        noDataState: OK
+        execErrState: Error
+        labels:
+          line: 2A
+          priority: high
+        annotations:
+          summary: 2A 상·비상 알람 {{ $values.B.Value }}건 열림
+          description: SCADA S2 알람 현황 또는 HMI B500에서 확인. 원인·조치는 docs/hmi/alarms.csv.
+        data:
+          - refId: A
+            relativeTimeRange: { from: 600, to: 0 }
+            datasourceUid: battery-db
+            model:
+              refId: A
+              format: table
+              rawQuery: true
+              editorMode: code
+              rawSql: SELECT value FROM v_alert_signals WHERE signal = 'high_alarms_open' AND line = '2A'
+          - refId: B
+            datasourceUid: __expr__
+            model: { refId: B, type: reduce, expression: A, reducer: last }
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              refId: C
+              type: threshold
+              expression: B
+              conditions:
+                - evaluator: { type: gt, params: [0] }
+
+      - uid: bdb-2a-lot-held
+        title: 2A LOT 보류
+        condition: C
+        for: 0s
+        noDataState: OK
+        execErrState: Error
+        labels:
+          line: 2A
+          priority: high
+        annotations:
+          summary: 보류 중인 LOT {{ $values.B.Value }}개
+          description: 해당 LOT 셀은 공급 차단. 원인 검토 후 감독자가 보류 해제 (리셋으로 지우지 않음).
+        data:
+          - refId: A
+            relativeTimeRange: { from: 600, to: 0 }
+            datasourceUid: battery-db
+            model:
+              refId: A
+              format: table
+              rawQuery: true
+              editorMode: code
+              rawSql: SELECT value FROM v_alert_signals WHERE signal = 'lots_held' AND line = '2A'
+          - refId: B
+            datasourceUid: __expr__
+            model: { refId: B, type: reduce, expression: A, reducer: last }
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              refId: C
+              type: threshold
+              expression: B
+              conditions:
+                - evaluator: { type: gt, params: [0] }
+
+      - uid: bdb-2a-handoff-overdue
+        title: 2A 인계 수신 확인 지연
+        condition: C
+        for: 0s
+        noDataState: OK
+        execErrState: Error
+        labels:
+          line: 2A
+          priority: medium
+        annotations:
+          summary: 5분 넘게 수신 확인 없는 인계 {{ $values.B.Value }}건
+          description: 팩 라인·2B 수신 상태 확인. 같은 요청 ID로 조회만 하고 재배출하지 않음.
+        data:
+          - refId: A
+            relativeTimeRange: { from: 600, to: 0 }
+            datasourceUid: battery-db
+            model:
+              refId: A
+              format: table
+              rawQuery: true
+              editorMode: code
+              rawSql: SELECT value FROM v_alert_signals WHERE signal = 'handoff_overdue' AND line = '2A'
+          - refId: B
+            datasourceUid: __expr__
+            model: { refId: B, type: reduce, expression: A, reducer: last }
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              refId: C
+              type: threshold
+              expression: B
+              conditions:
+                - evaluator: { type: gt, params: [0] }

@@ -6,7 +6,7 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parent / "dashboards"
-PG = {"type": "grafana-postgresql-datasource", "uid": "bg551q8i4v6rkb"}
+PG = {"type": "grafana-postgresql-datasource", "uid": "battery-db"}
 SHARED = {"type": "dashboard", "uid": "-- Dashboard --"}
 ROLES = (
     ("main", "01 메인 · 회차 총괄", ("run_id",), "10s"),

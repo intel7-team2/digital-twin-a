@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parent
 GRAFANA_URL = "http://127.0.0.1:3300"
 SIMULATOR_URL = "http://127.0.0.1:8766"
 DASHBOARD_UID = "cellect-2a-scada-overview-v2"
-POSTGRES_UID = "bg551q8i4v6rkb"
+POSTGRES_UID = "battery-db"
 TIMEOUT_SECONDS = 2
 HTTP = build_opener(ProxyHandler({}))
 

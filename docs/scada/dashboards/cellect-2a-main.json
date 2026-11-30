@@ -138,14 +138,14 @@
       },
       "datasource": {
         "type": "grafana-postgresql-datasource",
-        "uid": "bg551q8i4v6rkb"
+        "uid": "battery-db"
       },
       "targets": [
         {
           "refId": "A",
           "datasource": {
             "type": "grafana-postgresql-datasource",
-            "uid": "bg551q8i4v6rkb"
+            "uid": "battery-db"
           },
           "editorMode": "code",
           "format": "table",
@@ -643,14 +643,14 @@
       "description": "",
       "datasource": {
         "type": "grafana-postgresql-datasource",
-        "uid": "bg551q8i4v6rkb"
+        "uid": "battery-db"
       },
       "targets": [
         {
           "refId": "A",
           "datasource": {
             "type": "grafana-postgresql-datasource",
-            "uid": "bg551q8i4v6rkb"
+            "uid": "battery-db"
           },
           "editorMode": "code",
           "format": "table",

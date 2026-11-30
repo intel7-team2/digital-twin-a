@@ -138,14 +138,14 @@
       "description": "",
       "datasource": {
         "type": "grafana-postgresql-datasource",
-        "uid": "bg551q8i4v6rkb"
+        "uid": "battery-db"
       },
       "targets": [
         {
           "refId": "A",
           "datasource": {
             "type": "grafana-postgresql-datasource",
-            "uid": "bg551q8i4v6rkb"
+            "uid": "battery-db"
           },
           "editorMode": "code",
           "format": "table",
@@ -673,14 +673,14 @@
       "description": "투입과 포장 발생 시각을 분 단위로 집계합니다. 관측이 없는 분은 빈 구간입니다.",
       "datasource": {
         "type": "grafana-postgresql-datasource",
-        "uid": "bg551q8i4v6rkb"
+        "uid": "battery-db"
       },
       "targets": [
         {
           "refId": "A",
           "datasource": {
             "type": "grafana-postgresql-datasource",
-            "uid": "bg551q8i4v6rkb"
+            "uid": "battery-db"
           },
           "editorMode": "code",
           "format": "time_series",
@@ -907,14 +907,14 @@
       },
       "datasource": {
         "type": "grafana-postgresql-datasource",
-        "uid": "bg551q8i4v6rkb"
+        "uid": "battery-db"
       },
       "targets": [
         {
           "refId": "A",
           "datasource": {
             "type": "grafana-postgresql-datasource",
-            "uid": "bg551q8i4v6rkb"
+            "uid": "battery-db"
           },
           "editorMode": "code",
           "format": "table",

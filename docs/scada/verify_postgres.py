@@ -11,7 +11,7 @@ from urllib.error import HTTPError, URLError
 from urllib.request import ProxyHandler, Request, build_opener
 
 
-SOURCE = {"uid": "bg551q8i4v6rkb", "type": "grafana-postgresql-datasource"}
+SOURCE = {"uid": "battery-db", "type": "grafana-postgresql-datasource"}
 BASE_RELATIONS = (
     "alarm", "cell", "cell_box", "cell_inspection", "equipment_state", "event_log", "lot", "sim_run",
     "station", "supply_handoff", "v_alarm_open", "v_box_spread", "v_cell_electrical_latest",

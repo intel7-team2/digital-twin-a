@@ -1,0 +1,25 @@
+apiVersion: 1
+
+# 알림을 팀 Discord 채널로 보내려면:
+#   1. Discord 채널 설정 → 연동 → 웹후크 만들기 → URL 복사 (저장소·채팅에 붙이지 않는다)
+#   2. 이 파일을 discord-contact-point.yaml 로 복사
+#   3. Grafana 시작 전에 환경변수 설정:  $env:CELLECT_ALERT_WEBHOOK = '<웹후크 URL>'
+# 웹후크 URL이 없는 채로 이 파일을 켜면 Grafana가 시작할 때 contact point 검증에 실패하므로 기본은 꺼 둔다.
+
+contactPoints:
+  - orgId: 1
+    name: cellect-discord
+    receivers:
+      - uid: cellect-discord
+        type: discord
+        settings:
+          url: $CELLECT_ALERT_WEBHOOK
+          use_discord_username: false
+
+policies:
+  - orgId: 1
+    receiver: cellect-discord
+    group_by: [alertname, line]
+    group_wait: 10s
+    group_interval: 1m
+    repeat_interval: 30m

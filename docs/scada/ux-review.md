@@ -39,9 +39,9 @@
 | 7 | **표 가독성** | 05 추적이 전부 table, 열 많음 | 한 셀을 따라가기 어려움 | 셀 이력은 state timeline(가로 단계 막대) + 아래 상세 표 |
 | 8 | **글자 크기** | 메인 KPI 40, 상태 21, 표 기본(14) | 발표장 2~3 m에서 표 글자 안 읽힘 | 관제 화면 표 최소 16, 발표용은 kiosk + 브라우저 확대 125% 기준으로 검수 |
 | 9 | **대시보드 수** | 11개 (01~05, Overview v2, 발표용, Production DB, 파일럿, 모의, 라이브) | 공식 화면이 무엇인지 모름 | 공식 = 아래 §3. 나머지는 `dashboards/legacy/`로 옮기고 provisioning에서 제외 |
-| 10 | **설치 안정성** | 01~05·Overview v2·발표용이 데이터 소스 UID `bg551q8i4v6rkb`(작성자 PC에서 생긴 값) 사용, provisioning은 `cellect-scada-postgres` | 다른 PC에서 "datasource not found" 가능성 큼 | 고정 UID `battery-db`로 통일 (구조 제안 문서와 같은 이름) |
-| 11 | **쿼리 구조** | 패널 SQL 최대 약 17,000자, 같은 CTE를 대시보드마다 복사, `purpose <> 'fake'` 없음 | 지표가 화면마다 달라질 위험, 실데이터에 가짜 run 섞임 | KPI·검사기·Kit·인계·추적을 DB 뷰로 (`battery-db/schema/07_scada_views.sql`), 패널은 뷰 `SELECT` 몇 줄 |
-| 12 | **알림** | Grafana 알림 규칙 없음 (`provisioning/alerting/` 비어 있음) | 화면을 안 보고 있으면 아무도 모름 | 수신 끊김 > 60 s, 상/비상 알람 발생, LOT 보류 → 알림 규칙 provisioning (연락 채널은 팀 Discord 웹훅 등) |
+| 10 | **설치 안정성** | 01~05·Overview v2·발표용이 데이터 소스 UID `bg551q8i4v6rkb`(작성자 PC에서 생긴 값) 사용, provisioning은 `cellect-scada-postgres` | 다른 PC에서 "datasource not found" 가능성 큼 | 고정 UID `battery-db`로 통일 (구조 제안 문서와 같은 이름) → **11/30 완료** (`provisioning/datasources/battery-db.yaml`) |
+| 11 | **쿼리 구조** | 패널 SQL 최대 약 17,000자, 같은 CTE를 대시보드마다 복사, `purpose <> 'fake'` 없음 | 지표가 화면마다 달라질 위험, 실데이터에 가짜 run 섞임 | KPI·검사기·Kit·인계·추적을 DB 뷰로 (`battery-db/schema/07_scada_views.sql`), 패널은 뷰 `SELECT` 몇 줄 → **11/30 뷰 14개** (S1~S4·M3·M5·M6·알림) |
+| 12 | **알림** | Grafana 알림 규칙 없음 (`provisioning/alerting/` 비어 있음) | 화면을 안 보고 있으면 아무도 모름 | 수신 끊김 > 60 s, 상/비상 알람 발생, LOT 보류 → 알림 규칙 provisioning (연락 채널은 팀 Discord 웹훅 등) → **11/30 규칙 4개** (`provisioning/alerting/battery-db-rules.yaml`) |
 | 13 | **접근** | 처음 로그인 `admin/admin`, 127.0.0.1 전용 | 발표·공용 화면 운영 불가 | 보기 전용 사용자(Viewer) + kiosk URL, 관리자 비밀번호는 환경변수 |
 
 ## 3. 화면 구성안

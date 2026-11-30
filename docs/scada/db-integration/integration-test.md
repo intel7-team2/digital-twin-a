@@ -6,7 +6,7 @@
 | --- | --- |
 | [고정 모의](http://127.0.0.1:3300/d/cellect-scada-demo) | Grafana TestData의 고정 CSV |
 | [라이브 모의](http://127.0.0.1:3300/d/cellect-scada-live) | `8766` Graphite 어댑터가 로컬 SQLite 이벤트를 조회. 별도 모의 서버 실행. |
-| [Production SCADA](http://127.0.0.1:3300/d/cellect-2a-production-db) | PostgreSQL `bg551q8i4v6rkb`. 회차, 검사, Kit와 추적 상세. |
+| [Production SCADA](http://127.0.0.1:3300/d/cellect-2a-production-db) | PostgreSQL `battery-db`. 회차, 검사, Kit와 추적 상세. |
 | [Overview v2](http://127.0.0.1:3300/d/cellect-2a-scada-overview-v2) | 같은 PostgreSQL UID. 다섯 SELECT를 패널 사이에서 공유. 10초 갱신. |
 
 Grafana는 `docs/scada/Start-Grafana.ps1`로 시작하고 DB 터널은 별도 PowerShell에서 유지한다. 모의 서버는 `python -B .\docs\scada\simulation\server.py`로 시작한다. 기본 `3300` 프로비저닝은 `docs/scada/dashboards/`를 읽는다. 자세한 실행과 재시작은 [SCADA README](../README.md)를 참조한다.

@@ -22,8 +22,16 @@ $settings = @{
     SCADA_GRAFANA_DASHBOARDS = Join-Path $PSScriptRoot 'dashboards'
 }
 $originalSettings = @{}
+$originalPassword = [Environment]::GetEnvironmentVariable('CELLECT_PG_PASSWORD', 'Process')
 
 try {
+    # Team DB (provisioning/datasources/battery-db.yaml). The password never goes into the repository.
+    # Leave it empty to run only the simulation dashboards (DB panels and alert rules then show errors).
+    if ([string]::IsNullOrEmpty($originalPassword)) {
+        $password = Read-Host 'Team DB grafana password (Enter = skip, DB panels off)' -AsSecureString
+        $env:CELLECT_PG_PASSWORD = [Net.NetworkCredential]::new('', $password).Password
+        $password.Dispose()
+    }
     foreach ($key in $settings.Keys) {
         $originalSettings[$key] = [Environment]::GetEnvironmentVariable($key, 'Process')
         [Environment]::SetEnvironmentVariable($key, $settings[$key], 'Process')
@@ -38,4 +46,5 @@ try {
     foreach ($key in $originalSettings.Keys) {
         [Environment]::SetEnvironmentVariable($key, $originalSettings[$key], 'Process')
     }
+    [Environment]::SetEnvironmentVariable('CELLECT_PG_PASSWORD', $originalPassword, 'Process')
 }
