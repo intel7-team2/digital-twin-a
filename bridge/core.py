@@ -123,11 +123,12 @@ class WriteQueue:
 
 class Engine:
     def __init__(self, driver_factory: Callable[[], PlcDriver], tags: TagTable, scan_ms: int = 50,
-                 max_gap: int = 16):
+                 max_gap: int = 16, extra_devices: set[Device] | None = None):
         self.driver_factory = driver_factory
         self.tags = tags
         self.period = scan_ms / 1000
-        self.blocks = plan_blocks(tags.devices(), max_gap=max_gap)
+        # extra_devices: polled without a tag name (e.g. ranges published to the HMI)
+        self.blocks = plan_blocks(tags.devices() | set(extra_devices or ()), max_gap=max_gap)
         self.queue = WriteQueue()
         self._driver: PlcDriver | None = None
         self._cond = threading.Condition()
@@ -215,7 +216,7 @@ class Engine:
             return
         if self._snapshot.link is not Link.ONLINE:
             log.info("PLC link up (%d blocks: %s)", len(self.blocks),
-                     ", ".join(f"{b}{s}x{c}" for b, s, c in self.blocks))
+                     ", ".join(f"{Device(b, s)}x{c}" for b, s, c in self.blocks))
         self.stats["scans"] += 1
         now = time.time()
         self._publish(at=now, mono=time.monotonic(), link=Link.ONLINE, quality=Quality.GOOD, raw=raw,

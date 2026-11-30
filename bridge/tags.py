@@ -92,6 +92,9 @@ class TagTable:
     def __getitem__(self, name: str) -> Tag:
         return self.by_name[name]
 
+    def __contains__(self, name: object) -> bool:
+        return name in self.by_name
+
     def __iter__(self):
         return iter(self.tags)
 

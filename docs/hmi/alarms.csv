@@ -1,0 +1,23 @@
+code,priority,source,device,station,what,consequence,action,suppress_when,latch,case,line_v0
+1,0,plc,D2910.0,조작반,비상정지 눌림,모든 출력 OFF · 운전 해제,현장 확인 → E-stop 해제 → RESET → 셀 위치·재고 확인 → START,,yes,4,있음 (M2018 B접점)
+2,1,plc,D2910.1,브리지,브리지 하트비트 끊김 (PLC 판단),라인 정지,브리지 실행 확인 → 통신 복구 → 씬 새로 시작 → RESET,,yes,8,없음 (시뮬 PLC만)
+3,1,plc,D2910.2,분류,분류 구간 셀 미도착 (감시 시간 초과),라인 정지,셀 위치 확인 · 센서 Force 해제 → RESET → START,,yes,1,있음 (M2390 · T40 20 s)
+4,2,plc,D2910.3,투입,투입 센서 ON 지속,투입 중지 · 셀 수 오류 가능,센서 · 걸린 셀 확인 → RESET,line_stopped,yes,2,없음
+5,2,plc,D2910.4,검사,검사 출구 잼 (블레이드 해제 후 미출발),셀 진행 기록 정리 · 계속 운전,셀 위치 확인 · 잼 제거,line_stopped,no,3,일부 (T30 · D2460 카운트만)
+6,2,plc,D2910.5,레인 A,레인 A 만재,A 셀 분기점 앞 대기,2B 수신 확인 · 레인 비우기,line_stopped,no,5,일부 (재고 D2450~)
+7,2,plc,D2910.6,레인 B,레인 B 만재,B 셀 분기점 앞 대기,2B 수신 확인 · 레인 비우기,line_stopped,no,5,일부
+8,2,plc,D2910.7,레인 C,레인 C 만재,C 셀 분기점 앞 대기,2B 수신 확인 · 레인 비우기,line_stopped,no,5,일부
+9,1,plc,D2910.8,검사,LOT 보류 (같은 LOT NG 한도 도달),해당 LOT 셀 NG 레인 · 공급 차단,원인 검토 · 보류 해제(감독자). RESET으로 지우지 않음,,yes,6,일부 (M2500~ · Reset이 지움)
+10,1,plc,D2910.9,검사,연속 NG 한도 초과,라인 정지,검사기 · 셀 공급 확인 → RESET,,yes,,없음
+11,3,plc,D2910.10,검사,측정값 미수신 (3 s),셀 측정 실패 · 재검 대기 (NG 아님),브리지 · 계측 확인,line_stopped,no,,없음
+12,2,plc,D2910.11,재검,재검 한도 초과,셀 최종 NG 배출,검사기 · 셀 확인,,no,,없음
+13,2,plc,D2910.12,T1,T1 검사기 이상,T1 제외하고 계속,T1 점검 → RESET,line_stopped,yes,,없음 (v2)
+14,2,plc,D2910.13,T2,T2 검사기 이상,T2 제외하고 계속,T2 점검 → RESET,line_stopped,yes,,없음 (v2)
+15,2,plc,D2910.14,T3,T3 검사기 이상,T3 제외하고 계속,T3 점검 → RESET,line_stopped,yes,,없음 (v2)
+16,2,plc,D2910.15,T4,T4 검사기 이상,T4 제외하고 계속,T4 점검 → RESET,line_stopped,yes,,없음 (v2)
+17,1,plc,D2911.0,인계,배출 시간 초과 (2B 수신 없음),라인 정지 · 재배출 안 함,2B 수신 상태 확인 · 같은 요청 ID로 조회 → RESET,,yes,7,있음 (T31 40 s)
+18,3,plc,D2911.1,인계,2B 미준비 (오래 지속),세트 배출 대기,2B 담당 연락,line_stopped,no,7,없음
+19,1,bridge,D2298.0,브리지,PLC 통신 끊김 (브리지 판단),화면 값 지연 · 명령 불가,PLC 전원 · 케이블 · 시뮬레이터 확인,,no,8,브리지 있음
+20,1,bridge,D2298.1,브리지,Factory I/O 통신 끊김,출력 OFF · 운전 해제,Factory I/O 드라이버 연결 → 씬 새로 시작,,no,8,브리지 있음
+21,2,bridge,D2298.2,브리지,PLC 하트비트 멈춤 (M2203),PLC 정지 또는 스캔 멈춤 의심,PLC 상태 · RUN 스위치 확인,,no,8,브리지 있음
+22,3,bridge,D2298.3,브리지,DB 전송 지연 (로컬 대기열 누적),이력 화면 지연 · 운전 영향 없음,API · 네트워크 확인,,no,,B5 이후

@@ -7,6 +7,15 @@ Same register layout as plc/softplc.py, so the line_v0 scene needs no change:
     Factory I/O writes holding reg 0    -> LOT vision -> PLC D2000
     Factory I/O reads discrete inputs   <- actuators <- PLC M2100..M2119 (from the latest snapshot)
 
+Scenes wired to scattered PLC addresses (role1: X1021, X1024, ... / Y1000, Y1003, ...) give device
+lists instead of a start + count:
+
+    sensors   = { devices = ["X1021", "X1024", ...] }     coil n    -> devices[n]
+    actuators = { devices = ["Y1000", "Y1003", ...] }     discrete input n <- devices[n]
+
+With a device list only sensors that changed are written (each MX write is a separate call), plus a
+full refresh every `refresh_s` so the PLC catches up after a reconnect.
+
 Fail-safe: if the PLC link is down or the snapshot is older than `max_age_s`, Factory I/O reads all
 actuators OFF. If Factory I/O stops talking for `link_timeout_s`, the Running bit is cleared.
 """
@@ -25,18 +34,29 @@ log = logging.getLogger("bridge.fio")
 SIZE = 128
 
 
+def _devices(spec: dict) -> list[Device]:
+    if "devices" in spec:
+        return [Device.parse(d) for d in spec["devices"]]
+    first = Device.parse(spec["device"])
+    return [first.offset(i) for i in range(int(spec["count"]))]
+
+
 class FioModel:
-    def __init__(self, engine: Engine, sensors: dict, control: dict, actuators: dict, registers: dict,
-                 max_age_s: float = 0.5):
+    def __init__(self, engine: Engine, sensors: dict, control: dict, actuators: dict, registers: dict | None,
+                 max_age_s: float = 0.5, refresh_s: float = 2.0):
         self.engine = engine
-        self.sensor_dev = Device.parse(sensors["device"])
-        self.sensor_count = int(sensors["count"])
+        self.sensor_devs = _devices(sensors)
+        self.sensor_list = "devices" in sensors   # scattered addresses: write changes only
+        self.sensor_count = len(self.sensor_devs)
         self.ctrl_first = int(control.get("first_coil", self.sensor_count))
         self.ctrl_devs = [Device.parse(control[k]) for k in ("running", "paused", "reset")]
-        self.act_dev = Device.parse(actuators["device"])
-        self.act_count = int(actuators["count"])
-        self.reg_dev = Device.parse(registers["device"])
-        self.reg_count = int(registers["count"])
+        self.act_devs = _devices(actuators)
+        self.act_count = len(self.act_devs)
+        self.reg_devs = _devices(registers) if registers else []
+        self.reg_count = len(self.reg_devs)
+        self.refresh_s = refresh_s
+        self.sent: dict[Device, int] = {}
+        self.last_refresh = 0.0
         self.max_age_s = max_age_s
         self.lock = threading.Lock()
         self.coils = [0] * SIZE
@@ -56,23 +76,34 @@ class FioModel:
             self.coils[address:address + len(values)] = [int(bool(v)) for v in values]
             sensors = self.coils[:self.sensor_count]
             ctrl = self.coils[self.ctrl_first:self.ctrl_first + 3]
-        self.engine.write(str(self.sensor_dev), sensors, Priority.SENSOR, "fio.sensors")
-        for dev, v in zip(self.ctrl_devs, ctrl):
-            self.engine.write(str(dev), [v], Priority.SENSOR, "fio.control")
+        if not self.sensor_list:
+            self.engine.write(str(self.sensor_devs[0]), sensors, Priority.SENSOR, "fio.sensors")
+            for dev, v in zip(self.ctrl_devs, ctrl):
+                self.engine.write(str(dev), [v], Priority.SENSOR, "fio.control")
+            return
+        now = time.monotonic()
+        full = now - self.last_refresh >= self.refresh_s
+        if full:
+            self.last_refresh = now
+        for dev, v in zip(self.sensor_devs + self.ctrl_devs, sensors + ctrl):
+            if full or self.sent.get(dev) != v:
+                self.sent[dev] = v
+                self.engine.write(str(dev), [v], Priority.SENSOR, "fio.sensors")
 
     def write_registers(self, address, values):
         self._check(address, len(values))
         with self.lock:
             self.registers[address:address + len(values)] = list(values)
             regs = self.registers[:self.reg_count]
-        self.engine.write(str(self.reg_dev), regs, Priority.SENSOR, "fio.registers")
+        if self.reg_devs:
+            self.engine.write(str(self.reg_devs[0]), regs, Priority.SENSOR, "fio.registers")
 
     # ---- PLC -> Factory I/O -----------------------------------------------------
     def actuators(self) -> list[int]:
         snap = self.engine.snapshot
         if snap.link is not Link.ONLINE or snap.age_s() > self.max_age_s:
             return [0] * self.act_count
-        return [snap.raw.get(self.act_dev.offset(i), 0) for i in range(self.act_count)]
+        return [snap.raw.get(d, 0) for d in self.act_devs]
 
     def read_discrete_inputs(self, address, count):
         self._check(address, count)
@@ -116,8 +147,8 @@ class FioServer:
     def __init__(self, engine: Engine, cfg: dict):
         self.cfg = cfg
         self.timeout_s = float(cfg.get("link_timeout_s", 1.0))
-        self.model = FioModel(engine, cfg["sensors"], cfg["control"], cfg["actuators"], cfg["registers"],
-                              float(cfg.get("max_age_s", 0.5)))
+        self.model = FioModel(engine, cfg["sensors"], cfg["control"], cfg["actuators"], cfg.get("registers"),
+                              float(cfg.get("max_age_s", 0.5)), float(cfg.get("refresh_s", 2.0)))
         self.server = ModbusServer(cfg.get("host", "127.0.0.1"), int(cfg.get("port", 502)), self.model,
                                    idle_timeout_s=3.0)
         self._stop = threading.Event()
@@ -138,6 +169,7 @@ class FioServer:
                 log.warning("Factory I/O silent for %.1f s: clearing Running", self.timeout_s)
                 with m.lock:
                     m.coils[m.ctrl_first] = 0
+                    m.sent.pop(m.ctrl_devs[0], None)
                 engine.write(str(m.ctrl_devs[0]), [0], Priority.SAFETY, "fio.watchdog")
             self._was_linked = linked
 

@@ -1,0 +1,559 @@
+# 2A bridge config for role1 (huks13 · 역할① 투입·분배·측정기 4대) on GX Simulator2 through MX Component.
+#
+#   1. GX Works2: open plc/role1/pivot_arm_sorter.gxw (Q03UDE) -> Debug -> Start/Stop Simulation
+#   2. python -m bridge --config bridge/config/role1_mx.toml
+#   3. Factory I/O: open factoryio/scenes/role1_pivot_arm_sorter.bridge.factoryio (Modbus copy of the
+#      MX OPC scene, made by factoryio/tools/opc_to_modbus.py) -> Play -> scene Start button
+#
+# MX OPC Server is not needed: the bridge talks to GX Simulator2 with MX Component (bridge/drivers/mx.py).
+# Do not run plc/softplc.py or the pil2ya bridge at the same time (port 502).
+
+line = "2A"
+
+[plc]
+backend = "mx"
+scan_ms = 150               # GX Simulator2 via MX: ~25 ms per block
+max_gap = 64                # fewer, larger blocks (each block is one MX call)
+
+[plc.mx]
+target = "simulator2"       # or "station" + station = N (Communication Setup Utility, needs admin)
+cpu = "Q03UDE"
+timeout_s = 3.0
+
+[sim]
+enabled = false
+
+[fio]
+enabled = true
+host = "127.0.0.1"
+port = 502
+link_timeout_s = 1.5
+max_age_s = 1.0             # MX scans are slower than the simulated PLC
+refresh_s = 2.0
+sensors   = { devices = ["X1021", "X1024", "X1027", "X102A", "X1042", "X1043", "X1052", "X1053", "X1062", "X1063", "X1072", "X1073", "X10E0", "X10E1", "X10E2", "X10E3"] }
+control   = { first_coil = 16, running = "M2253", paused = "M2254", reset = "M2255" }
+actuators = { devices = ["Y1000", "Y1003", "Y1010", "Y1011", "Y1012", "Y1013", "Y1014", "Y1015", "Y1016", "Y1017", "Y1018", "Y1019", "Y101A", "Y101B", "Y101C", "Y1022", "Y1023", "Y1024", "Y1025", "Y1026", "Y1027", "Y1028", "Y1029", "Y1042", "Y1043", "Y1044", "Y1046", "Y1052", "Y1053", "Y1054", "Y1056", "Y1062", "Y1063", "Y1064", "Y1066", "Y1072", "Y1073", "Y1074", "Y1076"] }
+
+[heartbeat]
+device = "M2252"            # role1 ladder does not watch it yet; plc_tag left out (no PLC heartbeat bit)
+period_s = 1.0
+
+[live]
+host = "127.0.0.1"
+port = 8765
+sse_min_interval_ms = 250
+
+[hmi]
+enabled = true
+host = "127.0.0.1"
+port = 5010
+max_age_s = 1.5
+watch = ["M2000-M2015", "M2400-M2447", "D2000-D2010", "D2300-D2313", "D2400-D2439"]
+pulse_ms = 300
+confirm_s = 3.0
+audit_path = "bridge/logs/hmi-commands.jsonl"
+criteria_level = 2
+
+[hmi.commands]              # where each HMI command goes on the PLC. role1 has no HMI command bits yet,
+START = "X10E0"             # so START pulses the panel Start input and STOP the NC Stop input (pulse to 0).
+STOP = "!X10E1"             # The HMI still presses M2260/M2261 (docs/bridge-plan.md §4); only the PLC
+RESET = "X10E2"             # target differs. Replace with M2260~ once the ladder has them.
+
+[hmi.interlock]
+running_tag = "line_running"
+fault_tag = "line_fault"           # not in role1 yet (always no fault)
+estop_ok_tag = "emergency_stop_0"  # NC: true = not pressed
+
+[alarms]
+enabled = true                     # bridge alarms only until the PLC has D2910~ (docs/hmi/alarm-contract.md)
+definitions = "docs/hmi/alarms.csv"
+
+[compat]
+event_tags = ["line_running", "tester1_grade", "tester2_grade", "tester3_grade", "tester4_grade"]
+
+# ---- role1 internal devices (plc/role1/역할1_디바이스코멘트.txt) --------------------------
+[[tag]]
+name = "line_running"
+device = "M2000"
+label = "운전 중"
+
+[[tag]]
+name = "tester1_busy"
+device = "M2400"
+label = "측정기1 사용 중"
+
+[[tag]]
+name = "tester1_done"
+device = "M2402"
+label = "측정기1 측정완료"
+
+[[tag]]
+name = "tester1_voltage"
+device = "D2402"
+kind = "word"
+unit = "V"
+scale = 0.01
+label = "측정기1 전압"
+
+[[tag]]
+name = "tester1_ir"
+device = "D2403"
+kind = "word"
+unit = "mΩ"
+label = "측정기1 저항"
+
+[[tag]]
+name = "tester1_vxr"
+device = "D2404"
+kind = "word"
+label = "측정기1 V×R"
+
+[[tag]]
+name = "tester1_grade"
+device = "D2405"
+kind = "word"
+label = "측정기1 등급 (1 A, 2 B, 3 C, 5 재측정, 9 NG)"
+
+[[tag]]
+name = "tester2_busy"
+device = "M2410"
+label = "측정기2 사용 중"
+
+[[tag]]
+name = "tester2_done"
+device = "M2412"
+label = "측정기2 측정완료"
+
+[[tag]]
+name = "tester2_voltage"
+device = "D2412"
+kind = "word"
+unit = "V"
+scale = 0.01
+label = "측정기2 전압"
+
+[[tag]]
+name = "tester2_ir"
+device = "D2413"
+kind = "word"
+unit = "mΩ"
+label = "측정기2 저항"
+
+[[tag]]
+name = "tester2_vxr"
+device = "D2414"
+kind = "word"
+label = "측정기2 V×R"
+
+[[tag]]
+name = "tester2_grade"
+device = "D2415"
+kind = "word"
+label = "측정기2 등급 (1 A, 2 B, 3 C, 5 재측정, 9 NG)"
+
+[[tag]]
+name = "tester3_busy"
+device = "M2420"
+label = "측정기3 사용 중"
+
+[[tag]]
+name = "tester3_done"
+device = "M2422"
+label = "측정기3 측정완료"
+
+[[tag]]
+name = "tester3_voltage"
+device = "D2422"
+kind = "word"
+unit = "V"
+scale = 0.01
+label = "측정기3 전압"
+
+[[tag]]
+name = "tester3_ir"
+device = "D2423"
+kind = "word"
+unit = "mΩ"
+label = "측정기3 저항"
+
+[[tag]]
+name = "tester3_vxr"
+device = "D2424"
+kind = "word"
+label = "측정기3 V×R"
+
+[[tag]]
+name = "tester3_grade"
+device = "D2425"
+kind = "word"
+label = "측정기3 등급 (1 A, 2 B, 3 C, 5 재측정, 9 NG)"
+
+[[tag]]
+name = "tester4_busy"
+device = "M2430"
+label = "측정기4 사용 중"
+
+[[tag]]
+name = "tester4_done"
+device = "M2432"
+label = "측정기4 측정완료"
+
+[[tag]]
+name = "tester4_voltage"
+device = "D2432"
+kind = "word"
+unit = "V"
+scale = 0.01
+label = "측정기4 전압"
+
+[[tag]]
+name = "tester4_ir"
+device = "D2433"
+kind = "word"
+unit = "mΩ"
+label = "측정기4 저항"
+
+[[tag]]
+name = "tester4_vxr"
+device = "D2434"
+kind = "word"
+label = "측정기4 V×R"
+
+[[tag]]
+name = "tester4_grade"
+device = "D2435"
+kind = "word"
+label = "측정기4 등급 (1 A, 2 B, 3 C, 5 재측정, 9 NG)"
+
+# ---- scene points (generated by factoryio/tools/opc_to_modbus.py) ----
+
+[[tag]]
+name = "diffuse_sensor_0"
+device = "X1021"
+writer = "fio"
+label = "Diffuse Sensor 0"
+
+[[tag]]
+name = "diffuse_sensor_1"
+device = "X1024"
+writer = "fio"
+label = "Diffuse Sensor 1"
+
+[[tag]]
+name = "diffuse_sensor_2"
+device = "X1027"
+writer = "fio"
+label = "Diffuse Sensor 2"
+
+[[tag]]
+name = "diffuse_sensor_3"
+device = "X102A"
+writer = "fio"
+label = "Diffuse Sensor 3"
+
+[[tag]]
+name = "machining_center_0_is_busy"
+device = "X1042"
+writer = "fio"
+label = "Machining Center 0 (Is Busy)"
+
+[[tag]]
+name = "machining_center_0_has_error"
+device = "X1043"
+writer = "fio"
+label = "Machining Center 0 (Has Error)"
+
+[[tag]]
+name = "machining_center_1_is_busy"
+device = "X1052"
+writer = "fio"
+label = "Machining Center 1 (Is Busy)"
+
+[[tag]]
+name = "machining_center_1_has_error"
+device = "X1053"
+writer = "fio"
+label = "Machining Center 1 (Has Error)"
+
+[[tag]]
+name = "machining_center_2_is_busy"
+device = "X1062"
+writer = "fio"
+label = "Machining Center 2 (Is Busy)"
+
+[[tag]]
+name = "machining_center_2_has_error"
+device = "X1063"
+writer = "fio"
+label = "Machining Center 2 (Has Error)"
+
+[[tag]]
+name = "machining_center_3_is_busy"
+device = "X1072"
+writer = "fio"
+label = "Machining Center 3 (Is Busy)"
+
+[[tag]]
+name = "machining_center_3_has_error"
+device = "X1073"
+writer = "fio"
+label = "Machining Center 3 (Has Error)"
+
+[[tag]]
+name = "start_button_0"
+device = "X10E0"
+writer = "fio"
+label = "Start Button 0"
+
+[[tag]]
+name = "stop_button_0"
+device = "X10E1"
+writer = "fio"
+label = "Stop Button 0"
+
+[[tag]]
+name = "reset_button_0"
+device = "X10E2"
+writer = "fio"
+label = "Reset Button 0"
+
+[[tag]]
+name = "emergency_stop_0"
+device = "X10E3"
+writer = "fio"
+label = "Emergency Stop 0"
+
+[[tag]]
+name = "emitter_0_emit"
+device = "Y1000"
+writer = "plc"
+label = "Emitter 0 (Emit)"
+
+[[tag]]
+name = "remover_0_remove"
+device = "Y1003"
+writer = "plc"
+label = "Remover 0 (Remove)"
+
+[[tag]]
+name = "belt_conveyor_6m_0"
+device = "Y1010"
+writer = "plc"
+label = "Belt Conveyor (6m) 0"
+
+[[tag]]
+name = "belt_conveyor_6m_1"
+device = "Y1011"
+writer = "plc"
+label = "Belt Conveyor (6m) 1"
+
+[[tag]]
+name = "belt_conveyor_6m_2"
+device = "Y1012"
+writer = "plc"
+label = "Belt Conveyor (6m) 2"
+
+[[tag]]
+name = "belt_conveyor_6m_3"
+device = "Y1013"
+writer = "plc"
+label = "Belt Conveyor (6m) 3"
+
+[[tag]]
+name = "belt_conveyor_6m_4"
+device = "Y1014"
+writer = "plc"
+label = "Belt Conveyor (6m) 4"
+
+[[tag]]
+name = "belt_conveyor_2m_0"
+device = "Y1015"
+writer = "plc"
+label = "Belt Conveyor (2m) 0"
+
+[[tag]]
+name = "belt_conveyor_2m_1"
+device = "Y1016"
+writer = "plc"
+label = "Belt Conveyor (2m) 1"
+
+[[tag]]
+name = "belt_conveyor_2m_2"
+device = "Y1017"
+writer = "plc"
+label = "Belt Conveyor (2m) 2"
+
+[[tag]]
+name = "belt_conveyor_2m_3"
+device = "Y1018"
+writer = "plc"
+label = "Belt Conveyor (2m) 3"
+
+[[tag]]
+name = "belt_conveyor_4m_0"
+device = "Y1019"
+writer = "plc"
+label = "Belt Conveyor (4m) 0"
+
+[[tag]]
+name = "belt_conveyor_4m_1"
+device = "Y101A"
+writer = "plc"
+label = "Belt Conveyor (4m) 1"
+
+[[tag]]
+name = "belt_conveyor_4m_2"
+device = "Y101B"
+writer = "plc"
+label = "Belt Conveyor (4m) 2"
+
+[[tag]]
+name = "belt_conveyor_4m_3"
+device = "Y101C"
+writer = "plc"
+label = "Belt Conveyor (4m) 3"
+
+[[tag]]
+name = "pivot_arm_sorter_0_turn"
+device = "Y1022"
+writer = "plc"
+label = "Pivot Arm Sorter 0 Turn"
+
+[[tag]]
+name = "pivot_arm_sorter_1_turn"
+device = "Y1023"
+writer = "plc"
+label = "Pivot Arm Sorter 1 Turn"
+
+[[tag]]
+name = "pivot_arm_sorter_2_turn"
+device = "Y1024"
+writer = "plc"
+label = "Pivot Arm Sorter 2 Turn"
+
+[[tag]]
+name = "pivot_arm_sorter_3_turn"
+device = "Y1025"
+writer = "plc"
+label = "Pivot Arm Sorter 3 Turn"
+
+[[tag]]
+name = "pivot_arm_sorter_0_belt"
+device = "Y1026"
+writer = "plc"
+label = "Pivot Arm Sorter 0 Belt (+)"
+
+[[tag]]
+name = "pivot_arm_sorter_1_belt"
+device = "Y1027"
+writer = "plc"
+label = "Pivot Arm Sorter 1 Belt (+)"
+
+[[tag]]
+name = "pivot_arm_sorter_2_belt"
+device = "Y1028"
+writer = "plc"
+label = "Pivot Arm Sorter 2 Belt (+)"
+
+[[tag]]
+name = "pivot_arm_sorter_3_belt"
+device = "Y1029"
+writer = "plc"
+label = "Pivot Arm Sorter 3 Belt (+)"
+
+[[tag]]
+name = "machining_center_0_start"
+device = "Y1042"
+writer = "plc"
+label = "Machining Center 0 (Start)"
+
+[[tag]]
+name = "machining_center_0_stop"
+device = "Y1043"
+writer = "plc"
+label = "Machining Center 0 (Stop)"
+
+[[tag]]
+name = "machining_center_0_reset"
+device = "Y1044"
+writer = "plc"
+label = "Machining Center 0 (Reset)"
+
+[[tag]]
+name = "machining_center_0_produce_lids"
+device = "Y1046"
+writer = "plc"
+label = "Machining Center 0 (Produce Lids)"
+
+[[tag]]
+name = "machining_center_1_start"
+device = "Y1052"
+writer = "plc"
+label = "Machining Center 1 (Start)"
+
+[[tag]]
+name = "machining_center_1_stop"
+device = "Y1053"
+writer = "plc"
+label = "Machining Center 1 (Stop)"
+
+[[tag]]
+name = "machining_center_1_reset"
+device = "Y1054"
+writer = "plc"
+label = "Machining Center 1 (Reset)"
+
+[[tag]]
+name = "machining_center_1_produce_lids"
+device = "Y1056"
+writer = "plc"
+label = "Machining Center 1 (Produce Lids)"
+
+[[tag]]
+name = "machining_center_2_start"
+device = "Y1062"
+writer = "plc"
+label = "Machining Center 2 (Start)"
+
+[[tag]]
+name = "machining_center_2_stop"
+device = "Y1063"
+writer = "plc"
+label = "Machining Center 2 (Stop)"
+
+[[tag]]
+name = "machining_center_2_reset"
+device = "Y1064"
+writer = "plc"
+label = "Machining Center 2 (Reset)"
+
+[[tag]]
+name = "machining_center_2_produce_lids"
+device = "Y1066"
+writer = "plc"
+label = "Machining Center 2 (Produce Lids)"
+
+[[tag]]
+name = "machining_center_3_start"
+device = "Y1072"
+writer = "plc"
+label = "Machining Center 3 (Start)"
+
+[[tag]]
+name = "machining_center_3_stop"
+device = "Y1073"
+writer = "plc"
+label = "Machining Center 3 (Stop)"
+
+[[tag]]
+name = "machining_center_3_reset"
+device = "Y1074"
+writer = "plc"
+label = "Machining Center 3 (Reset)"
+
+[[tag]]
+name = "machining_center_3_produce_lids"
+device = "Y1076"
+writer = "plc"
+label = "Machining Center 3 (Produce Lids)"
+

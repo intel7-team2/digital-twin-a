@@ -3,3 +3,4 @@ __pycache__/
 plc/softplc.log
 docs/.qa/
 factoryio/live-trace*.json
+bridge/logs/

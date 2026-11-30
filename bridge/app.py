@@ -4,11 +4,14 @@ from __future__ import annotations
 import logging
 
 from . import __version__
+from .alarms import AlarmMonitor
 from .core import Engine
 from .drivers import make_driver
 from .fio import FioServer
 from .heartbeat import Heartbeat
+from .hmi import CommandDesk, HmiGateway, watch_devices
 from .live import LiveApi
+from .mc_proto import McServer
 from .tags import TagTable
 
 log = logging.getLogger("bridge")
@@ -25,13 +28,29 @@ class Bridge:
         if sim_cfg.get("enabled"):
             from .sim.ladder_plc import SimRunner
             self.sim = SimRunner(sim_cfg.get("host", "127.0.0.1"), int(sim_cfg.get("port", 5020)))
-        self.engine = Engine(driver_factory or (lambda: make_driver(plc)), self.tags, int(plc.get("scan_ms", 50)))
+        hmi = cfg.get("hmi", {})
+        extra = watch_devices(hmi) if hmi.get("enabled") else set()
+        fio = cfg.get("fio", {})
+        if fio.get("enabled"):  # actuators must be in the snapshot even without a tag name
+            from .fio import _devices
+            extra |= set(_devices(fio["actuators"]))
+        self.engine = Engine(driver_factory or (lambda: make_driver(plc)), self.tags, int(plc.get("scan_ms", 50)),
+                             extra_devices=extra, max_gap=int(plc.get("max_gap", 16)))
         hb = cfg.get("heartbeat")
         self.heartbeat = Heartbeat(self.engine, hb) if hb else None
-        fio = cfg.get("fio", {})
         self.fio = FioServer(self.engine, fio) if fio.get("enabled") else None
+        al = cfg.get("alarms", {})
+        self.alarms = AlarmMonitor(self.engine, al, self.fio, self.heartbeat,
+                                   hmi.get("interlock", {}).get("running_tag", "line_running")) if al.get("enabled") else None
+        self.desk = CommandDesk(self.engine, hmi, self.line)
+        self.desk.alarms = self.alarms
+        self.mc = None
+        if hmi.get("enabled"):
+            gateway = HmiGateway(self.engine, self.desk, hmi, self.fio, self.heartbeat, self.alarms)
+            self.mc = McServer(hmi.get("host", "127.0.0.1"), int(hmi.get("port", 5010)), gateway)
         live = cfg.get("live")
-        self.live = LiveApi(self.engine, live, self.line, self.fio, self.heartbeat, cfg.get("compat")) if live else None
+        self.live = LiveApi(self.engine, live, self.line, self.fio, self.heartbeat, cfg.get("compat"),
+                            desk=self.desk, mc=self.mc, alarms=self.alarms) if live else None
 
     def start(self) -> None:
         log.info("bridge %s for line %s: %d tags", __version__, self.line, len(self.tags.tags))
@@ -42,11 +61,16 @@ class Bridge:
             self.heartbeat.start()
         if self.fio:
             self.fio.start()
+        if self.alarms:
+            self.alarms.start()
+        if self.mc:
+            self.mc.start()
+            log.info("HMI MC 3E server on %s:%d", *self.mc.server_address)
         if self.live:
             self.live.start()
 
     def stop(self) -> None:
-        for part in (self.live, self.fio, self.heartbeat):
+        for part in (self.live, self.mc, self.alarms, self.fio, self.heartbeat):
             if part:
                 part.stop()
         self.engine.stop()

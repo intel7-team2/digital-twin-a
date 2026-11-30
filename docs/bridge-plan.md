@@ -87,7 +87,7 @@ PLC 없이 끝까지 시험할 수 있도록 **메모리 PLC + 소프트 PLC**�
 | **B8 비정상 시험** | 통신 단절, PLC 하트비트 끊김, 브리지 재시작, 명령 결과 미확정 | [abnormal-cases.md](abnormal-cases.md) 8번 등 | 일부 |
 
 12/2 중간점검 전 목표: **B1~B3** (`line_v0`가 브리지 경유로 돌고, 라이브 JSON이 나옴). → **11/30 구현·시험 완료** ([`bridge/`](../bridge/README.md)). B2는 pymodbus 대신 표준 라이브러리 Modbus로 구현 (설치 없이 실행). Factory I/O 실물 씬으로는 아직 확인 전.
-12/5~6 통합 시험 전: B4~B6.
+12/5~6 통합 시험 전: B4~B6. → **11/30 B4(MC 서버·명령·알람)와 B6(MX 드라이버) 구현.** 역할① 래더(`pivot_arm_sorter.gxw`)를 GX Simulator2에 올리고 브리지 MX 경로로 Factory I/O 씬을 운전, 측정기 4대 값·등급 확인 (스캔 약 220~300 ms, 오류 0). WinGP 실접속은 이 PC에 WinGP가 없어 미확인. 포장(pil2ya)은 Q03UDV 프로젝트라 이 PC의 GX Works2 1.77로 열리지 않음.
 
 ## 7. 위치·실행
 

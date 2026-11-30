@@ -48,6 +48,42 @@ host = "127.0.0.1"
 port = 8765
 sse_min_interval_ms = 250
 
+[hmi]                       # GP-Pro EX / WinGP: MC protocol 3E binary, the bridge looks like a Q CPU
+enabled = true
+host = "127.0.0.1"          # WinGP on this PC. A panel on the LAN needs the PC's address here (config change)
+port = 5010
+max_age_s = 1.0             # older snapshot -> HMI reads fail (end code CEE1), HMI shows comm error
+watch = ["M2000-M2399", "D2000-D2010", "D2200-D2299", "D2400-D2479", "D2900-D2929"]  # polled for the HMI
+pulse_ms = 300              # command bit pulse to the PLC
+confirm_s = 3.0             # START/STOP/RESET effect must be seen within this
+audit_path = "bridge/logs/hmi-commands.jsonl"
+criteria_level = 2          # GP-Pro EX security level needed to change criteria (written to D2295)
+criteria_order = ["ocv_min", "grade_b_min", "grade_a_min", "ocv_max"]  # must stay strictly increasing
+
+[hmi.commands]              # proposed in docs/bridge-plan.md §4, to be confirmed by the PLC team
+START = "M2260"
+STOP = "M2261"
+RESET = "M2262"
+ACK = "M2263"
+SILENCE = "M2264"
+
+[hmi.interlock]
+running_tag = "line_running"
+fault_tag = "line_fault"
+estop_ok_tag = "panel_estop"   # NC contact: true = not pressed
+
+[hmi.criteria]              # tag = [min, max] the HMI may set
+ocv_min = [2500, 4500]
+ocv_max = [2500, 4500]
+grade_a_min = [2500, 4500]
+grade_b_min = [2500, 4500]
+ir_max = [1, 200]
+lot_hold_ng_count = [1, 20]
+
+[alarms]                    # docs/hmi/alarm-contract.md; definitions relative to the repository root
+enabled = true
+definitions = "docs/hmi/alarms.csv"
+
 [compat]                    # GET / keeps plc/softplc.py's "events" list with these tags
 event_tags = ["cell_counter", "sort_destination", "line_fault", "lane_a_stock", "lane_b_stock", "lane_c_stock", "inspect_timeout_count"]
 

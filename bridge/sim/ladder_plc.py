@@ -16,6 +16,15 @@ split like this:
     NG remover / supply remover forced ON   same (scene glue)
     Start pressed on the first scan         same
 
+HMI command bits (docs/bridge-plan.md §4, proposed) are wired to the line_v0 panel inputs, the way the
+PLC team would OR them into the panel logic:
+
+    M2260 START  -> as if panel Start (M2015) were pressed
+    M2261 STOP   -> as if panel Stop (M2016, NC) were pressed
+    M2262 RESET  -> as if panel Reset (M2017) were pressed
+
+Alarms, flash bits and tower lamps follow docs/hmi/alarm-contract.md (see sim/alarms.py).
+
 The simulated PLC also toggles M2203 every second as the PLC heartbeat (interface.md); the line_v0
 ladder itself has none.
 """
@@ -29,6 +38,7 @@ import time
 from pathlib import Path
 
 from ..modbus_proto import ModbusServer
+from .alarms import AlarmLogic, line_v0_rules
 
 PLC_DIR = Path(__file__).resolve().parents[2] / "plc"
 if str(PLC_DIR) not in sys.path:
@@ -42,6 +52,7 @@ FORCED_ON = (8, 16)          # NG remover, supply remover (always on in the scen
 GATED = 17                   # outputs 0..16 drop when M2300 (run latch) is off
 HEARTBEAT_IN, HEARTBEAT_TIMEOUT_S = "M2252", 3.0
 RUN, PAUSE, RESET = "M2253", "M2254", "M2255"
+HMI_TO_PANEL = (("M2260", "M2015", 1), ("M2261", "M2016", 0), ("M2262", "M2017", 1))
 PLC_HEARTBEAT = "M2203"
 
 
@@ -58,6 +69,10 @@ class LadderPlc:
         self.plc_hb = 0
         self.last_plc_hb = time.monotonic()
         self.requests = 0
+        self.alarms = AlarmLogic(line_v0_rules())
+        self.hb_seen = False
+        self.fault_cause = 0
+        self.prev_fault = 0
 
     def _new(self) -> Ladder:
         return Ladder(self.ladder_path) if self.ladder_path else Ladder()
@@ -73,32 +88,52 @@ class LadderPlc:
             if hb != self.last_hb_value:
                 self.last_hb_value, self.last_hb_change = hb, now
             linked = hb is not None and now - self.last_hb_change < HEARTBEAT_TIMEOUT_S
-            run = linked and self.inputs.get(RUN, 0)
-            if not run or self.inputs.get(RESET, 0):
-                if self.running:
-                    log.info("ladder reset (linked=%s run=%s)", linked, self.inputs.get(RUN, 0))
-                    self.ladder = self._new()
-                self.running = False
-                self.outputs = [0] * OUT_COUNT
-                return
-            if self.inputs.get(PAUSE, 0):
-                return
-            start = not self.running
-            if start:
+            self.hb_seen = self.hb_seen or linked
+            try:
+                self._run_ladder(dt, now, linked)
+            finally:
+                self._alarms(now, linked)
+
+    def _alarms(self, now: float, linked: bool) -> None:
+        mem = self.ladder.mem
+        fault = mem.get("M2390", 0)
+        if fault and not self.prev_fault:  # which watchdog tripped: T31 = discharge timeout, else sort zone
+            self.fault_cause = 17 if mem.get("T31", 0) else 3
+        self.prev_fault = fault
+        signals = {**self.inputs, **{k: v for k, v in mem.items() if k[0] in "MDT"},
+                   "bridge_link_lost": self.hb_seen and not linked, "fault_cause": self.fault_cause}
+        self.alarms.step(signals, self.inputs, now, running=bool(mem.get("M2300", 0)) and self.running)
+
+    def _run_ladder(self, dt: float, now: float, linked: bool) -> None:
+        run = linked and self.inputs.get(RUN, 0)
+        if not run or self.inputs.get(RESET, 0):
+            if self.running:
+                log.info("ladder reset (linked=%s run=%s)", linked, self.inputs.get(RUN, 0))
                 self.ladder = self._new()
-                log.info("ladder start")
-            self.running = True
-            for dev, v in self.inputs.items():
-                self.ladder.mem[dev] = v
-            if start:
-                self.ladder.mem["M2015"] = 1
-            self.ladder.scan(dt)
-            out = [int(bool(self.ladder.mem[f"M{OUT_BASE + i}"])) for i in range(OUT_COUNT)]
-            if not self.ladder.mem["M2300"]:
-                out[:GATED] = [0] * GATED
-            for i in FORCED_ON:
-                out[i] = 1
-            self.outputs = out
+            self.running = False
+            self.outputs = [0] * OUT_COUNT
+            return
+        if self.inputs.get(PAUSE, 0):
+            return
+        start = not self.running
+        if start:
+            self.ladder = self._new()
+            log.info("ladder start")
+        self.running = True
+        for dev, v in self.inputs.items():
+            self.ladder.mem[dev] = v
+        if start:
+            self.ladder.mem["M2015"] = 1
+        for hmi_bit, panel, value in HMI_TO_PANEL:
+            if self.inputs.get(hmi_bit):
+                self.ladder.mem[panel] = value
+        self.ladder.scan(dt)
+        out = [int(bool(self.ladder.mem[f"M{OUT_BASE + i}"])) for i in range(OUT_COUNT)]
+        if not self.ladder.mem["M2300"]:
+            out[:GATED] = [0] * GATED
+        for i in FORCED_ON:
+            out[i] = 1
+        self.outputs = out
 
     # ---- memory as seen over Modbus ------------------------------------------
     def get(self, dev: str) -> int:
@@ -107,6 +142,8 @@ class LadderPlc:
             return self.outputs[idx - OUT_BASE]
         if dev == PLC_HEARTBEAT:
             return self.plc_hb
+        if dev in self.alarms.out:
+            return self.alarms.out[dev]
         if dev in self.inputs and not self.running:
             return self.inputs[dev]
         v = self.ladder.mem.get(dev, self.inputs.get(dev, 0))

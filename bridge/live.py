@@ -1,10 +1,16 @@
-"""Live read API for the HMI prototype, Grafana and tools. Read-only (commands arrive in B4).
+"""Live API for the HMI prototype, Grafana and tools.
 
     GET /health     link states, scan time, heartbeat; HTTP 503 when the PLC link is down
     GET /snapshot   latest values by tag name + revision, quality and age
     GET /events     Server-Sent Events: the snapshot each time it changes (throttled)
     GET /tags       tag table (name, device, kind, writer, unit, label)
     GET /           plc/softplc.py-compatible status, so plc/launch.py and plc/observe.py keep working
+    GET /alarms     active alarms (priority, wording, ack, first-out) and recent alarm events
+    GET /commands   recent HMI commands (newest last)
+    POST /commands  {"action": "START" | "STOP" | "RESET" | "ACK" | "SILENCE"} -> same path as the HMI buttons
+
+POST is refused when the request carries an Origin header (any browser page) or is not JSON, so a web
+page cannot press START on the line through the operator's browser.
 
 Binds to 127.0.0.1 by default. Opening it to the LAN is a config change (`[live] host`), not a default.
 """
@@ -20,6 +26,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 from . import __version__
 from .core import Engine, Link, Snapshot
+from .devices import Device
 
 log = logging.getLogger("bridge.live")
 
@@ -31,8 +38,10 @@ def iso(ts: float | None) -> str | None:
 
 
 class LiveApi:
-    def __init__(self, engine: Engine, cfg: dict, line: str, fio=None, heartbeat=None, compat: dict | None = None):
+    def __init__(self, engine: Engine, cfg: dict, line: str, fio=None, heartbeat=None, compat: dict | None = None,
+                 desk=None, mc=None, alarms=None):
         self.engine, self.cfg, self.line, self.fio, self.heartbeat = engine, cfg, line, fio, heartbeat
+        self.desk, self.mc, self.alarms = desk, mc, alarms
         self.min_interval = float(cfg.get("sse_min_interval_ms", 250)) / 1000
         self.compat_tags = list((compat or {}).get("event_tags", []))
         self.compat_events: collections.deque = collections.deque(maxlen=100)
@@ -48,12 +57,36 @@ class LiveApi:
                     if path == "/events":
                         return api.stream(self)
                     routes = {"/": api.compat, "/health": api.health, "/snapshot": api.snapshot_json,
-                              "/tags": api.tags_json}
+                              "/tags": api.tags_json, "/commands": api.commands_json,
+                              "/alarms": api.alarms_json}
                     if path not in routes:
                         return api.send(self, 404, {"error": "not found", "paths": sorted(routes) + ["/events"]})
                     body = routes[path]()
                     status = 503 if path == "/health" and body["status"] == "down" else 200
                     api.send(self, status, body)
+                except (BrokenPipeError, ConnectionResetError):
+                    pass
+
+            def do_POST(self):
+                path = self.path.split("?", 1)[0].rstrip("/")
+                try:
+                    if path != "/commands" or api.desk is None:
+                        return api.send(self, 404, {"error": "not found"})
+                    if self.headers.get("Origin") is not None:
+                        return api.send(self, 403, {"error": "browser requests are not accepted"})
+                    if not (self.headers.get("Content-Type") or "").startswith("application/json"):
+                        return api.send(self, 415, {"error": "Content-Type must be application/json"})
+                    length = int(self.headers.get("Content-Length") or 0)
+                    if not 0 < length <= 4096:
+                        return api.send(self, 400, {"error": "body required"})
+                    try:
+                        req = json.loads(self.rfile.read(length))
+                        action = str(req["action"]).upper()
+                        cmd = api.desk.submit(action, source=f"api:{req.get('source', 'local')}"[:64],
+                                              wait=bool(req.get("wait")))
+                    except (ValueError, KeyError, TypeError) as e:
+                        return api.send(self, 400, {"error": f"bad request: {e}"})
+                    api.send(self, 202 if not req.get("wait") else 200, cmd.view())
                 except (BrokenPipeError, ConnectionResetError):
                     pass
 
@@ -84,6 +117,12 @@ class LiveApi:
         return {"tags": [{"name": t.name, "device": str(t.device), "kind": t.kind, "writer": t.writer,
                           "unit": t.unit, "scale": t.scale, "label": t.label} for t in self.engine.tags]}
 
+    def alarms_json(self) -> dict:
+        return self.alarms.view() if self.alarms else {"active": [], "events": [], "plc_alarm_words": False}
+
+    def commands_json(self) -> dict:
+        return {"commands": [c.view() for c in self.desk.recent] if self.desk else []}
+
     def health(self) -> dict:
         snap = self.engine.snapshot
         plc_ok = snap.link is Link.ONLINE
@@ -95,10 +134,12 @@ class LiveApi:
             "line": self.line,
             "plc": {"link": snap.link.value, "quality": snap.quality.value, "revision": snap.revision,
                     "scan_ms": round(snap.scan_ms, 1), "last_good_at": iso(snap.last_good_at),
-                    "error": snap.error, "blocks": [f"{b}{s}x{c}" for b, s, c in self.engine.blocks],
+                    "error": snap.error, "blocks": [f"{Device(b, s)}x{c}" for b, s, c in self.engine.blocks],
                     "pending_writes": len(self.engine.queue), **self.engine.stats},
             "fio": fio,
             "heartbeat": self.heartbeat.status() if self.heartbeat else None,
+            "hmi": {"port": self.mc.server_address[1], "clients": self.mc.clients, "requests": self.mc.requests,
+                    "errors": {f"{k:04X}": v for k, v in self.mc.errors.items()}} if self.mc else None,
         }
 
     def compat(self) -> dict:

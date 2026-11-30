@@ -12,7 +12,10 @@ def make_driver(cfg: dict) -> PlcDriver:
     if backend == "modbus":
         from .modbus import ModbusDriver
         return ModbusDriver(**cfg.get("modbus", {}))
-    raise ValueError(f"unknown PLC backend {backend!r} (mem, modbus; mx and mc come in B6/B7)")
+    if backend == "mx":
+        from .mx import MxDriver
+        return MxDriver(**cfg.get("mx", {}))
+    raise ValueError(f"unknown PLC backend {backend!r} (mem, modbus, mx; mc/pymcprotocol comes in B7)")
 
 
 __all__ = ["DriverError", "PlcDriver", "make_driver"]

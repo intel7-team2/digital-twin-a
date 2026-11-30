@@ -95,6 +95,8 @@ class EndToEndTest(unittest.TestCase):
         cfg["fio"]["port"] = self.fio_port = free_port()
         cfg["live"]["port"] = self.live_port = free_port()
         cfg["live"]["sse_min_interval_ms"] = 50
+        cfg["hmi"]["port"] = free_port()
+        cfg["hmi"]["audit_path"] = None
         self.bridge = Bridge(cfg)
         self.bridge.start()
         self.fio = FakeFactoryIO(self.fio_port)

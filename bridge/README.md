@@ -1,9 +1,14 @@
 # 2A 브리지
 
 PLC에 쓰는 유일한 Python 프로그램. 설계와 단계는 [docs/bridge-plan.md](../docs/bridge-plan.md).
-현재 **B1~B3**: 뼈대(태그·드라이버·스캔·쓰기 큐), Factory I/O ↔ 시뮬레이션 PLC 경유, 라이브 API.
+현재 **B1~B4 + B6**: 뼈대(태그·드라이버·스캔·쓰기 큐), Factory I/O 경유, 라이브 API, HMI용 MC 서버·명령·알람, MX Component 드라이버.
 
-표준 라이브러리만 쓴다 (Python 3.11 이상, 설치할 것 없음).
+표준 라이브러리만 쓴다 (Python 3.11 이상, 설치할 것 없음). MX 경로는 MX Component(체험판 가능)가 필요하다.
+
+| 설정 | PLC | Factory I/O 씬 |
+|---|---|---|
+| `config/line_v0.toml` | 시뮬레이션 PLC (`plc/line_v0.txt` 래더, 브리지 안에서 실행) | `line_v0.factoryio` |
+| `config/role1_mx.toml` | **GX Simulator2** (`plc/role1/pivot_arm_sorter.gxw`) ← MX Component | `role1_pivot_arm_sorter.bridge.factoryio` (MX OPC 씬의 Modbus 사본) |
 
 ## 실행 (line_v0 시연을 브리지 경유로)
 
@@ -24,6 +29,40 @@ Factory I/O ──Modbus :502──▶ 브리지 ──Modbus :5020──▶ 시
 시뮬레이션 PLC는 `plc/softplc.py`의 래더 해석기와 `plc/line_v0.txt`를 그대로 불러 쓴다 (복사하지 않음).
 따로 띄우려면 `python -m bridge.sim.ladder_plc --port 5020`, 브리지는 `--no-sim`.
 
+## 역할① 라인을 GX Simulator2로 (MX Component)
+
+1. GX Works2에서 `plc/role1/pivot_arm_sorter.gxw`를 열고 Debug → Start/Stop Simulation.
+2. `python -m bridge --config bridge/config/role1_mx.toml`
+3. Factory I/O에서 `factoryio/scenes/role1_pivot_arm_sorter.bridge.factoryio`를 열고 ▶.
+4. 시작: 씬의 Start 버튼, 또는 `POST /commands {"action": "START"}` (HMI START와 같은 경로).
+
+MX OPC Server는 필요 없다. 씬 사본은 `factoryio/tools/opc_to_modbus.py`가 원본 OPC 매핑을 Modbus 번호로 옮겨 만든다 (원본 씬은 그대로).
+MX 드라이버 메모 (`drivers/mx.py`, `drivers/mx_worker.ps1`):
+
+- 32비트 PowerShell 워커에서 C#으로 `ReadDeviceBlock`을 부른다. PowerShell에서 COM을 그냥 부르면 배열이 한 칸만 넘어가 값이 깨진다.
+- 블록 하나에 약 25 ms (GX Simulator2). 한 칸씩 `GetDevice`는 칸마다 약 28 ms라서 쓰지 않는다.
+- 비트 블록은 16의 배수 번지부터 읽어야 한다 (드라이버가 맞춰 읽음).
+- 체험판은 `Open()` 때 "This is a Trial version." 창을 띄우고 확인을 기다린다. 워커가 자기 프로세스의 그 창만 확인을 누른다.
+
+## HMI (GP-Pro EX / WinGP) — MC 3E 서버 `:5010`
+
+WinGP 장치 설정: Mitsubishi Q/QnA Ethernet(3E, 바이너리), IP `127.0.0.1`, 포트 `5010`. 브리지가 Q CPU처럼 보인다.
+
+| HMI가 쓰는 곳 | 처리 |
+|---|---|
+| `M2260` START · `M2261` STOP · `M2262` RESET · `M2263` 알람 확인 · `M2264` 부저 정지 | 0→1에서 명령. 인터록 → PLC 펄스 → 결과 확인 → 감사 기록 (`logs/hmi-commands.jsonl`). STOP은 줄 서지 않음 |
+| 판정 기준 (`[hmi.criteria]`) | 보안 레벨(`D2295`) ≥ 2, 범위·순서 검사, 쓰고 다시 읽어 확인 |
+| 그 외 | 거절 (MC 끝 코드 C05B) |
+
+브리지 로컬 워드 (PLC 메모리 아님, PLC가 끊겨도 읽힘): `D2290` 명령 상태, `D2291` 사유, `D2292` 순번, `D2293` 동작, `D2294` 링크 비트, `D2295` 보안 레벨, `D2296` 데이터 나이 ms, `D2297` 1 Hz, `D2298` 브리지 알람.
+PLC가 끊기거나 데이터가 `max_age_s`보다 오래되면 PLC 값 읽기는 끝 코드 `CEE1`로 실패한다 (화면이 멈춘 값 대신 통신 오류를 보이게).
+PLC 쪽 명령 주소가 다른 라인은 `[hmi.commands]`로 바꾼다 (`!X10E1` = B접점 입력, 0으로 펄스).
+
+## 알람
+
+정의: [docs/hmi/alarms.csv](../docs/hmi/alarms.csv). PLC와의 계약: [docs/hmi/alarm-contract.md](../docs/hmi/alarm-contract.md) (D2910~ 알람 워드, M2204 점멸, M2210~ 탑 라이트).
+시뮬레이션 PLC(`sim/alarms.py`)는 이 계약대로 알람·점멸·램프를 낸다. 브리지는 발생·확인·해제 이벤트를 만들고 `/alarms`로 보인다.
+
 ## 라이브 API
 
 | 경로 | 내용 |
@@ -33,8 +72,10 @@ Factory I/O ──Modbus :502──▶ 브리지 ──Modbus :5020──▶ 시
 | `GET /events` | SSE. 값이 바뀔 때마다 스냅샷 (최소 간격 250 ms) |
 | `GET /tags` | 태그 표 (이름, 디바이스, 종류, 쓰는 쪽, 단위, 설명) |
 | `GET /` | `plc/softplc.py`와 같은 형식 (`plc/observe.py`, `plc/launch.py` 호환) |
+| `GET /alarms` | 현재 알람 (우선순위, 문구, 확인 여부, 최초 알람) + 최근 이벤트 |
+| `GET /commands` · `POST /commands` | 최근 명령 / `{"action": "START"}` (HMI 버튼과 같은 경로). Origin 헤더가 있는 요청(브라우저)은 403 |
 
-기본은 `127.0.0.1`에만 열린다. 쓰기(명령)는 B4에서 MC 서버와 함께 추가.
+기본은 `127.0.0.1`에만 열린다.
 
 ## 지키는 것
 
@@ -54,7 +95,7 @@ Factory I/O ──Modbus :502──▶ 브리지 ──Modbus :5020──▶ 시
 ## 주소를 바꿀 때
 
 `bridge/config/*.toml`의 `[[tag]]`만 고친다. 블록 읽기 계획은 태그에서 자동으로 만든다 (`/health`의 `plc.blocks`).
-PLC 종류는 `[plc] backend` (`mem` 시험용, `modbus`; `mx`·`mc`는 B6·B7).
+PLC 종류는 `[plc] backend` (`mem` 시험용, `modbus`, `mx`; `mc`/pymcprotocol은 B7).
 
 ## 시험
 
@@ -69,3 +110,7 @@ PLC·Factory I/O·인터넷 없이 돈다. `test_e2e.py`는 가짜 Factory I/O �
 - Factory I/O 무응답 → Running 해제 → 래더 리셋, 다시 Play하면 재시작
 - PLC 링크 끊김 → Factory I/O 출력 전부 OFF, `/health` 503, 스냅샷 `STALE`
 - 라이브 API 경로 전부, SSE 첫 이벤트
+- `test_mc.py`: MC 3E 프로토콜, HMI STOP·START·인터록(비상정지), 허용 목록 밖 쓰기 거절, 판정 기준 권한·범위·순서, PLC 끊김 시 `CEE1`, HTTP 명령
+- `test_alarms.py`: 탑 라이트·부저·확인·리셋 규칙, 비상정지 알람 발생 → 확인 → 해제 유지 → 리셋, 브리지 자체 알람
+
+MX 드라이버는 GX Simulator2가 있어야 해서 자동 시험에 넣지 않았다 (11/30 역할① 래더로 수동 확인).
