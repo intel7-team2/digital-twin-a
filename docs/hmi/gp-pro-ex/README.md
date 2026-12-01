@@ -18,9 +18,17 @@
 ## 작화에 가져오기
 
 1. GP-Pro EX에서 대상 표시기 모델과 해상도를 확인한다. Base Screen 번호는 위 표에 맞춰 만든다.
-2. 화면 목록에서 대상 Base Screen의 **Change Attributes → Background Image → Browse**로 PNG를 지정한다. 기존 화면 전환 스위치가 있으면 터치 위치를 유지한다. 800×480 원본 기준 하단 메뉴는 x=18, 172, 326, 480, 634에서 시작하며, y=433, 폭 148, 높이 34다. [Pro-face 화면 속성 안내](https://www.proface.com/data/manual/gpproex/v4_0/refer/mergedProjects/draw/starttoquit_pr_screenproperties.htm)
-3. B200의 T1~T4·RT 카드에는 B210 상세 이동을 연결한다. B500의 판정 기준에는 B510 이동을 연결한다. 값 영역 위에 승인된 태그를 사용하는 표시기를 추가한다. START·STOP·RESET은 이번 오프라인 작화에서 작동을 배정하지 않는다.
-4. 화면 전환과 터치 위치는 GP-Pro EX 자체 시뮬레이션에서 확인한다.
+2. 화면 목록에서 대상 Base Screen의 **Change Attributes → Background Image → Browse**로 PNG를 지정한다. [Pro-face 화면 속성 안내](https://www.proface.com/data/manual/gpproex/v4_0/refer/mergedProjects/draw/starttoquit_pr_screenproperties.htm)
+3. 부품은 [`layout.csv`](layout.csv)의 좌표(800×480 기준)에 놓는다. 렌더 스크립트가 PNG와 함께 만든다.
+   - `value` → Numeric/Text Display. `font_px` 글자 크기, 값은 왼쪽 정렬, 단위가 그려진 오른쪽 끝은 비워 둔다.
+   - `lamp` → 상태 램프(칸 전체를 상태색으로). 정상은 회색, 이상만 우선순위색 + 모양.
+   - `switch` → 화면 전환·명령 스위치. `note`에 이동할 화면(`→ B210`)이나 동작이 있다.
+   - `alarm_banner`(모든 화면) · `alarm_list`(B500) → GP-Pro EX 알람 배너 · 알람 표시기.
+   - `symbol`은 [io-map.csv](io-map.csv) 이름. 비어 있으면 아직 할당표에 없는 값이다.
+4. 공통 틀 (모든 화면 같은 자리): 상태 줄 0–36 · 알람 배너 36–80 (부저 정지 · 알람 확인) · 본문 88–396 · 메뉴 5개(108×60) · RESET · STOP 404–476. 상세 화면(B210 · B220 · B510)은 본문 왼쪽 위 `←` 버튼으로 돌아가고, 하단 메뉴는 부모 탭(설비 · 알람)을 강조한다. START·STOP·RESET은 이번 오프라인 작화에서 작동을 배정하지 않는다.
+
+**12/1 배치 변경:** 위 공통 틀로 칸 위치가 바뀌어, `Cellect-2A-PCAT.prxe`에 이미 놓인 Footer 1 메뉴 스위치, 메인 T1–T4 카드 스위치, 검사기 상세 `← 메인 운전` 스위치, 메인 숫자 표시기 4개(`DD_0000`~`DD_0003`)는 `layout.csv` 좌표로 다시 놓아야 한다.
+5. 화면 전환과 터치 위치는 GP-Pro EX 자체 시뮬레이션에서 확인한다.
 
 ## 크기 변경
 
