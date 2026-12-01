@@ -160,6 +160,11 @@ class Collector:
         self._alarm_seen = 0
         self._cmd_seen = 0
         self._stop = threading.Event()
+        self.started_at = time.time()
+        self.scans = 0
+        self.last_scan_at: float | None = None
+        self.health_s = float(cfg.get("health_s", 30))
+        self.health_supported = True
 
     # ---- run ------------------------------------------------------------------------
     def _ensure_run(self) -> bool:
@@ -293,17 +298,46 @@ class Collector:
             elif status != 200:
                 return
 
+    def report_health(self) -> None:
+        """POST /collector/health (battery-db API 0.3, schema/06_collector.sql -> v_collector_status)."""
+        if self.api is None or self.blocked or not self.health_supported or self.run_id is None:
+            return
+        c = self.outbox.counts()
+        snap = self.engine.snapshot
+        body = {"line": self.line, "run_id": self.run_id, "started_at": iso(self.started_at),
+                "last_poll_at": iso(self.last_scan_at) if self.last_scan_at else None,
+                "polls": self.scans, "events": self.stats["events"],
+                "outbox_pending": c["pending"], "outbox_dead": c["dead"],
+                "detail": {"source": "2A bridge", "plc_link": snap.link.value, "quality": snap.quality.value,
+                           "inserted": self.stats["inserted"], "duplicates": self.stats["duplicates"],
+                           "last_error": self.last_error}}
+        try:
+            status, _ = self.api.call("POST", "/collector/health", body)
+        except (OSError, ValueError) as e:
+            self.last_error = f"POST /collector/health: {e}"
+            return
+        if status == 404:  # older API without the endpoint: stop trying
+            self.health_supported = False
+            log.info("API has no /collector/health; health reports off")
+
     def _loop(self) -> None:
         rev = 0
         last_send = 0.0
+        last_health = 0.0
         while not self._stop.is_set():
             snap = self.engine.wait_for(rev, timeout=0.5)
+            if snap.revision != rev and snap.link is Link.ONLINE:
+                self.scans += 1
+                self.last_scan_at = snap.at
             rev = snap.revision
             try:
                 self.observe()
                 if time.monotonic() - last_send >= self.flush_s:
                     last_send = time.monotonic()
                     self._send()
+                if time.monotonic() - last_health >= self.health_s:
+                    last_health = time.monotonic()
+                    self.report_health()
             except Exception:  # the collector must never take the bridge down
                 log.exception("collector step failed")
 
@@ -319,6 +353,10 @@ class Collector:
 
     def stop(self) -> None:
         self._stop.set()
+        try:
+            self.report_health()
+        except Exception:
+            log.exception("collector: last health report failed")
         try:
             if self.cfg.get("end_run_on_stop", True):
                 self.end_run()

@@ -89,6 +89,30 @@ PLC 없이 끝까지 시험할 수 있도록 **메모리 PLC + 소프트 PLC**�
 12/2 중간점검 전 목표: **B1~B3** (`line_v0`가 브리지 경유로 돌고, 라이브 JSON이 나옴). → **11/30 구현·시험 완료** ([`bridge/`](../bridge/README.md)). B2는 pymodbus 대신 표준 라이브러리 Modbus로 구현 (설치 없이 실행). Factory I/O 실물 씬으로는 아직 확인 전.
 12/5~6 통합 시험 전: B4~B6. → **11/30 B4(MC 서버·명령·알람)와 B6(MX 드라이버) 구현.** 역할① 래더(`pivot_arm_sorter.gxw`)를 GX Simulator2에 올리고 브리지 MX 경로로 Factory I/O 씬을 운전, 측정기 4대 값·등급 확인 (스캔 약 220~300 ms, 오류 0). WinGP 실접속은 이 PC에 WinGP가 없어 미확인. 포장(pil2ya)은 Q03UDV 프로젝트라 이 PC의 GX Works2 1.77로 열리지 않음.
 
+### 12/1 리허설과 남은 통합
+
+- B5: 역할① (11/30 수정 래더, 씬 센서 20개) → 브리지 → API 0.3 → `event_log` → 08 트리거 → `cell`·`cell_inspection` → 07 뷰까지 시험 DB에서 확인. 12셀, 합격률 81.8 %, 수집기 상태 보고 정상.
+- 역할① 래더 11/30 수정 확인: T2 등급이 V×R 규칙대로, T4 저항 정상.
+- **세 역할이 각자 브리지를 쓴다** (같은 502 포트, 동시에 못 켬):
+
+| 역할 | 지금 | 공통 브리지로 옮길 때 |
+|---|---|---|
+| ① 투입·측정 (huks13) | MX OPC 또는 이 브리지 (`role1_mx.toml`) | 완료 |
+| ② 합류·분류·재측정 (kdh00-dot) | `plc/role2/Zone2BridgeV2.cs` (C#, MX 논리국 1) | I/O 중계는 설정만으로 가능. **C# 안의 공정 로직**(등급 주입, ID FIFO D2579~D2587, 재측정 큐, CSV)은 ①과 붙으면 등급 주입은 필요 없고, ID 추적은 PLC 래더로 옮기는 게 원칙 ("PLC에 쓰는 프로그램은 하나", 로직은 PLC). 담당자와 협의 |
+| ③ 포장 (pil2ya) | `plc/pil2ya_packout_bridge.py` (MX 논리국 1) | Q03UDV 프로젝트라 이 PC의 GX Works2 1.77에서 안 열림. pil2ya PC에서 돌리거나 Q03UDE로 변환 |
+
+- 한 라인으로 합치려면: 씬 1개(①②③ 이어 붙인 것) + 래더 1개(또는 시뮬레이터 1대에 프로그램 여러 개) + 브리지 1개. 씬·래더 통합은 PLC 팀 일정.
+- **12/1 씬 병합:** `factoryio/scenes/line_2a_full.factoryio` (`python factoryio/tools/merge_line.py`, 원본 씬 3개는 그대로).
+  세 씬이 같은 바닥 좌표로 그려져 있어 위치는 옮기지 않고, 이웃 공정 대역만 뺐다:
+  ②의 입구 Emitter 0 (① 셀 대신), ③의 Pusher 3개(② Pivot Arm 대신)와 셀 Emitter 3개(② 출구 셀 대신),
+  ③이 복사해 둔 ②의 레인 벨트·센서·ID 비전(같은 자리 중복). ① 마지막 6 m 벨트는 2 m로 바꿔 ②의 c6 위에서 끝나게 했다
+  (②의 X 186 세로 벨트 c26 → c2 → c6은 재측정 복귀 루프라 그대로).
+  드라이버는 Modbus TCP Client 하나 (비트 입력 36, 비트 출력 87, 아날로그 입력 6, 출력 4).
+  번호별 원래 역할·이름·PLC 디바이스: `factoryio/scenes/line_2a_full.io.csv`.
+- 병합 씬을 실제로 돌리려면 남은 것: ①②③ 래더를 한 시뮬레이터에 (또는 Simulator A/B/C에 각각 올리고 브리지가 여러 PLC를 보게),
+  ③의 아날로그 출력(로봇 XYZ 지령, 벨트 속도)을 Factory I/O로 내보내는 브리지 기능, ②·③이 같은 센서를 쓰는 곳(②의 DS_A 등 = ③의 M2510 등)
+  한 코일을 두 디바이스로 쓰는 설정, ①→② 넘김(2 m 벨트 → c6)이 실제로 셀을 넘기는지 운전 확인.
+
 ## 7. 위치·실행
 
 - 코드: `digital-twin-a/bridge/` (2A 라인 전용). 수집기는 battery-db의 `battery_collector`를 의존성으로 설치.

@@ -24,6 +24,7 @@ class FakeApi:
     def __init__(self):
         self.events: dict[str, dict] = {}
         self.runs: dict[int, dict] = {}
+        self.health: list[dict] = []
         self.down = False
         api = self
 
@@ -41,6 +42,9 @@ class FakeApi:
                 if self.path.startswith("/runs/") and self.path.endswith("/end"):
                     api.runs[int(self.path.split("/")[2])]["ended"] = True
                     return self.reply(200, {})
+                if self.path == "/collector/health":
+                    api.health.append(body)
+                    return self.reply(201, {"id": len(api.health)})
                 if self.path == "/events":
                     evs = body["events"]
                     bad = sorted({e["station_code"] for e in evs} - STATIONS)
@@ -134,6 +138,9 @@ class CollectorTest(unittest.TestCase):
 
         col.stop()
         self.assertTrue(self.api.runs[1]["ended"], "run ended on stop")
+        last = self.api.health[-1]
+        self.assertEqual((last["line"], last["run_id"], last["events"], last["outbox_pending"]), ("2A", 1, 2, 0))
+        self.assertGreater(last["polls"], 0)
         self.assertIsNone(col.outbox.meta("run_id"))
 
     def test_api_down_then_back(self):

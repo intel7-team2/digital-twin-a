@@ -37,6 +37,11 @@ Factory I/O ──Modbus :502──▶ 브리지 ──Modbus :5020──▶ 시
 4. 시작: 씬의 Start 버튼, 또는 `POST /commands {"action": "START"}` (HMI START와 같은 경로).
 
 MX OPC Server는 필요 없다. 씬 사본은 `factoryio/tools/opc_to_modbus.py`가 원본 OPC 매핑을 Modbus 번호로 옮겨 만든다 (원본 씬은 그대로).
+원본 씬이 바뀌면 (예: 11/30 센서 4개 추가) 사본과 설정을 한 번에 다시 만든다:
+
+```powershell
+python factoryio/tools/opc_to_modbus.py factoryio/scenes/role1_pivot_arm_sorter.factoryio factoryio/scenes/role1_pivot_arm_sorter.bridge.factoryio --update-config bridge/config/role1_mx.toml
+```
 MX 드라이버 메모 (`drivers/mx.py`, `drivers/mx_worker.ps1`):
 
 - 32비트 PowerShell 워커에서 C#으로 `ReadDeviceBlock`을 부른다. PowerShell에서 COM을 그냥 부르면 배열이 한 칸만 넘어가 값이 깨진다.
@@ -86,7 +91,19 @@ python -m bridge --config bridge/config/role1_mx.toml
 ```
 
 키가 없으면 이벤트는 outbox에만 쌓인다. 상태는 `/health`의 `collector` (보낸 수, 대기, 막힘 사유).
-지금 API는 이벤트를 `event_log`에만 넣는다. 셀·검사 테이블로 옮기는 규칙은 battery-db 쪽 다음 단계.
+30초마다 `POST /collector/health`로 상태를 보낸다 (DB `v_collector_status`).
+DB 트리거(battery-db `schema/08_event_projection.sql`)가 `cell.test_end`를 `cell`·`cell_inspection`으로, 알람 이벤트를 `alarm`으로 옮긴다. 그래서 SCADA 뷰(07)가 실데이터로 찬다.
+
+## 시연 순서 (역할① → DB → Grafana, 12/1 리허설 통과)
+
+1. GX Works2에서 `plc/role1/pivot_arm_sorter.gxw` 열기 → Debug → Start/Stop Simulation (RUN 확인)
+2. PowerShell에서 키 설정 후 브리지 실행 (위 "DB로 보내기")
+3. Factory I/O에서 `role1_pivot_arm_sorter.bridge.factoryio` 열고 ▶ → 씬 Start 버튼 또는 `POST /commands {"action":"START"}`
+4. 확인: `http://127.0.0.1:8765/health` (plc·fio ONLINE, collector `posted` 증가) → Grafana(SCADA 담당 PC) `v_run_kpi`, `v_tester_summary`
+5. 끝낼 때: 라인 정지 → `/health`의 outbox `pending` 0 확인 → 브리지 Ctrl+C (run 종료가 DB에 기록됨)
+
+주의: 브리지를 먼저 끄면 Factory I/O에 "Lost connection with server"가 뜨고 씬이 멈춘다 (정상).
+다시 켤 때는 Factory I/O 씬을 ■ → ▶로 새로 시작하고, 래더도 STOP → RESET → START (안 그러면 측정기 "사용 중"이 남아 셀이 안 들어감).
 
 ## 라이브 API
 
