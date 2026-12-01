@@ -91,6 +91,42 @@ class MxDriver:
         dev = str(Device(bank, start))
         return [int(v) & 0xFFFF for v in self._exchange({"op": "read", "dev": dev, "n": count})["v"]]
 
+    def read_blocks(self, blocks: list[tuple[str, int, int]]) -> list[list[int]]:
+        """All blocks in one MX call (ReadDeviceRandom): words one by one, bits 16 at a time as K4<dev>.
+        Each MX call costs ~25-60 ms on GX Simulator2 whatever its size, so one call per scan matters."""
+        items: list[str] = []
+        plan = []
+        for bank, start, count in blocks:
+            if is_bit_bank(bank):
+                base = start - start % 16
+                words = (start - base + count + 15) // 16
+                plan.append((bank, start, count, base, len(items), words))
+                items += [f"K4{Device(bank, base + 16 * w)}" for w in range(words)]
+            else:
+                plan.append((bank, start, count, None, len(items), count))
+                items += [str(Device(bank, start + i)) for i in range(count)]
+        if not items:
+            return []
+        raw = [int(v) & 0xFFFF for v in self._exchange({"op": "rand", "devs": items})["v"]]
+        out = []
+        for bank, start, count, base, at, n in plan:
+            if base is None:
+                out.append(raw[at:at + n])
+            else:
+                skip = start - base
+                out.append([(raw[at + i // 16] >> (i % 16)) & 1 for i in range(skip, skip + count)])
+        return out
+
+    def write_many(self, items: list[tuple[str, int, list[int]]]) -> None:
+        """All pending writes in one MX call (WriteDeviceRandom), in queue (priority) order."""
+        devs, vals = [], []
+        for bank, start, values in items:
+            for i, v in enumerate(values):
+                devs.append(str(Device(bank, start + i)))
+                vals.append((1 if v else 0) if is_bit_bank(bank) else int(v))
+        if devs:
+            self._exchange({"op": "wrand", "devs": devs, "v": vals})
+
     def write(self, bank: str, start: int, values: list[int]) -> None:
         if is_bit_bank(bank):
             devs = [str(Device(bank, start + i)) for i in range(len(values))]

@@ -1,0 +1,367 @@
+# 2A full line: merged scene factoryio/scenes/line_2a_full.factoryio, every role's own ladder on its own
+# GX Simulator2 (GX Works2 one window per project -> Debug -> Start/Stop Simulation; first = 1, second = 2).
+#
+#   1. GX Works2: plc/role1/pivot_arm_sorter.gxw -> Start Simulation      (simulator 1)
+#      GX Works2: plc/role2/zone2_sorter.gxw     -> Start Simulation      (simulator 2)
+#      (③ pil2ya_packout is Q03UDV and does not open in GX Works2 1.77 here: its devices go to a memory PLC)
+#   2. python -m bridge --config bridge/config/line_2a_full.toml
+#   3. Factory I/O: factoryio/scenes/line_2a_full.factoryio -> Play -> START (scene button or POST /commands)
+#
+# Do not run plc/role2/Zone2BridgeV2.cs or the pil2ya bridge at the same time (port 502): this bridge does
+# their I/O, and the [[link]] rules below do the role1 -> role2 grade hand-in the C# bridge used to fake.
+# The [fio] point lists are rewritten by factoryio/tools/merge_line.py; do not edit them by hand.
+
+line = "2A"
+
+[plc]
+backend = "multi"
+scan_ms = 200
+max_gap = 64
+broadcast = ["M2252-M2255"]         # heartbeat, Running / Paused / Reset -> every PLC
+
+[[plc.route]]
+name = "role1"                      # ① 투입·측정 (huks13)
+backend = "mx"
+mx = { target = "simulator2", cpu = "Q03UDE", simulator = 1, timeout_s = 3.0 }
+devices = ["X1000-X10FF", "Y1000-Y10FF", "M2000-M2499", "M2900-M2999", "D2000-D2029", "D2100-D2499"]
+
+[[plc.route]]
+name = "role2"                      # ② 합류·분류·재측정 (kdh00-dot)
+backend = "mx"
+mx = { target = "simulator2", cpu = "Q03UDE", simulator = 2, timeout_s = 3.0 }
+devices = ["X1100-X11FF", "Y1100-Y11FF", "M2500-M2699", "D2030-D2034", "D2500-D2599"]
+
+[[plc.route]]
+name = "role3"                      # ③ 포장 (pil2ya): Q03UDV ladder not loaded on this PC -> memory only
+backend = "mem"
+devices = ["M2700-M2799", "D2060-D2066", "D2600-D2699"]
+
+[sim]
+enabled = false
+
+[fio]
+enabled = true
+host = "127.0.0.1"
+port = 502
+link_timeout_s = 2.0
+max_age_s = 1.5
+refresh_s = 2.0
+sensors    = { devices = ["X10E0", "X10E3", "X10E2", "X10E1", "X1042", "X1043", "X1052", "X1053", "X1062", "X1063", "X1072", "X1073", "X1021", "X1024", "X1027", "X102A", "X1041", "X1051", "X1061", "X1071", "X1100", "X1101", "X1102", "X1103", "X1104", "M2715", "M2716", "M2717", "M2718", "M2719", "M2720", "M2722", "M2714"] }
+control    = { first_coil = 33, running = "M2253", paused = "M2254", reset = "M2255" }
+actuators  = { devices = ["Y1010", "Y1046", "Y1042", "Y1043", "Y1044", "Y1056", "Y1052", "Y1053", "Y1054", "Y1066", "Y1062", "Y1063", "Y1064", "Y1076", "Y1072", "Y1073", "Y1074", "Y1015", "Y1016", "Y1017", "Y1018", "Y1011", "Y1012", "Y1013", "Y1014", "Y1003", "Y1000", "Y101C", "Y101B", "Y101A", "Y1019", "Y1022", "Y1026", "Y1023", "Y1027", "Y1024", "Y1028", "Y1025", "Y1029", "Y1110", "Y1128", "Y1117", "Y1127", "Y110B", "Y1118", "Y1109", "Y1108", "Y110A", "Y1119", "Y111A", "Y111B", "Y111C", "Y1115", "Y1126", "Y1103", "Y1104", "Y110F", "Y1121", "Y1111", "Y1112", "Y1107", "Y111F", "Y110D", "Y1113", "Y1114", "Y1106", "Y1105", "Y1100", "Y1122", "Y1101", "Y1123", "Y1102", "Y1124", "Y1116", "Y1125", "Y111D", "Y110E", "Y111E", "Y1120", "Y110C", "M2762", "M2763", "M2765", "M2766", "M2767", "M2769", "M2760"] }
+registers  = { devices = ["D2031", "D2030", "D2032", "D2061", "D2062", "D2060"] }
+analog_out = { devices = ["D2066", "D2064", "D2065", "D2063"] }
+
+# ①→② hand-in (was Zone2BridgeV2.cs): role2 runs while role1 runs; when a tester sends a cell to the merge
+# belt (M24n3 ↑, role1 "배출 중") role2 gets its grade (D2561) and the receive strobe (M2544).
+[[link]]
+mirror = { to = "M2699", from = "M2000" }
+
+[[link]]
+when = "M2403"
+set = { D2561 = "D2405" }
+pulse = "M2544"
+pulse_ms = 300
+skip_zero = true            # grade 0 = never measured (left over from a previous run)
+
+[[link]]
+when = "M2413"
+set = { D2561 = "D2415" }
+pulse = "M2544"
+pulse_ms = 300
+skip_zero = true            # grade 0 = never measured (left over from a previous run)
+
+[[link]]
+when = "M2423"
+set = { D2561 = "D2425" }
+pulse = "M2544"
+pulse_ms = 300
+skip_zero = true            # grade 0 = never measured (left over from a previous run)
+
+[[link]]
+when = "M2433"
+set = { D2561 = "D2435" }
+pulse = "M2544"
+pulse_ms = 300
+skip_zero = true            # grade 0 = never measured (left over from a previous run)
+
+[heartbeat]
+device = "M2252"            # role1 ladder does not watch it yet; plc_tag left out (no PLC heartbeat bit)
+period_s = 1.0
+
+[live]
+host = "127.0.0.1"
+port = 8765
+sse_min_interval_ms = 250
+
+[hmi]
+enabled = true
+host = "127.0.0.1"
+port = 5010
+max_age_s = 1.5
+watch = ["M2000-M2015", "M2400-M2447", "D2000-D2010", "D2300-D2313", "D2400-D2439", "M2500-M2549", "M2699-M2699", "D2500-D2599"]
+pulse_ms = 300
+confirm_s = 3.0
+audit_path = "bridge/logs/hmi-commands.jsonl"
+criteria_level = 2
+
+[hmi.commands]              # where each HMI command goes on the PLC. role1 has no HMI command bits yet,
+START = "X10E0"             # so START pulses the panel Start input and STOP the NC Stop input (pulse to 0).
+STOP = "!X10E1"             # The HMI still presses M2260/M2261 (docs/bridge-plan.md §4); only the PLC
+RESET = "X10E2"             # target differs. Replace with M2260~ once the ladder has them.
+
+[hmi.interlock]
+running_tag = "line_running"
+fault_tag = "line_fault"           # not in role1 yet (always no fault)
+estop_ok_tag = "emergency_stop_0"  # NC: true = not pressed
+
+[alarms]
+enabled = true                     # bridge alarms only until the PLC has D2910~ (docs/hmi/alarm-contract.md)
+definitions = "docs/hmi/alarms.csv"
+
+[collector]                 # B5: events -> battery-db API (bridge/collect.py). Key: $env:BATTERY_API_KEY (write:2a)
+enabled = true              # URL: $env:BATTERY_API_URL. Without them events wait in the outbox
+purpose = "demo"            # sim_run.purpose for the run this bridge opens
+outbox_path = "bridge/logs/line-outbox.sqlite3"
+event_station = "2A-IN"     # station for alarm / HMI command events
+flush_ms = 1000
+
+[[collector.rule]]          # 측정기1 측정 끝 (Is Busy ↓, X1042) -> 검사 결과 1건. 측정완료 M2402는 래더에 아직 없음
+when = "!machining_center_0_is_busy"
+event = "cell.test_end"
+station = "2A-T1"
+values = { ocv_mv = "tester1_voltage*1000", ir_mohm = "tester1_ir", vxr = "tester1_vxr", result_code = "tester1_grade" }
+payload = { attempt = 1, source_ladder = "role1" }
+
+[[collector.rule]]          # 측정기2 측정 끝 (Is Busy ↓, X1052) -> 검사 결과 1건. 측정완료 M2412는 래더에 아직 없음
+when = "!machining_center_1_is_busy"
+event = "cell.test_end"
+station = "2A-T2"
+values = { ocv_mv = "tester2_voltage*1000", ir_mohm = "tester2_ir", vxr = "tester2_vxr", result_code = "tester2_grade" }
+payload = { attempt = 1, source_ladder = "role1" }
+
+[[collector.rule]]          # 측정기3 측정 끝 (Is Busy ↓, X1062) -> 검사 결과 1건. 측정완료 M2422는 래더에 아직 없음
+when = "!machining_center_2_is_busy"
+event = "cell.test_end"
+station = "2A-T3"
+values = { ocv_mv = "tester3_voltage*1000", ir_mohm = "tester3_ir", vxr = "tester3_vxr", result_code = "tester3_grade" }
+payload = { attempt = 1, source_ladder = "role1" }
+
+[[collector.rule]]          # 측정기4 측정 끝 (Is Busy ↓, X1072) -> 검사 결과 1건. 측정완료 M2432는 래더에 아직 없음
+when = "!machining_center_3_is_busy"
+event = "cell.test_end"
+station = "2A-T4"
+values = { ocv_mv = "tester4_voltage*1000", ir_mohm = "tester4_ir", vxr = "tester4_vxr", result_code = "tester4_grade" }
+payload = { attempt = 1, source_ladder = "role1" }
+
+[compat]
+event_tags = ["line_running", "tester1_grade", "tester2_grade", "tester3_grade", "tester4_grade"]
+
+# ---- role1 internal devices (plc/role1/역할1_디바이스코멘트.txt) --------------------------
+[[tag]]
+name = "line_running"
+device = "M2000"
+label = "운전 중"
+
+[[tag]]
+name = "tester1_busy"
+device = "M2400"
+label = "측정기1 사용 중"
+
+[[tag]]
+name = "tester1_done"
+device = "M2402"
+label = "측정기1 측정완료"
+
+[[tag]]
+name = "tester1_voltage"
+device = "D2402"
+kind = "word"
+unit = "V"
+scale = 0.01
+label = "측정기1 전압"
+
+[[tag]]
+name = "tester1_ir"
+device = "D2403"
+kind = "word"
+unit = "mΩ"
+label = "측정기1 저항"
+
+[[tag]]
+name = "tester1_vxr"
+device = "D2404"
+kind = "word"
+label = "측정기1 V×R"
+
+[[tag]]
+name = "tester1_grade"
+device = "D2405"
+kind = "word"
+label = "측정기1 등급 (1 A, 2 B, 3 C, 5 재측정, 9 NG)"
+
+[[tag]]
+name = "tester2_busy"
+device = "M2410"
+label = "측정기2 사용 중"
+
+[[tag]]
+name = "tester2_done"
+device = "M2412"
+label = "측정기2 측정완료"
+
+[[tag]]
+name = "tester2_voltage"
+device = "D2412"
+kind = "word"
+unit = "V"
+scale = 0.01
+label = "측정기2 전압"
+
+[[tag]]
+name = "tester2_ir"
+device = "D2413"
+kind = "word"
+unit = "mΩ"
+label = "측정기2 저항"
+
+[[tag]]
+name = "tester2_vxr"
+device = "D2414"
+kind = "word"
+label = "측정기2 V×R"
+
+[[tag]]
+name = "tester2_grade"
+device = "D2415"
+kind = "word"
+label = "측정기2 등급 (1 A, 2 B, 3 C, 5 재측정, 9 NG)"
+
+[[tag]]
+name = "tester3_busy"
+device = "M2420"
+label = "측정기3 사용 중"
+
+[[tag]]
+name = "tester3_done"
+device = "M2422"
+label = "측정기3 측정완료"
+
+[[tag]]
+name = "tester3_voltage"
+device = "D2422"
+kind = "word"
+unit = "V"
+scale = 0.01
+label = "측정기3 전압"
+
+[[tag]]
+name = "tester3_ir"
+device = "D2423"
+kind = "word"
+unit = "mΩ"
+label = "측정기3 저항"
+
+[[tag]]
+name = "tester3_vxr"
+device = "D2424"
+kind = "word"
+label = "측정기3 V×R"
+
+[[tag]]
+name = "tester3_grade"
+device = "D2425"
+kind = "word"
+label = "측정기3 등급 (1 A, 2 B, 3 C, 5 재측정, 9 NG)"
+
+[[tag]]
+name = "tester4_busy"
+device = "M2430"
+label = "측정기4 사용 중"
+
+[[tag]]
+name = "tester4_done"
+device = "M2432"
+label = "측정기4 측정완료"
+
+[[tag]]
+name = "tester4_voltage"
+device = "D2432"
+kind = "word"
+unit = "V"
+scale = 0.01
+label = "측정기4 전압"
+
+[[tag]]
+name = "tester4_ir"
+device = "D2433"
+kind = "word"
+unit = "mΩ"
+label = "측정기4 저항"
+
+[[tag]]
+name = "tester4_vxr"
+device = "D2434"
+kind = "word"
+label = "측정기4 V×R"
+
+[[tag]]
+name = "tester4_grade"
+device = "D2435"
+kind = "word"
+label = "측정기4 등급 (1 A, 2 B, 3 C, 5 재측정, 9 NG)"
+
+
+# ---- role2 (plc/role2/zone2_v2_comments.csv) ----
+[[tag]]
+name = "role2_enable"
+device = "M2699"
+label = "② 운전 (①과 연동)"
+
+[[tag]]
+name = "role2_grade_in"
+device = "D2561"
+kind = "word"
+label = "② 등급 수신값 (① 측정기 등급)"
+
+[[tag]]
+name = "role2_grade_strobe"
+device = "M2544"
+label = "② 등급 수신 펄스"
+
+# ---- role1 scene points used by the collector and interlocks ----
+[[tag]]
+name = "machining_center_0_is_busy"
+device = "X1042"
+writer = "fio"
+label = "Machining Center 0 (Is Busy)"
+[[tag]]
+name = "machining_center_1_is_busy"
+device = "X1052"
+writer = "fio"
+label = "Machining Center 1 (Is Busy)"
+[[tag]]
+name = "machining_center_2_is_busy"
+device = "X1062"
+writer = "fio"
+label = "Machining Center 2 (Is Busy)"
+[[tag]]
+name = "machining_center_3_is_busy"
+device = "X1072"
+writer = "fio"
+label = "Machining Center 3 (Is Busy)"
+[[tag]]
+name = "start_button_0"
+device = "X10E0"
+writer = "fio"
+label = "Start Button 0"
+[[tag]]
+name = "stop_button_0"
+device = "X10E1"
+writer = "fio"
+label = "Stop Button 0"
+[[tag]]
+name = "emergency_stop_0"
+device = "X10E3"
+writer = "fio"
+label = "Emergency Stop 0"

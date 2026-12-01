@@ -39,9 +39,9 @@ def iso(ts: float | None) -> str | None:
 
 class LiveApi:
     def __init__(self, engine: Engine, cfg: dict, line: str, fio=None, heartbeat=None, compat: dict | None = None,
-                 desk=None, mc=None, alarms=None, collector=None):
+                 desk=None, mc=None, alarms=None, collector=None, links=None):
         self.engine, self.cfg, self.line, self.fio, self.heartbeat = engine, cfg, line, fio, heartbeat
-        self.desk, self.mc, self.alarms, self.collector = desk, mc, alarms, collector
+        self.desk, self.mc, self.alarms, self.collector, self.links = desk, mc, alarms, collector, links
         self.min_interval = float(cfg.get("sse_min_interval_ms", 250)) / 1000
         self.compat_tags = list((compat or {}).get("event_tags", []))
         self.compat_events: collections.deque = collections.deque(maxlen=100)
@@ -141,6 +141,7 @@ class LiveApi:
             "hmi": {"port": self.mc.server_address[1], "clients": self.mc.clients, "requests": self.mc.requests,
                     "errors": {f"{k:04X}": v for k, v in self.mc.errors.items()}} if self.mc else None,
             "collector": self.collector.status() if self.collector else None,
+            "links": self.links.status() if self.links else None,
         }
 
     def compat(self) -> dict:

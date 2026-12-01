@@ -9,6 +9,7 @@ PLC에 쓰는 유일한 Python 프로그램. 설계와 단계는 [docs/bridge-pl
 |---|---|---|
 | `config/line_v0.toml` | 시뮬레이션 PLC (`plc/line_v0.txt` 래더, 브리지 안에서 실행) | `line_v0.factoryio` |
 | `config/role1_mx.toml` | **GX Simulator2** (`plc/role1/pivot_arm_sorter.gxw`) ← MX Component | `role1_pivot_arm_sorter.bridge.factoryio` (MX OPC 씬의 Modbus 사본) |
+| `config/line_2a_full.toml` | GX Simulator2 **A = ①, B = ②** (래더마다 GX Works2 창 하나), ③은 메모리 | `line_2a_full.factoryio` (`factoryio/tools/merge_line.py`) |
 
 ## 실행 (line_v0 시연을 브리지 경유로)
 

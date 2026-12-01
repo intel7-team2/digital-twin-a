@@ -742,7 +742,7 @@
     <ComponentIO Index="0" CurrentOperatingMode="0" />
     <OperatingMode Description="$C_BeltConveyor_OM_SingleBinary_NAME">
       <GroupIO Description="Default">
-        <BinaryOutput Name="Belt Conveyor (4m) 0" Address="34" Key="3b8ee8c0-c429-4f12-9c15-c31137c33440" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="True" />
+        <BinaryOutput Name="Belt Conveyor (4m) 0" Address="30" Key="3b8ee8c0-c429-4f12-9c15-c31137c33440" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="True" />
       </GroupIO>
     </OperatingMode>
     <Encoder Enabled="False" />
@@ -760,7 +760,7 @@
     <ComponentIO Index="1" CurrentOperatingMode="0" />
     <OperatingMode Description="$C_BeltConveyor_OM_SingleBinary_NAME">
       <GroupIO Description="Default">
-        <BinaryOutput Name="Belt Conveyor (4m) 1" Address="35" Key="25be30b2-c2d5-4f99-951f-115b3e8143f7" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="True" />
+        <BinaryOutput Name="Belt Conveyor (4m) 1" Address="31" Key="25be30b2-c2d5-4f99-951f-115b3e8143f7" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="True" />
       </GroupIO>
     </OperatingMode>
     <Encoder Enabled="False" />
@@ -778,7 +778,7 @@
     <ComponentIO Index="2" CurrentOperatingMode="0" />
     <OperatingMode Description="$C_BeltConveyor_OM_SingleBinary_NAME">
       <GroupIO Description="Default">
-        <BinaryOutput Name="Belt Conveyor (4m) 2" Address="36" Key="45038997-e667-4bd9-a6c0-977d68beefde" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="True" />
+        <BinaryOutput Name="Belt Conveyor (4m) 2" Address="32" Key="45038997-e667-4bd9-a6c0-977d68beefde" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="True" />
       </GroupIO>
     </OperatingMode>
     <Encoder Enabled="False" />
@@ -796,7 +796,7 @@
     <ComponentIO Index="3" CurrentOperatingMode="0" />
     <OperatingMode Description="$C_BeltConveyor_OM_SingleBinary_NAME">
       <GroupIO Description="Default">
-        <BinaryOutput Name="Belt Conveyor (4m) 3" Address="37" Key="84f519d5-5a40-48f3-b466-0d5053b315f5" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
+        <BinaryOutput Name="Belt Conveyor (4m) 3" Address="33" Key="84f519d5-5a40-48f3-b466-0d5053b315f5" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
       </GroupIO>
     </OperatingMode>
     <Encoder Enabled="False" />
@@ -814,13 +814,13 @@
     <ComponentIO Index="0" CurrentOperatingMode="0" />
     <OperatingMode Description="$C_PivotArmSorter_OM_TurnLeft_NAME">
       <GroupIO Description="Turn">
-        <BinaryOutput Name="Pivot Arm Sorter 0 Turn" Address="30" Key="54cee784-29ae-49f2-95b2-bf466283dede" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
+        <BinaryOutput Name="Pivot Arm Sorter 0 Turn" Address="34" Key="54cee784-29ae-49f2-95b2-bf466283dede" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
       </GroupIO>
       <GroupIO Description="Rotate">
-        <BinaryOutput Name="Pivot Arm Sorter 0 Belt (+)" Address="39" Key="a3ce67b0-c3c0-42b6-b3a4-3cea4dabcd53" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="True" />
+        <BinaryOutput Name="Pivot Arm Sorter 0 Belt (+)" Address="35" Key="a3ce67b0-c3c0-42b6-b3a4-3cea4dabcd53" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="True" />
       </GroupIO>
       <GroupIO Description="Reverse">
-        <BinaryOutput Name="Pivot Arm Sorter 0 Belt (-)" Address="40" Key="aa18ef68-768f-4f10-b4f2-3a69fae915e5" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
+        <BinaryOutput Name="Pivot Arm Sorter 0 Belt (-)" Address="36" Key="aa18ef68-768f-4f10-b4f2-3a69fae915e5" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
       </GroupIO>
     </OperatingMode>
   </Object>
@@ -837,13 +837,13 @@
     <ComponentIO Index="1" CurrentOperatingMode="0" />
     <OperatingMode Description="$C_PivotArmSorter_OM_TurnLeft_NAME">
       <GroupIO Description="Turn">
-        <BinaryOutput Name="Pivot Arm Sorter 1 Turn" Address="31" Key="29e6b0b3-b63c-4daa-90e9-bafc6af13e01" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
+        <BinaryOutput Name="Pivot Arm Sorter 1 Turn" Address="37" Key="29e6b0b3-b63c-4daa-90e9-bafc6af13e01" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
       </GroupIO>
       <GroupIO Description="Rotate">
-        <BinaryOutput Name="Pivot Arm Sorter 1 Belt (+)" Address="32" Key="9f5fc1dd-0839-475c-b5a2-40733c1270fe" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="True" />
+        <BinaryOutput Name="Pivot Arm Sorter 1 Belt (+)" Address="38" Key="9f5fc1dd-0839-475c-b5a2-40733c1270fe" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="True" />
       </GroupIO>
       <GroupIO Description="Reverse">
-        <BinaryOutput Name="Pivot Arm Sorter 1 Belt (-)" Address="33" Key="ece1bc6c-2f9d-4eed-81c0-97ed94349b5f" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
+        <BinaryOutput Name="Pivot Arm Sorter 1 Belt (-)" Address="39" Key="ece1bc6c-2f9d-4eed-81c0-97ed94349b5f" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
       </GroupIO>
     </OperatingMode>
   </Object>
@@ -860,7 +860,7 @@
     <ComponentIO Index="2" CurrentOperatingMode="0" />
     <OperatingMode Description="$C_PivotArmSorter_OM_TurnLeft_NAME">
       <GroupIO Description="Turn">
-        <BinaryOutput Name="Pivot Arm Sorter 2 Turn" Address="38" Key="b962e465-4421-4590-92c1-076258c5868d" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
+        <BinaryOutput Name="Pivot Arm Sorter 2 Turn" Address="40" Key="b962e465-4421-4590-92c1-076258c5868d" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
       </GroupIO>
       <GroupIO Description="Rotate">
         <BinaryOutput Name="Pivot Arm Sorter 2 Belt (+)" Address="41" Key="e1a38107-63ae-4c0b-bee2-a43496723dba" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="True" />
@@ -1266,7 +1266,7 @@
     <ComponentIO Index="1" CurrentOperatingMode="0" />
     <OperatingMode Description="$C_BeltConveyor_OM_SingleBinary_NAME">
       <GroupIO Description="Default">
-        <BinaryOutput Name="c6" Address="49" Key="15cefd3d-5fc0-4c5f-8463-be81bf64f8f2" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
+        <BinaryOutput Name="c6" Address="54" Key="15cefd3d-5fc0-4c5f-8463-be81bf64f8f2" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
       </GroupIO>
     </OperatingMode>
     <Encoder Enabled="False" />
@@ -1308,7 +1308,7 @@
     <ComponentIO Index="7" CurrentOperatingMode="0" />
     <OperatingMode Description="$C_BeltConveyor_OM_SingleBinary_NAME">
       <GroupIO Description="Default">
-        <BinaryOutput Name="c16" Address="42" Key="6d6b1da9-ba49-4909-beaf-576e1ea3ea46" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="True" />
+        <BinaryOutput Name="c16" Address="55" Key="6d6b1da9-ba49-4909-beaf-576e1ea3ea46" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="True" />
       </GroupIO>
     </OperatingMode>
     <Encoder Enabled="False" />
@@ -1326,7 +1326,7 @@
     <ComponentIO Index="8" CurrentOperatingMode="0" />
     <OperatingMode Description="$C_BeltConveyor_OM_SingleBinary_NAME">
       <GroupIO Description="Default">
-        <BinaryOutput Name="c17" Address="43" Key="add23838-7c0c-43e5-bede-7feb29b65b66" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
+        <BinaryOutput Name="c17" Address="56" Key="add23838-7c0c-43e5-bede-7feb29b65b66" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
       </GroupIO>
     </OperatingMode>
     <Encoder Enabled="False" />
@@ -1344,7 +1344,7 @@
     <ComponentIO Index="6" CurrentOperatingMode="0" />
     <OperatingMode Description="$C_BeltConveyor_OM_SingleBinary_NAME">
       <GroupIO Description="Default">
-        <BinaryOutput Name="c15" Address="25" Key="ab700889-39ff-4cc5-a525-823d99bbe2ed" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
+        <BinaryOutput Name="c15" Address="57" Key="ab700889-39ff-4cc5-a525-823d99bbe2ed" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
       </GroupIO>
     </OperatingMode>
     <Encoder Enabled="False" />
@@ -1362,7 +1362,7 @@
     <ComponentIO Index="3" CurrentOperatingMode="0" />
     <OperatingMode Description="$C_BeltConveyor_OM_SingleBinary_NAME">
       <GroupIO Description="Default">
-        <BinaryOutput Name="c1" Address="94" Key="8fbfdea7-c350-4773-8398-21d3e2d01b06" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
+        <BinaryOutput Name="c1" Address="58" Key="8fbfdea7-c350-4773-8398-21d3e2d01b06" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
       </GroupIO>
     </OperatingMode>
     <Encoder Enabled="False" />
@@ -1380,7 +1380,7 @@
     <ComponentIO Index="10" CurrentOperatingMode="0" />
     <OperatingMode Description="$C_BeltConveyor_OM_SingleBinary_NAME">
       <GroupIO Description="Default">
-        <BinaryOutput Name="c18" Address="106" Key="bc9dcad0-0ca9-40bc-a143-dd06102660ad" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="True" />
+        <BinaryOutput Name="c18" Address="59" Key="bc9dcad0-0ca9-40bc-a143-dd06102660ad" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="True" />
       </GroupIO>
     </OperatingMode>
     <Encoder Enabled="False" />
@@ -1398,28 +1398,28 @@
     <ComponentIO Index="5" CurrentOperatingMode="0" />
     <OperatingMode Description="$C_OM_Default_NAME">
       <GroupIO Description="produceLids">
-        <BinaryOutput Name="Machining Center 5 (Produce Lids)" Address="107" Key="56905173-52a7-4fa3-84fa-2f98bc86e913" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
+        <BinaryOutput Name="Machining Center 5 (Produce Lids)" Address="60" Key="56905173-52a7-4fa3-84fa-2f98bc86e913" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
       </GroupIO>
       <GroupIO Description="start">
-        <BinaryOutput Name="Machining Center 5 (Start)" Address="108" Key="ceaa8f76-432c-4a10-aa2f-4d476dbab94a" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
+        <BinaryOutput Name="Machining Center 5 (Start)" Address="61" Key="ceaa8f76-432c-4a10-aa2f-4d476dbab94a" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
       </GroupIO>
       <GroupIO Description="stop">
-        <BinaryOutput Name="Machining Center 5 (Stop)" Address="109" Key="cd4e40b9-0599-41b1-bfbc-7477ccb0d134" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
+        <BinaryOutput Name="Machining Center 5 (Stop)" Address="62" Key="cd4e40b9-0599-41b1-bfbc-7477ccb0d134" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
       </GroupIO>
       <GroupIO Description="reset">
-        <BinaryOutput Name="Machining Center 5 (Reset)" Address="110" Key="65c7d5f0-7b39-4ca4-bec3-482daa3a80fd" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
+        <BinaryOutput Name="Machining Center 5 (Reset)" Address="63" Key="65c7d5f0-7b39-4ca4-bec3-482daa3a80fd" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
       </GroupIO>
       <GroupIO Description="isBusy">
-        <BinaryInput Name="Machining Center 5 (Is Busy)" Address="56" Key="73ea1004-3fd3-46ec-a90f-5d0345b4b762" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
+        <BinaryInput Name="Machining Center 5 (Is Busy)" Address="25" Key="73ea1004-3fd3-46ec-a90f-5d0345b4b762" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
       </GroupIO>
       <GroupIO Description="hasError">
-        <BinaryInput Name="Machining Center 5 (Has Error)" Address="57" Key="3c0e8cfa-746c-4bdf-9dc1-c7c85fa20587" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
+        <BinaryInput Name="Machining Center 5 (Has Error)" Address="26" Key="3c0e8cfa-746c-4bdf-9dc1-c7c85fa20587" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
       </GroupIO>
       <GroupIO Description="door">
-        <BinaryInput Name="Machining Center 5 (Opened)" Address="58" Key="9538e4ca-ff3c-4bf9-9a0b-9a00bcdee682" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
+        <BinaryInput Name="Machining Center 5 (Opened)" Address="27" Key="9538e4ca-ff3c-4bf9-9a0b-9a00bcdee682" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
       </GroupIO>
       <GroupIO Description="progress">
-        <IntInput Name="Machining Center 5 (Progress)" Address="5" Key="5dccd8da-7817-411f-b3e3-fb5a3cc316c0" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="0" />
+        <IntInput Name="Machining Center 5 (Progress)" Address="4" Key="5dccd8da-7817-411f-b3e3-fb5a3cc316c0" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="0" />
       </GroupIO>
     </OperatingMode>
   </Object>
@@ -1436,7 +1436,7 @@
     <ComponentIO Index="14" CurrentOperatingMode="0" />
     <OperatingMode Description="$C_BeltConveyor_OM_SingleBinary_NAME">
       <GroupIO Description="Default">
-        <BinaryOutput Name="c19" Address="117" Key="e050f7d7-cf36-4561-8cc0-0b0c10be5882" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
+        <BinaryOutput Name="c19" Address="64" Key="e050f7d7-cf36-4561-8cc0-0b0c10be5882" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
       </GroupIO>
     </OperatingMode>
     <Encoder Enabled="False" />
@@ -1454,7 +1454,7 @@
     <ComponentIO Index="15" CurrentOperatingMode="0" />
     <OperatingMode Description="$C_BeltConveyor_OM_SingleBinary_NAME">
       <GroupIO Description="Default">
-        <BinaryOutput Name="c20" Address="118" Key="a83e84dc-8915-43c9-ad92-2f71da7c63c3" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
+        <BinaryOutput Name="c20" Address="65" Key="a83e84dc-8915-43c9-ad92-2f71da7c63c3" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
       </GroupIO>
     </OperatingMode>
     <Encoder Enabled="False" />
@@ -1472,7 +1472,7 @@
     <ComponentIO Index="16" CurrentOperatingMode="0" />
     <OperatingMode Description="$C_BeltConveyor_OM_SingleBinary_NAME">
       <GroupIO Description="Default">
-        <BinaryOutput Name="c21" Address="119" Key="e09b9cf1-f8f3-413b-ad82-0244cfd13a6f" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
+        <BinaryOutput Name="c21" Address="66" Key="e09b9cf1-f8f3-413b-ad82-0244cfd13a6f" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
       </GroupIO>
     </OperatingMode>
     <Encoder Enabled="False" />
@@ -1490,7 +1490,7 @@
     <ComponentIO Index="18" CurrentOperatingMode="0" />
     <OperatingMode Description="$C_BeltConveyor_OM_SingleBinary_NAME">
       <GroupIO Description="Default">
-        <BinaryOutput Name="c22" Address="132" Key="47702365-620c-493b-bfa3-8794c4d94519" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="True" />
+        <BinaryOutput Name="c22" Address="67" Key="47702365-620c-493b-bfa3-8794c4d94519" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="True" />
       </GroupIO>
     </OperatingMode>
     <Encoder Enabled="False" />
@@ -1508,7 +1508,7 @@
     <ComponentIO Index="4" CurrentOperatingMode="0" />
     <OperatingMode Description="$C_OM_Default_NAME">
       <GroupIO Description="Default">
-        <BinaryOutput Name="Roller Stop 4" Address="32" Key="529ed839-ebd9-4d97-a50a-9ee422c0ba7d" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
+        <BinaryOutput Name="Roller Stop 4" Address="68" Key="529ed839-ebd9-4d97-a50a-9ee422c0ba7d" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
       </GroupIO>
     </OperatingMode>
   </Object>
@@ -1525,7 +1525,7 @@
     <ComponentIO Index="0" CurrentOperatingMode="0" />
     <OperatingMode Description="$C_BeltConveyor_OM_SingleBinary_NAME">
       <GroupIO Description="Default">
-        <BinaryOutput Name="c11" Address="27" Key="ff430a15-b3fc-4417-8c29-9cfb65faf2eb" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="True" />
+        <BinaryOutput Name="c11" Address="69" Key="ff430a15-b3fc-4417-8c29-9cfb65faf2eb" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="True" />
       </GroupIO>
     </OperatingMode>
     <Encoder Enabled="False" />
@@ -1543,7 +1543,7 @@
     <ComponentIO Index="5" CurrentOperatingMode="0" />
     <OperatingMode Description="$C_BeltConveyor_OM_SingleBinary_NAME">
       <GroupIO Description="Default">
-        <BinaryOutput Name="c14" Address="28" Key="91570f4a-67c6-432e-8666-8339225d23c3" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
+        <BinaryOutput Name="c14" Address="70" Key="91570f4a-67c6-432e-8666-8339225d23c3" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
       </GroupIO>
     </OperatingMode>
     <Encoder Enabled="False" />
@@ -1561,13 +1561,13 @@
     <ComponentIO Index="0" CurrentOperatingMode="0" />
     <OperatingMode Description="$C_PivotArmSorter_OM_TurnLeft_NAME">
       <GroupIO Description="Turn">
-        <BinaryOutput Name="Pivot Arm Sorter 0 Turn" Address="41" Key="9fa7a117-ab2c-4bf0-8223-298a2c8ef181" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
+        <BinaryOutput Name="Pivot Arm Sorter 0 Turn" Address="71" Key="9fa7a117-ab2c-4bf0-8223-298a2c8ef181" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
       </GroupIO>
       <GroupIO Description="Rotate">
-        <BinaryOutput Name="Pivot Arm Sorter 0 Belt (+)" Address="53" Key="1e651aaf-916d-4c45-bb12-983d80fb6d79" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
+        <BinaryOutput Name="Pivot Arm Sorter 0 Belt (+)" Address="72" Key="1e651aaf-916d-4c45-bb12-983d80fb6d79" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
       </GroupIO>
       <GroupIO Description="Reverse">
-        <BinaryOutput Name="Pivot Arm Sorter 0 Belt (-)" Address="57" Key="eb635f68-bc37-4581-8d88-5f8c6bada7f6" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
+        <BinaryOutput Name="Pivot Arm Sorter 0 Belt (-)" Address="73" Key="eb635f68-bc37-4581-8d88-5f8c6bada7f6" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
       </GroupIO>
     </OperatingMode>
   </Object>
@@ -1584,7 +1584,7 @@
     <ComponentIO Index="0" CurrentOperatingMode="0" />
     <OperatingMode Description="$C_BeltConveyor_OM_SingleBinary_NAME">
       <GroupIO Description="Default">
-        <BinaryOutput Name="c5" Address="93" Key="b5cdc79f-76ce-4a9b-a499-49805ebb109f" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="True" />
+        <BinaryOutput Name="c5" Address="74" Key="b5cdc79f-76ce-4a9b-a499-49805ebb109f" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="True" />
       </GroupIO>
     </OperatingMode>
     <Encoder Enabled="False" />
@@ -1602,7 +1602,7 @@
     <ComponentIO Index="0" CurrentOperatingMode="1" />
     <OperatingMode Description="$C_CurvedRollerConveyor_OM_CCW_NAME">
       <GroupIO Description="Default">
-        <BinaryOutput Name="c27" Address="95" Key="8f3f33b5-6208-4b96-a2de-95cea7202686" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="True" />
+        <BinaryOutput Name="c27" Address="75" Key="8f3f33b5-6208-4b96-a2de-95cea7202686" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="True" />
       </GroupIO>
     </OperatingMode>
     <Encoder Enabled="False" />
@@ -1620,7 +1620,7 @@
     <ComponentIO Index="5" CurrentOperatingMode="0" />
     <OperatingMode Description="$C_BeltConveyor_OM_SingleBinary_NAME">
       <GroupIO Description="Default">
-        <BinaryOutput Name="c7" Address="88" Key="07962e90-ddae-4f28-9447-40f6cbf60a38" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="True" />
+        <BinaryOutput Name="c7" Address="76" Key="07962e90-ddae-4f28-9447-40f6cbf60a38" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="True" />
       </GroupIO>
     </OperatingMode>
     <Encoder Enabled="False" />
@@ -1638,7 +1638,7 @@
     <ComponentIO Index="6" CurrentOperatingMode="0" />
     <OperatingMode Description="$C_BeltConveyor_OM_SingleBinary_NAME">
       <GroupIO Description="Default">
-        <BinaryOutput Name="c8" Address="111" Key="e1080e66-9d31-4079-8b84-ae47d1b0ddf4" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="True" />
+        <BinaryOutput Name="c8" Address="77" Key="e1080e66-9d31-4079-8b84-ae47d1b0ddf4" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="True" />
       </GroupIO>
     </OperatingMode>
     <Encoder Enabled="False" />
@@ -1668,7 +1668,7 @@
     <ComponentIO Index="2" CurrentOperatingMode="0" />
     <OperatingMode Description="$C_Remover_OM_Default_NAME">
       <GroupIO Description="Default">
-        <BinaryOutput Name="R2" Address="112" Key="9d066b8b-5d64-4842-b2eb-f935a4356a99" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="True" />
+        <BinaryOutput Name="R2" Address="78" Key="9d066b8b-5d64-4842-b2eb-f935a4356a99" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="True" />
       </GroupIO>
     </OperatingMode>
     <Remover>
@@ -1689,7 +1689,7 @@
     <ComponentIO Index="1" CurrentOperatingMode="0" />
     <OperatingMode Description="$C_CurvedRollerConveyor_OM_CW_NAME">
       <GroupIO Description="Default">
-        <BinaryOutput Name="c25" Address="113" Key="3a6bbb65-0c65-4574-bc69-d26889b7261c" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="True" />
+        <BinaryOutput Name="c25" Address="79" Key="3a6bbb65-0c65-4574-bc69-d26889b7261c" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="True" />
       </GroupIO>
     </OperatingMode>
     <Encoder Enabled="False" />
@@ -1707,7 +1707,7 @@
     <ComponentIO Index="6" CurrentOperatingMode="0" />
     <OperatingMode Description="$C_BeltConveyor_OM_SingleBinary_NAME">
       <GroupIO Description="Default">
-        <BinaryOutput Name="c3" Address="114" Key="19e83802-67cc-4061-b082-44a453f8e52d" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
+        <BinaryOutput Name="c3" Address="80" Key="19e83802-67cc-4061-b082-44a453f8e52d" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
       </GroupIO>
     </OperatingMode>
     <Encoder Enabled="False" />
@@ -1725,7 +1725,7 @@
     <ComponentIO Index="8" CurrentOperatingMode="0" />
     <OperatingMode Description="$C_BeltConveyor_OM_SingleBinary_NAME">
       <GroupIO Description="Default">
-        <BinaryOutput Name="c9" Address="116" Key="3ac02ac1-6645-4912-9cf4-18f52e0629e9" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="True" />
+        <BinaryOutput Name="c9" Address="81" Key="3ac02ac1-6645-4912-9cf4-18f52e0629e9" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="True" />
       </GroupIO>
     </OperatingMode>
     <Encoder Enabled="False" />
@@ -1755,7 +1755,7 @@
     <ComponentIO Index="9" CurrentOperatingMode="0" />
     <OperatingMode Description="$C_BeltConveyor_OM_SingleBinary_NAME">
       <GroupIO Description="Default">
-        <BinaryOutput Name="c10" Address="134" Key="b9a1778e-9a9c-41c6-845a-f4275c123aae" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="True" />
+        <BinaryOutput Name="c10" Address="82" Key="b9a1778e-9a9c-41c6-845a-f4275c123aae" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="True" />
       </GroupIO>
     </OperatingMode>
     <Encoder Enabled="False" />
@@ -1857,7 +1857,7 @@
     <ComponentIO Index="3" CurrentOperatingMode="0" />
     <OperatingMode Description="$C_Remover_OM_Default_NAME">
       <GroupIO Description="Default">
-        <BinaryOutput Name="R1" Address="26" Key="6c131333-bce2-44da-a976-aa2b7335ffd5" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="True" />
+        <BinaryOutput Name="R1" Address="83" Key="6c131333-bce2-44da-a976-aa2b7335ffd5" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="True" />
       </GroupIO>
     </OperatingMode>
     <Remover>
@@ -1890,7 +1890,7 @@
     <ComponentIO Index="4" CurrentOperatingMode="0" />
     <OperatingMode Description="$C_Emitter_OM_Default_NAME">
       <GroupIO Description="Default">
-        <BinaryOutput Name="E1" Address="135" Key="4383652a-5266-469c-b162-4fb845e1183c" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="True" />
+        <BinaryOutput Name="E1" Address="84" Key="4383652a-5266-469c-b162-4fb845e1183c" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="True" />
       </GroupIO>
     </OperatingMode>
     <Emitter MinTimeToEmit="9" MaxTimeToEmit="12" UpTo="0" RandomPartPosition="False" RandomPartOrientation="False">
@@ -1947,7 +1947,7 @@
     <ComponentIO Index="2" CurrentOperatingMode="11" />
     <OperatingMode Description="$C_VisionSensor_OM_DetectsAllID_NAME">
       <GroupIO Description="Default">
-        <IntInput Name="MC5-Vision Sensor" Address="1" Key="709b202c-e8ff-4216-9905-feee4799f59d" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="0" />
+        <IntInput Name="MC5-Vision Sensor" Address="5" Key="709b202c-e8ff-4216-9905-feee4799f59d" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="0" />
       </GroupIO>
     </OperatingMode>
     <Sensor Range="2" />
@@ -1965,7 +1965,7 @@
     <ComponentIO Index="4" CurrentOperatingMode="0" />
     <OperatingMode Description="$C_DefaultSensor_OM_Binary_NAME">
       <GroupIO Description="Default">
-        <BinaryInput Name="DS_A" Address="66" Key="3369d754-7f54-4109-bc76-e08b76472d03" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
+        <BinaryInput Name="DS_A" Address="28" Key="3369d754-7f54-4109-bc76-e08b76472d03" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
       </GroupIO>
     </OperatingMode>
     <Sensor Range="0.8" />
@@ -1983,7 +1983,7 @@
     <ComponentIO Index="5" CurrentOperatingMode="0" />
     <OperatingMode Description="$C_DefaultSensor_OM_Binary_NAME">
       <GroupIO Description="Default">
-        <BinaryInput Name="DS_B" Address="67" Key="7dcef98b-97f0-4476-a862-23292e371237" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="True" />
+        <BinaryInput Name="DS_B" Address="29" Key="7dcef98b-97f0-4476-a862-23292e371237" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="True" />
       </GroupIO>
     </OperatingMode>
     <Sensor Range="0.8" />
@@ -2001,7 +2001,7 @@
     <ComponentIO Index="6" CurrentOperatingMode="0" />
     <OperatingMode Description="$C_DefaultSensor_OM_Binary_NAME">
       <GroupIO Description="Default">
-        <BinaryInput Name="DS_C" Address="68" Key="a2d90da6-798c-4e91-9882-d820698e5632" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
+        <BinaryInput Name="DS_C" Address="30" Key="a2d90da6-798c-4e91-9882-d820698e5632" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
       </GroupIO>
     </OperatingMode>
     <Sensor Range="0.8" />
@@ -2019,7 +2019,7 @@
     <ComponentIO Index="7" CurrentOperatingMode="0" />
     <OperatingMode Description="$C_DefaultSensor_OM_Binary_NAME">
       <GroupIO Description="Default">
-        <BinaryInput Name="DS_1" Address="69" Key="4b975b73-99c4-4b88-bf09-0104c656db28" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
+        <BinaryInput Name="DS_1" Address="31" Key="4b975b73-99c4-4b88-bf09-0104c656db28" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
       </GroupIO>
     </OperatingMode>
     <Sensor Range="0.8" />
@@ -2037,7 +2037,7 @@
     <ComponentIO Index="9" CurrentOperatingMode="0" />
     <OperatingMode Description="$C_DefaultSensor_OM_Binary_NAME">
       <GroupIO Description="Default">
-        <BinaryInput Name="DS_2" Address="77" Key="534fd16d-1671-4850-b66b-e463bf895375" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
+        <BinaryInput Name="DS_2" Address="32" Key="534fd16d-1671-4850-b66b-e463bf895375" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
       </GroupIO>
     </OperatingMode>
     <Sensor Range="0.8" />
@@ -2079,7 +2079,7 @@
     <ComponentIO Index="11" CurrentOperatingMode="11" />
     <OperatingMode Description="$C_VisionSensor_OM_DetectsAllID_NAME">
       <GroupIO Description="Default">
-        <IntInput Name="Vision Sensor 11 (ID)" Address="0" Key="15b8d3dd-0ba2-49b5-8c26-944512175d80" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="0" />
+        <IntInput Name="Vision Sensor 11 (ID)" Address="6" Key="15b8d3dd-0ba2-49b5-8c26-944512175d80" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="0" />
       </GroupIO>
     </OperatingMode>
     <Sensor Range="2" />
@@ -2145,7 +2145,7 @@
     <ComponentIO Index="12" CurrentOperatingMode="11" />
     <OperatingMode Description="$C_VisionSensor_OM_DetectsAllID_NAME">
       <GroupIO Description="Default">
-        <IntInput Name="MC5--Vision Sensor" Address="2" Key="f52be890-d213-490b-b335-9beb381c7795" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="0" />
+        <IntInput Name="MC5--Vision Sensor" Address="7" Key="f52be890-d213-490b-b335-9beb381c7795" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="0" />
       </GroupIO>
     </OperatingMode>
     <Sensor Range="2" />
@@ -2163,13 +2163,13 @@
     <ComponentIO Index="1" CurrentOperatingMode="0" />
     <OperatingMode Description="$C_PivotArmSorter_OM_TurnLeft_NAME">
       <GroupIO Description="Turn">
-        <BinaryOutput Name="Pivot Arm Sorter 1 Turn" Address="46" Key="8afc593d-9266-4da0-b89d-0aa2c24efc30" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="True" />
+        <BinaryOutput Name="Pivot Arm Sorter 1 Turn" Address="85" Key="8afc593d-9266-4da0-b89d-0aa2c24efc30" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="True" />
       </GroupIO>
       <GroupIO Description="Rotate">
-        <BinaryOutput Name="Pivot Arm Sorter 1 Belt (+)" Address="47" Key="96b3cdb5-e773-44d5-8487-360dcd8a5fe2" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
+        <BinaryOutput Name="Pivot Arm Sorter 1 Belt (+)" Address="86" Key="96b3cdb5-e773-44d5-8487-360dcd8a5fe2" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
       </GroupIO>
       <GroupIO Description="Reverse">
-        <BinaryOutput Name="Pivot Arm Sorter 1 Belt (-)" Address="48" Key="760f07ea-5a0b-455f-bc36-0861b5a371d8" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
+        <BinaryOutput Name="Pivot Arm Sorter 1 Belt (-)" Address="87" Key="760f07ea-5a0b-455f-bc36-0861b5a371d8" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
       </GroupIO>
     </OperatingMode>
   </Object>
@@ -2186,13 +2186,13 @@
     <ComponentIO Index="2" CurrentOperatingMode="0" />
     <OperatingMode Description="$C_PivotArmSorter_OM_TurnLeft_NAME">
       <GroupIO Description="Turn">
-        <BinaryOutput Name="Pivot Arm Sorter 2 Turn" Address="87" Key="8b86a365-08f6-4770-bc69-613c92b77212" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="True" />
+        <BinaryOutput Name="Pivot Arm Sorter 2 Turn" Address="88" Key="8b86a365-08f6-4770-bc69-613c92b77212" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="True" />
       </GroupIO>
       <GroupIO Description="Rotate">
-        <BinaryOutput Name="Pivot Arm Sorter 2 Belt (+)" Address="139" Key="34289966-0a06-4897-ab79-08b8354d5ead" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
+        <BinaryOutput Name="Pivot Arm Sorter 2 Belt (+)" Address="89" Key="34289966-0a06-4897-ab79-08b8354d5ead" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
       </GroupIO>
       <GroupIO Description="Reverse">
-        <BinaryOutput Name="Pivot Arm Sorter 2 Belt (-)" Address="140" Key="0c9901cf-4b81-4877-a31d-700bba56bf68" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
+        <BinaryOutput Name="Pivot Arm Sorter 2 Belt (-)" Address="90" Key="0c9901cf-4b81-4877-a31d-700bba56bf68" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
       </GroupIO>
     </OperatingMode>
   </Object>
@@ -2209,13 +2209,13 @@
     <ComponentIO Index="3" CurrentOperatingMode="0" />
     <OperatingMode Description="$C_PivotArmSorter_OM_TurnLeft_NAME">
       <GroupIO Description="Turn">
-        <BinaryOutput Name="Pivot Arm Sorter 3 Turn" Address="141" Key="d051e5a1-e719-49af-9179-ee85b54b08dd" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="True" />
+        <BinaryOutput Name="Pivot Arm Sorter 3 Turn" Address="91" Key="d051e5a1-e719-49af-9179-ee85b54b08dd" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="True" />
       </GroupIO>
       <GroupIO Description="Rotate">
-        <BinaryOutput Name="Pivot Arm Sorter 3 Belt (+)" Address="142" Key="bddf59c9-d651-4e8a-b495-ac8deb6f07a2" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
+        <BinaryOutput Name="Pivot Arm Sorter 3 Belt (+)" Address="92" Key="bddf59c9-d651-4e8a-b495-ac8deb6f07a2" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
       </GroupIO>
       <GroupIO Description="Reverse">
-        <BinaryOutput Name="Pivot Arm Sorter 3 Belt (-)" Address="143" Key="af3966a5-4d01-491e-a045-d0b8bbd55c95" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="True" />
+        <BinaryOutput Name="Pivot Arm Sorter 3 Belt (-)" Address="93" Key="af3966a5-4d01-491e-a045-d0b8bbd55c95" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="True" />
       </GroupIO>
     </OperatingMode>
   </Object>
@@ -2232,7 +2232,7 @@
     <ComponentIO Index="1" CurrentOperatingMode="0" />
     <OperatingMode Description="$C_BeltConveyor_OM_SingleBinary_NAME">
       <GroupIO Description="Default">
-        <BinaryOutput Name="c12" Address="34" Key="244b0746-d404-48af-b9f2-6e8ee9011be7" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
+        <BinaryOutput Name="c12" Address="94" Key="244b0746-d404-48af-b9f2-6e8ee9011be7" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
       </GroupIO>
     </OperatingMode>
     <Encoder Enabled="False" />
@@ -2250,7 +2250,7 @@
     <ComponentIO Index="2" CurrentOperatingMode="0" />
     <OperatingMode Description="$C_BeltConveyor_OM_SingleBinary_NAME">
       <GroupIO Description="Default">
-        <BinaryOutput Name="c13" Address="36" Key="2b25237d-52c2-45ce-9343-f977a9367719" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="True" />
+        <BinaryOutput Name="c13" Address="95" Key="2b25237d-52c2-45ce-9343-f977a9367719" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="True" />
       </GroupIO>
     </OperatingMode>
     <Encoder Enabled="False" />
@@ -2292,7 +2292,7 @@
     <ComponentIO Index="3" CurrentOperatingMode="0" />
     <OperatingMode Description="$C_BeltConveyor_OM_SingleBinary_NAME">
       <GroupIO Description="Default">
-        <BinaryOutput Name="c23" Address="128" Key="bea8055a-87c5-4fd0-8d87-a54061b22f46" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="True" />
+        <BinaryOutput Name="c23" Address="96" Key="bea8055a-87c5-4fd0-8d87-a54061b22f46" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="True" />
       </GroupIO>
     </OperatingMode>
     <Encoder Enabled="False" />
@@ -2310,7 +2310,7 @@
     <ComponentIO Index="0" CurrentOperatingMode="0" />
     <OperatingMode Description="$C_BeltConveyor_OM_SingleBinary_NAME">
       <GroupIO Description="Default">
-        <BinaryOutput Name="c4" Address="129" Key="7b3a166f-52ca-4b83-9dc9-8d129e6cd6e0" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="True" />
+        <BinaryOutput Name="c4" Address="97" Key="7b3a166f-52ca-4b83-9dc9-8d129e6cd6e0" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="True" />
       </GroupIO>
     </OperatingMode>
     <Encoder Enabled="False" />
@@ -2340,10 +2340,10 @@
     <ComponentIO Index="0" CurrentOperatingMode="0" />
     <OperatingMode Description="$C_ConveyorScale_OM_Default20_NAME">
       <GroupIO Description="Rotate">
-        <BinaryOutput Name="c24" Address="136" Key="322005dc-8448-4060-b928-9812c7dcb71e" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="True" />
+        <BinaryOutput Name="c24" Address="98" Key="322005dc-8448-4060-b928-9812c7dcb71e" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="True" />
       </GroupIO>
       <GroupIO Description="Reverse">
-        <BinaryOutput Name="Conveyor Scale 0 (-)" Address="137" Key="1b8f60d6-6e21-4b1d-85d0-38ccc2cda39e" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
+        <BinaryOutput Name="Conveyor Scale 0 (-)" Address="99" Key="1b8f60d6-6e21-4b1d-85d0-38ccc2cda39e" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
       </GroupIO>
       <GroupIO Description="Weight">
         <AnalogueInput Name="Conveyor Scale 0 Weight (V)" Address="0" Key="7314de2d-9074-4e9f-9f4e-a45b88b41a54" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="0" />
@@ -2363,7 +2363,7 @@
     <ComponentIO Index="2" CurrentOperatingMode="0" />
     <OperatingMode Description="$C_CurvedRollerConveyor_OM_CW_NAME">
       <GroupIO Description="Default">
-        <BinaryOutput Name="c26" Address="133" Key="a0a8ef7d-9eed-4adf-9fe4-2b9c0bdfa4e7" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
+        <BinaryOutput Name="c26" Address="100" Key="a0a8ef7d-9eed-4adf-9fe4-2b9c0bdfa4e7" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
       </GroupIO>
     </OperatingMode>
     <Encoder Enabled="False" />
@@ -2393,7 +2393,7 @@
     <ComponentIO Index="5" CurrentOperatingMode="0" />
     <OperatingMode Description="$C_BeltConveyor_OM_SingleBinary_NAME">
       <GroupIO Description="Default">
-        <BinaryOutput Name="c2" Address="38" Key="05eacb78-19de-4c0b-a2a4-55fb04068bf4" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
+        <BinaryOutput Name="c2" Address="101" Key="05eacb78-19de-4c0b-a2a4-55fb04068bf4" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
       </GroupIO>
     </OperatingMode>
     <Encoder Enabled="False" />
@@ -2459,40 +2459,40 @@
     <ComponentIO Index="0" CurrentOperatingMode="0" />
     <OperatingMode Description="$C_PickNPlace_OM_Binary_NAME">
       <GroupIO Description="moveBeam">
-        <BinaryOutput Name="Pick &amp; Place 0 Y(+)" Address="69" Key="0faf23e1-85f5-45a9-8b56-f39a405de270" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
+        <BinaryOutput Name="Pick &amp; Place 0 Y(+)" Address="102" Key="0faf23e1-85f5-45a9-8b56-f39a405de270" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
       </GroupIO>
       <GroupIO Description="reverseBeam">
-        <BinaryOutput Name="Pick &amp; Place 0 Y(-)" Address="70" Key="ac68586f-1329-4cb3-940d-2a9aeed05347" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
+        <BinaryOutput Name="Pick &amp; Place 0 Y(-)" Address="103" Key="ac68586f-1329-4cb3-940d-2a9aeed05347" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
       </GroupIO>
       <GroupIO Description="movePicker">
-        <BinaryOutput Name="Pick &amp; Place 0 Z(-)" Address="71" Key="7a0d2225-3c42-42e5-92d8-23098ae05157" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
+        <BinaryOutput Name="Pick &amp; Place 0 Z(-)" Address="104" Key="7a0d2225-3c42-42e5-92d8-23098ae05157" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
       </GroupIO>
       <GroupIO Description="reversePicker">
-        <BinaryOutput Name="Pick &amp; Place 0 Z(+)" Address="72" Key="5346ce30-8b21-47ee-9daa-45a14b79a87a" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
+        <BinaryOutput Name="Pick &amp; Place 0 Z(+)" Address="105" Key="5346ce30-8b21-47ee-9daa-45a14b79a87a" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
       </GroupIO>
       <GroupIO Description="moveHead">
-        <BinaryOutput Name="Pick &amp; Place 0 X(+)" Address="73" Key="eeb68256-80f0-4397-89dd-336c6587bab0" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
+        <BinaryOutput Name="Pick &amp; Place 0 X(+)" Address="106" Key="eeb68256-80f0-4397-89dd-336c6587bab0" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
       </GroupIO>
       <GroupIO Description="reverseHead">
-        <BinaryOutput Name="Pick &amp; Place 0 X(-)" Address="74" Key="1d443ffd-56e6-4715-8ab8-646d0331a18b" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
+        <BinaryOutput Name="Pick &amp; Place 0 X(-)" Address="107" Key="1d443ffd-56e6-4715-8ab8-646d0331a18b" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
       </GroupIO>
       <GroupIO Description="turnGripper">
-        <BinaryOutput Name="Pick &amp; Place 0 C(+)" Address="75" Key="c4fa42cd-e579-4300-9d0e-f61d1c5d0195" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
+        <BinaryOutput Name="Pick &amp; Place 0 C(+)" Address="108" Key="c4fa42cd-e579-4300-9d0e-f61d1c5d0195" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
       </GroupIO>
       <GroupIO Description="grab">
-        <BinaryOutput Name="Pick &amp; Place 0 (Grab)" Address="76" Key="d60ead9e-9045-4e1d-8ddc-323e26dc4719" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
+        <BinaryOutput Name="Pick &amp; Place 0 (Grab)" Address="109" Key="d60ead9e-9045-4e1d-8ddc-323e26dc4719" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
       </GroupIO>
       <GroupIO Description="boxDetected">
-        <BinaryInput Name="Pick &amp; Place 0 (Box Detected)" Address="28" Key="546fa484-e65f-47fb-94f3-43386953a8d2" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
+        <BinaryInput Name="Pick &amp; Place 0 (Box Detected)" Address="33" Key="546fa484-e65f-47fb-94f3-43386953a8d2" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
       </GroupIO>
       <GroupIO Description="gripperLimit">
-        <BinaryInput Name="Pick &amp; Place 0 (C Limit)" Address="29" Key="3c8d7a99-9d12-438e-8ab7-616f8668574f" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
+        <BinaryInput Name="Pick &amp; Place 0 (C Limit)" Address="34" Key="3c8d7a99-9d12-438e-8ab7-616f8668574f" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
       </GroupIO>
       <GroupIO Description="MovingVertically">
-        <BinaryInput Name="Pick &amp; Place 0 (Moving-Z)" Address="30" Key="bbcc3f31-49a6-4743-93e6-82c78ceea03b" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
+        <BinaryInput Name="Pick &amp; Place 0 (Moving-Z)" Address="35" Key="bbcc3f31-49a6-4743-93e6-82c78ceea03b" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
       </GroupIO>
       <GroupIO Description="MovingHorizontally">
-        <BinaryInput Name="Pick &amp; Place 0 (Moving-XY)" Address="31" Key="2da51524-4da2-4b0c-b765-cc161c89e452" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
+        <BinaryInput Name="Pick &amp; Place 0 (Moving-XY)" Address="36" Key="2da51524-4da2-4b0c-b765-cc161c89e452" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
       </GroupIO>
     </OperatingMode>
   </Object>
@@ -2509,7 +2509,7 @@
     <ComponentIO Index="9" CurrentOperatingMode="0" />
     <OperatingMode Description="$C_BeltConveyor_OM_SingleBinary_NAME">
       <GroupIO Description="Default">
-        <BinaryOutput Name="Belt Conveyor (6m) 9" Address="50" Key="294744fe-71da-4d4d-8147-017cbb31ba75" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
+        <BinaryOutput Name="Belt Conveyor (6m) 9" Address="110" Key="294744fe-71da-4d4d-8147-017cbb31ba75" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
       </GroupIO>
     </OperatingMode>
     <Encoder Enabled="False" />
@@ -2527,7 +2527,7 @@
     <ComponentIO Index="11" CurrentOperatingMode="0" />
     <OperatingMode Description="$C_BeltConveyor_OM_SingleBinary_NAME">
       <GroupIO Description="Default">
-        <BinaryOutput Name="Belt Conveyor (6m) 11" Address="79" Key="0ddebe92-7ef4-42c2-8326-ed702ab2ba15" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
+        <BinaryOutput Name="Belt Conveyor (6m) 11" Address="111" Key="0ddebe92-7ef4-42c2-8326-ed702ab2ba15" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
       </GroupIO>
     </OperatingMode>
     <Encoder Enabled="False" />
@@ -2545,7 +2545,7 @@
     <ComponentIO Index="17" CurrentOperatingMode="2" />
     <OperatingMode Description="$C_BeltConveyor_OM_Analogue_NAME">
       <GroupIO Description="Default">
-        <AnalogueOutput Name="cell conv 1" Address="3" Key="2af77488-f8ad-498e-a57b-65cc58dfa2ef" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="4.635818" />
+        <AnalogueOutput Name="cell conv 1" Address="0" Key="2af77488-f8ad-498e-a57b-65cc58dfa2ef" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="4.635818" />
       </GroupIO>
     </OperatingMode>
     <Encoder Enabled="False" />
@@ -2563,7 +2563,7 @@
     <ComponentIO Index="3" CurrentOperatingMode="0" />
     <OperatingMode Description="$C_Emitter_OM_Default_NAME">
       <GroupIO Description="Default">
-        <BinaryOutput Name="pallet emitter 1" Address="92" Key="2df7ae62-282c-4fd4-88a4-ad0ea47307de" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
+        <BinaryOutput Name="pallet emitter 1" Address="112" Key="2df7ae62-282c-4fd4-88a4-ad0ea47307de" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
       </GroupIO>
     </OperatingMode>
     <Emitter MinTimeToEmit="1" MaxTimeToEmit="2" UpTo="1" RandomPartPosition="False" RandomPartOrientation="False">
@@ -2584,25 +2584,25 @@
     <ComponentIO Index="0" CurrentOperatingMode="0" />
     <OperatingMode Description="$C_Turntable_OM_Monostable_NAME">
       <GroupIO Description="roll">
-        <BinaryOutput Name="Turntable 0 Roll (+)" Address="96" Key="42f86c73-737a-4890-b9ff-96013c2a3a1e" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
+        <BinaryOutput Name="Turntable 0 Roll (+)" Address="113" Key="42f86c73-737a-4890-b9ff-96013c2a3a1e" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
       </GroupIO>
       <GroupIO Description="reverse">
-        <BinaryOutput Name="Turntable 0 Roll (-)" Address="97" Key="03436273-5086-49d3-b4bd-ad1a1fa445ce" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
+        <BinaryOutput Name="Turntable 0 Roll (-)" Address="114" Key="03436273-5086-49d3-b4bd-ad1a1fa445ce" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
       </GroupIO>
       <GroupIO Description="turn">
-        <BinaryOutput Name="Turntable 0 Turn" Address="98" Key="7042b833-a4e4-4dd4-bc4f-489e25ba9093" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
+        <BinaryOutput Name="Turntable 0 Turn" Address="115" Key="7042b833-a4e4-4dd4-bc4f-489e25ba9093" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
       </GroupIO>
       <GroupIO Description="limitSwitch0">
-        <BinaryInput Name="Turntable 0 (Limit 0)" Address="40" Key="49d580c3-850a-487a-9ba8-f3947a82eb88" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
+        <BinaryInput Name="Turntable 0 (Limit 0)" Address="37" Key="49d580c3-850a-487a-9ba8-f3947a82eb88" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
       </GroupIO>
       <GroupIO Description="limitSwitch90">
-        <BinaryInput Name="Turntable 0 (Limit 90)" Address="41" Key="5110f11d-2d8f-4102-9406-b8b35cd3f5cc" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
+        <BinaryInput Name="Turntable 0 (Limit 90)" Address="38" Key="5110f11d-2d8f-4102-9406-b8b35cd3f5cc" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
       </GroupIO>
       <GroupIO Description="frontLimit">
-        <BinaryInput Name="Turntable 0 (Front Limit)" Address="42" Key="5135a59c-b219-44ed-a745-2ac99cae2a8a" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
+        <BinaryInput Name="Turntable 0 (Front Limit)" Address="39" Key="5135a59c-b219-44ed-a745-2ac99cae2a8a" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
       </GroupIO>
       <GroupIO Description="backLimit">
-        <BinaryInput Name="Turntable 0 (Back Limit)" Address="43" Key="1575bc81-4589-4958-8151-bf1d1edb89ac" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
+        <BinaryInput Name="Turntable 0 (Back Limit)" Address="40" Key="1575bc81-4589-4958-8151-bf1d1edb89ac" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
       </GroupIO>
     </OperatingMode>
   </Object>
@@ -2631,25 +2631,25 @@
     <ComponentIO Index="1" CurrentOperatingMode="0" />
     <OperatingMode Description="$C_Turntable_OM_Monostable_NAME">
       <GroupIO Description="roll">
-        <BinaryOutput Name="Turntable 1 Roll (+)" Address="99" Key="0688da00-8923-4b55-bb7e-d720e5b347a5" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
+        <BinaryOutput Name="Turntable 1 Roll (+)" Address="116" Key="0688da00-8923-4b55-bb7e-d720e5b347a5" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
       </GroupIO>
       <GroupIO Description="reverse">
-        <BinaryOutput Name="Turntable 1 Roll (-)" Address="100" Key="bcba2785-f23c-443f-ac57-8514cfd3331f" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
+        <BinaryOutput Name="Turntable 1 Roll (-)" Address="117" Key="bcba2785-f23c-443f-ac57-8514cfd3331f" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
       </GroupIO>
       <GroupIO Description="turn">
-        <BinaryOutput Name="Turntable 1 Turn" Address="101" Key="fd24d2aa-f7f2-4a76-813e-4d3ee211671d" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
+        <BinaryOutput Name="Turntable 1 Turn" Address="118" Key="fd24d2aa-f7f2-4a76-813e-4d3ee211671d" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
       </GroupIO>
       <GroupIO Description="limitSwitch0">
-        <BinaryInput Name="Turntable 1 (Limit 0)" Address="44" Key="9ceedfa3-09be-47b1-a606-a0ef293a42c3" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
+        <BinaryInput Name="Turntable 1 (Limit 0)" Address="41" Key="9ceedfa3-09be-47b1-a606-a0ef293a42c3" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
       </GroupIO>
       <GroupIO Description="limitSwitch90">
-        <BinaryInput Name="Turntable 1 (Limit 90)" Address="45" Key="700bc495-9103-44cc-a21c-fcdf2c4d256e" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
+        <BinaryInput Name="Turntable 1 (Limit 90)" Address="42" Key="700bc495-9103-44cc-a21c-fcdf2c4d256e" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
       </GroupIO>
       <GroupIO Description="frontLimit">
-        <BinaryInput Name="Turntable 1 (Front Limit)" Address="46" Key="397c7f75-6fab-4b68-9e5f-b0f7a1679cd2" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
+        <BinaryInput Name="Turntable 1 (Front Limit)" Address="43" Key="397c7f75-6fab-4b68-9e5f-b0f7a1679cd2" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
       </GroupIO>
       <GroupIO Description="backLimit">
-        <BinaryInput Name="Turntable 1 (Back Limit)" Address="47" Key="681d8213-8288-49e8-a88d-7101ab7b56bc" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
+        <BinaryInput Name="Turntable 1 (Back Limit)" Address="44" Key="681d8213-8288-49e8-a88d-7101ab7b56bc" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
       </GroupIO>
     </OperatingMode>
   </Object>
@@ -2666,25 +2666,25 @@
     <ComponentIO Index="2" CurrentOperatingMode="0" />
     <OperatingMode Description="$C_Turntable_OM_Monostable_NAME">
       <GroupIO Description="roll">
-        <BinaryOutput Name="Turntable 2 Roll (+)" Address="102" Key="beb2cade-9a45-40b3-a392-777c19e6d12e" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
+        <BinaryOutput Name="Turntable 2 Roll (+)" Address="119" Key="beb2cade-9a45-40b3-a392-777c19e6d12e" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
       </GroupIO>
       <GroupIO Description="reverse">
-        <BinaryOutput Name="Turntable 2 Roll (-)" Address="103" Key="1a0b0655-9540-484b-beed-03a62df76438" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
+        <BinaryOutput Name="Turntable 2 Roll (-)" Address="120" Key="1a0b0655-9540-484b-beed-03a62df76438" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
       </GroupIO>
       <GroupIO Description="turn">
-        <BinaryOutput Name="Turntable 1" Address="104" Key="9a330707-3509-4df8-862e-cdaf08a0289a" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
+        <BinaryOutput Name="Turntable 1" Address="121" Key="9a330707-3509-4df8-862e-cdaf08a0289a" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
       </GroupIO>
       <GroupIO Description="limitSwitch0">
-        <BinaryInput Name="Turntable 2 (Limit 0)" Address="48" Key="85a6eefb-0fdc-4eac-b816-fc25a1f87052" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
+        <BinaryInput Name="Turntable 2 (Limit 0)" Address="45" Key="85a6eefb-0fdc-4eac-b816-fc25a1f87052" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
       </GroupIO>
       <GroupIO Description="limitSwitch90">
-        <BinaryInput Name="Turntable 2 (Limit 90)" Address="49" Key="2a21300b-c943-4856-94a2-89f9d9d3db2f" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
+        <BinaryInput Name="Turntable 2 (Limit 90)" Address="46" Key="2a21300b-c943-4856-94a2-89f9d9d3db2f" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
       </GroupIO>
       <GroupIO Description="frontLimit">
-        <BinaryInput Name="Turntable 2 (Front Limit)" Address="50" Key="2df73d2f-68e4-4c44-9157-3e93a25344fb" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="True" />
+        <BinaryInput Name="Turntable 2 (Front Limit)" Address="47" Key="2df73d2f-68e4-4c44-9157-3e93a25344fb" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="True" />
       </GroupIO>
       <GroupIO Description="backLimit">
-        <BinaryInput Name="Turntable 2 (Back Limit)" Address="51" Key="d77e5699-c88e-4aaa-9844-9e14591e79cd" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
+        <BinaryInput Name="Turntable 2 (Back Limit)" Address="48" Key="d77e5699-c88e-4aaa-9844-9e14591e79cd" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
       </GroupIO>
     </OperatingMode>
   </Object>
@@ -2701,7 +2701,7 @@
     <ComponentIO Index="0" CurrentOperatingMode="0" />
     <OperatingMode Description="$C_RollerConveyor_OM_SingleBinary_NAME">
       <GroupIO Description="Default">
-        <BinaryOutput Name="Roller Conveyor (4m) 0" Address="105" Key="e483da40-458f-4c16-8700-d5a213cf5bb0" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
+        <BinaryOutput Name="Roller Conveyor (4m) 0" Address="122" Key="e483da40-458f-4c16-8700-d5a213cf5bb0" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
       </GroupIO>
     </OperatingMode>
     <Encoder Enabled="False" />
@@ -2719,7 +2719,7 @@
     <ComponentIO Index="1" CurrentOperatingMode="0" />
     <OperatingMode Description="$C_RollerConveyor_OM_SingleBinary_NAME">
       <GroupIO Description="Default">
-        <BinaryOutput Name="Roller Conveyor (4m) 1" Address="8" Key="5cb4596f-53e4-4f9f-9e00-5677d5bb78a7" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
+        <BinaryOutput Name="Roller Conveyor (4m) 1" Address="123" Key="5cb4596f-53e4-4f9f-9e00-5677d5bb78a7" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
       </GroupIO>
     </OperatingMode>
     <Encoder Enabled="False" />
@@ -2821,7 +2821,7 @@
     <ComponentIO Index="2" CurrentOperatingMode="0" />
     <OperatingMode Description="$C_RollerConveyor_OM_SingleBinary_NAME">
       <GroupIO Description="Default">
-        <BinaryOutput Name="Remover Cov 1" Address="23" Key="81718d48-a002-4c67-a1d7-6520a8b764df" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
+        <BinaryOutput Name="Remover Cov 1" Address="124" Key="81718d48-a002-4c67-a1d7-6520a8b764df" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
       </GroupIO>
     </OperatingMode>
     <Encoder Enabled="False" />
@@ -2839,7 +2839,7 @@
     <ComponentIO Index="0" CurrentOperatingMode="0" />
     <OperatingMode Description="$C_Remover_OM_Default_NAME">
       <GroupIO Description="Default">
-        <BinaryOutput Name="Remover 0 (Remove)" Address="24" Key="e9fa093f-90f5-44a0-bb4d-0d974305daba" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="True" />
+        <BinaryOutput Name="Remover 0 (Remove)" Address="125" Key="e9fa093f-90f5-44a0-bb4d-0d974305daba" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="True" />
       </GroupIO>
     </OperatingMode>
     <Remover>
@@ -2860,7 +2860,7 @@
     <ComponentIO Index="1" CurrentOperatingMode="0" />
     <OperatingMode Description="$C_RollerConveyor_OM_SingleBinary_NAME">
       <GroupIO Description="Default">
-        <BinaryOutput Name="Roller Conveyor (6m) 1" Address="63" Key="a74a68df-e88b-4e8f-9b0e-db02146c92ff" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
+        <BinaryOutput Name="Roller Conveyor (6m) 1" Address="126" Key="a74a68df-e88b-4e8f-9b0e-db02146c92ff" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
       </GroupIO>
     </OperatingMode>
     <Encoder Enabled="False" />
@@ -2950,10 +2950,10 @@
     <ComponentIO Index="0" CurrentOperatingMode="1" />
     <OperatingMode Description="$C_RollerConveyor_OM_DoubleBinary_NAME">
       <GroupIO Description="Roll">
-        <BinaryOutput Name="Roller Conveyor (6m) 0 (+)" Address="59" Key="c165ca8a-200d-4d52-957a-383e3ebdcca7" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
+        <BinaryOutput Name="Roller Conveyor (6m) 0 (+)" Address="127" Key="c165ca8a-200d-4d52-957a-383e3ebdcca7" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
       </GroupIO>
       <GroupIO Description="Reverse">
-        <BinaryOutput Name="Roller Conveyor (6m) 0 (-)" Address="86" Key="601a28ec-2192-417e-a3a4-2778af3e7f7f" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
+        <BinaryOutput Name="Roller Conveyor (6m) 0 (-)" Address="128" Key="601a28ec-2192-417e-a3a4-2778af3e7f7f" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
       </GroupIO>
     </OperatingMode>
     <Encoder Enabled="False" />
@@ -3067,7 +3067,7 @@
     <ComponentIO Index="2" CurrentOperatingMode="0" />
     <OperatingMode Description="$C_RollerConveyor_OM_SingleBinary_NAME">
       <GroupIO Description="Default">
-        <BinaryOutput Name="pallete conv2" Address="64" Key="b4eca45c-f050-4e05-b21b-21fbbb04fe02" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
+        <BinaryOutput Name="pallete conv2" Address="129" Key="b4eca45c-f050-4e05-b21b-21fbbb04fe02" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
       </GroupIO>
     </OperatingMode>
     <Encoder Enabled="False" />
@@ -3157,7 +3157,7 @@
     <ComponentIO Index="3" CurrentOperatingMode="0" />
     <OperatingMode Description="$C_RollerConveyor_OM_SingleBinary_NAME">
       <GroupIO Description="Default">
-        <BinaryOutput Name="pallet conv1" Address="65" Key="f013073c-1413-4f91-af84-af3cc46bc303" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="True" />
+        <BinaryOutput Name="pallet conv1" Address="130" Key="f013073c-1413-4f91-af84-af3cc46bc303" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="True" />
       </GroupIO>
     </OperatingMode>
     <Encoder Enabled="False" />
@@ -3271,7 +3271,7 @@
     <ComponentIO Index="4" CurrentOperatingMode="0" />
     <OperatingMode Description="$C_RollerConveyor_OM_SingleBinary_NAME">
       <GroupIO Description="Default">
-        <BinaryOutput Name="Roller Conveyor (4m) 4" Address="77" Key="1a75b9ff-82c5-40ad-96d5-24261ff5ea88" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
+        <BinaryOutput Name="Roller Conveyor (4m) 4" Address="131" Key="1a75b9ff-82c5-40ad-96d5-24261ff5ea88" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
       </GroupIO>
     </OperatingMode>
     <Encoder Enabled="False" />
@@ -3361,7 +3361,7 @@
     <ComponentIO Index="5" CurrentOperatingMode="0" />
     <OperatingMode Description="$C_RollerConveyor_OM_SingleBinary_NAME">
       <GroupIO Description="Default">
-        <BinaryOutput Name="Roller Conveyor (4m) 5" Address="78" Key="75e3d0d8-a84b-45a0-98cc-dd695a8cd86f" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="True" />
+        <BinaryOutput Name="Roller Conveyor (4m) 5" Address="132" Key="75e3d0d8-a84b-45a0-98cc-dd695a8cd86f" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="True" />
       </GroupIO>
     </OperatingMode>
     <Encoder Enabled="False" />
@@ -3403,12 +3403,12 @@
     <ComponentIO Index="3" CurrentOperatingMode="0" />
     <OperatingMode Description="$C_OM_Default_NAME">
       <GroupIO Description="Default">
-        <BinaryInput Name="Right Positioner 3 (Limit)" Address="70" Key="20d13b99-8c08-4477-8b7d-2d976dac2131" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
-        <BinaryOutput Name="Right Positioner 3 (Raise)" Address="115" Key="20d81bbc-06e8-42f4-9b94-1790ed10a41a" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
+        <BinaryInput Name="Right Positioner 3 (Limit)" Address="49" Key="20d13b99-8c08-4477-8b7d-2d976dac2131" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
+        <BinaryOutput Name="Right Positioner 3 (Raise)" Address="133" Key="20d81bbc-06e8-42f4-9b94-1790ed10a41a" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
       </GroupIO>
       <GroupIO Description="clampGroupIO">
-        <BinaryInput Name="Right Positioner 3 (Clamped)" Address="71" Key="f18e87df-d779-4d84-b5db-70459e1bf6fa" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
-        <BinaryOutput Name="Right Positioner 3 (Clamp)" Address="138" Key="1c8bd223-6c71-4c42-abf2-491754c71131" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
+        <BinaryInput Name="Right Positioner 3 (Clamped)" Address="50" Key="f18e87df-d779-4d84-b5db-70459e1bf6fa" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
+        <BinaryOutput Name="Right Positioner 3 (Clamp)" Address="134" Key="1c8bd223-6c71-4c42-abf2-491754c71131" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
       </GroupIO>
     </OperatingMode>
   </Object>
@@ -3425,40 +3425,40 @@
     <ComponentIO Index="1" CurrentOperatingMode="0" />
     <OperatingMode Description="$C_PickNPlace_OM_Binary_NAME">
       <GroupIO Description="moveBeam">
-        <BinaryOutput Name="Pick &amp; Place 1 Y(+)" Address="40" Key="a5671615-94ff-401a-a5ef-983fc263976c" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
+        <BinaryOutput Name="Pick &amp; Place 1 Y(+)" Address="135" Key="a5671615-94ff-401a-a5ef-983fc263976c" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
       </GroupIO>
       <GroupIO Description="reverseBeam">
-        <BinaryOutput Name="Pick &amp; Place 1 Y(-)" Address="45" Key="788c742f-0bef-4539-8162-31c20804445a" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
+        <BinaryOutput Name="Pick &amp; Place 1 Y(-)" Address="136" Key="788c742f-0bef-4539-8162-31c20804445a" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
       </GroupIO>
       <GroupIO Description="movePicker">
-        <BinaryOutput Name="Pick &amp; Place 1 Z(-)" Address="51" Key="a83cc769-d669-48c5-812b-6489ec95c8a3" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
+        <BinaryOutput Name="Pick &amp; Place 1 Z(-)" Address="137" Key="a83cc769-d669-48c5-812b-6489ec95c8a3" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
       </GroupIO>
       <GroupIO Description="reversePicker">
-        <BinaryOutput Name="Pick &amp; Place 1 Z(+)" Address="52" Key="260bcc71-3a70-47cb-9850-50c4797f6ea1" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
+        <BinaryOutput Name="Pick &amp; Place 1 Z(+)" Address="138" Key="260bcc71-3a70-47cb-9850-50c4797f6ea1" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
       </GroupIO>
       <GroupIO Description="moveHead">
-        <BinaryOutput Name="Pick &amp; Place 1 X(+)" Address="54" Key="bae2c80b-67ec-4d95-9b88-ac4508ac8c26" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
+        <BinaryOutput Name="Pick &amp; Place 1 X(+)" Address="139" Key="bae2c80b-67ec-4d95-9b88-ac4508ac8c26" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
       </GroupIO>
       <GroupIO Description="reverseHead">
-        <BinaryOutput Name="Pick &amp; Place 1 X(-)" Address="55" Key="76c56a3d-e996-413f-aa24-d7d98373dea7" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
+        <BinaryOutput Name="Pick &amp; Place 1 X(-)" Address="140" Key="76c56a3d-e996-413f-aa24-d7d98373dea7" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
       </GroupIO>
       <GroupIO Description="turnGripper">
-        <BinaryOutput Name="Pick &amp; Place 1 C(+)" Address="56" Key="9f256a1e-0e04-4273-93e4-559ab8674a9e" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
+        <BinaryOutput Name="Pick &amp; Place 1 C(+)" Address="141" Key="9f256a1e-0e04-4273-93e4-559ab8674a9e" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
       </GroupIO>
       <GroupIO Description="grab">
-        <BinaryOutput Name="Pick &amp; Place 1 (Grab)" Address="60" Key="aab16d19-fa92-4199-b15d-d21a74396ccd" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
+        <BinaryOutput Name="Pick &amp; Place 1 (Grab)" Address="142" Key="aab16d19-fa92-4199-b15d-d21a74396ccd" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
       </GroupIO>
       <GroupIO Description="boxDetected">
-        <BinaryInput Name="Pick &amp; Place 1 (Box Detected)" Address="20" Key="507a05f8-d320-47be-a7e2-8cf05c77e09b" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
+        <BinaryInput Name="Pick &amp; Place 1 (Box Detected)" Address="51" Key="507a05f8-d320-47be-a7e2-8cf05c77e09b" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
       </GroupIO>
       <GroupIO Description="gripperLimit">
-        <BinaryInput Name="Pick &amp; Place 1 (C Limit)" Address="32" Key="ea07e14b-6b50-43c3-9fb1-abeb16994ff4" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
+        <BinaryInput Name="Pick &amp; Place 1 (C Limit)" Address="52" Key="ea07e14b-6b50-43c3-9fb1-abeb16994ff4" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
       </GroupIO>
       <GroupIO Description="MovingVertically">
-        <BinaryInput Name="Pick &amp; Place 1 (Moving-Z)" Address="33" Key="73d06def-d9db-4892-81b3-241f9f0542d2" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
+        <BinaryInput Name="Pick &amp; Place 1 (Moving-Z)" Address="53" Key="73d06def-d9db-4892-81b3-241f9f0542d2" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
       </GroupIO>
       <GroupIO Description="MovingHorizontally">
-        <BinaryInput Name="Pick &amp; Place 1 (Moving-XY)" Address="34" Key="a743dcb5-8e6f-4be1-a295-d702466276fe" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
+        <BinaryInput Name="Pick &amp; Place 1 (Moving-XY)" Address="54" Key="a743dcb5-8e6f-4be1-a295-d702466276fe" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
       </GroupIO>
     </OperatingMode>
   </Object>
@@ -3511,7 +3511,7 @@
     <ComponentIO Index="2" CurrentOperatingMode="0" />
     <OperatingMode Description="$C_DefaultSensor_OM_Binary_NAME">
       <GroupIO Description="Default">
-        <BinaryInput Name="Retroreflective Sensor 2" Address="72" Key="46a50231-664a-4a02-9d86-e46c22003187" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
+        <BinaryInput Name="Retroreflective Sensor 2" Address="55" Key="46a50231-664a-4a02-9d86-e46c22003187" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
       </GroupIO>
     </OperatingMode>
     <Sensor Range="1" />
@@ -3529,12 +3529,12 @@
     <ComponentIO Index="0" CurrentOperatingMode="0" />
     <OperatingMode Description="$C_OM_Default_NAME">
       <GroupIO Description="Default">
-        <BinaryInput Name="Right Positioner 0 (Limit)" Address="9" Key="4917f80e-cc52-4042-87b7-93d6bf9736f5" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
-        <BinaryOutput Name="Right Positioner 0 (Raise)" Address="33" Key="7ac241b1-a326-4afd-be74-687b3774bece" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
+        <BinaryInput Name="Right Positioner 0 (Limit)" Address="56" Key="4917f80e-cc52-4042-87b7-93d6bf9736f5" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
+        <BinaryOutput Name="Right Positioner 0 (Raise)" Address="143" Key="7ac241b1-a326-4afd-be74-687b3774bece" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
       </GroupIO>
       <GroupIO Description="clampGroupIO">
-        <BinaryInput Name="Right Positioner 0 (Clamped)" Address="10" Key="517ea2cf-dbfd-4540-87e5-1c18d94d2c4d" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="True" />
-        <BinaryOutput Name="Right Positioner 0 (Clamp)" Address="35" Key="58c20280-9ddd-41f7-a21a-5eae6a7eb6db" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
+        <BinaryInput Name="Right Positioner 0 (Clamped)" Address="57" Key="517ea2cf-dbfd-4540-87e5-1c18d94d2c4d" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="True" />
+        <BinaryOutput Name="Right Positioner 0 (Clamp)" Address="144" Key="58c20280-9ddd-41f7-a21a-5eae6a7eb6db" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
       </GroupIO>
     </OperatingMode>
   </Object>
@@ -3575,7 +3575,7 @@
     <ComponentIO Index="0" CurrentOperatingMode="0" />
     <OperatingMode Description="$C_DefaultSensor_OM_Binary_NAME">
       <GroupIO Description="Default">
-        <BinaryInput Name="cell ref sensor1" Address="11" Key="1ecdfa3d-a96c-4c27-9e09-6be2d902a0f9" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
+        <BinaryInput Name="cell ref sensor1" Address="58" Key="1ecdfa3d-a96c-4c27-9e09-6be2d902a0f9" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
       </GroupIO>
     </OperatingMode>
     <Sensor Range="1" />
@@ -3617,7 +3617,7 @@
     <ComponentIO Index="1" CurrentOperatingMode="0" />
     <OperatingMode Description="$C_DefaultSensor_OM_Binary_NAME">
       <GroupIO Description="Default">
-        <BinaryInput Name="Retroreflective Sensor 1" Address="19" Key="5e5493b3-c710-4225-b8c8-a4b2e25db2d6" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="True" />
+        <BinaryInput Name="Retroreflective Sensor 1" Address="59" Key="5e5493b3-c710-4225-b8c8-a4b2e25db2d6" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="True" />
       </GroupIO>
     </OperatingMode>
     <Sensor Range="1" />
@@ -3647,7 +3647,7 @@
     <ComponentIO Index="3" CurrentOperatingMode="0" />
     <OperatingMode Description="$C_DefaultSensor_OM_Binary_NAME">
       <GroupIO Description="Default">
-        <BinaryInput Name="Retroreflective Sensor 3" Address="39" Key="2ebd0d31-d718-41a6-ad23-45e6e366e7b2" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
+        <BinaryInput Name="Retroreflective Sensor 3" Address="60" Key="2ebd0d31-d718-41a6-ad23-45e6e366e7b2" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
       </GroupIO>
     </OperatingMode>
     <Sensor Range="1" />
@@ -3677,7 +3677,7 @@
     <ComponentIO Index="4" CurrentOperatingMode="0" />
     <OperatingMode Description="$C_DefaultSensor_OM_Binary_NAME">
       <GroupIO Description="Default">
-        <BinaryInput Name="pallet ref sensor 1" Address="52" Key="91bbbcce-cb28-42e9-b0aa-071a891f3181" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
+        <BinaryInput Name="pallet ref sensor 1" Address="61" Key="91bbbcce-cb28-42e9-b0aa-071a891f3181" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
       </GroupIO>
     </OperatingMode>
     <Sensor Range="1" />
@@ -3707,7 +3707,7 @@
     <ComponentIO Index="5" CurrentOperatingMode="0" />
     <OperatingMode Description="$C_DefaultSensor_OM_Binary_NAME">
       <GroupIO Description="Default">
-        <BinaryInput Name="Retroreflective Sensor 5" Address="73" Key="0c0e0bf1-98b9-40d8-a079-25e90c250e31" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
+        <BinaryInput Name="Retroreflective Sensor 5" Address="62" Key="0c0e0bf1-98b9-40d8-a079-25e90c250e31" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
       </GroupIO>
     </OperatingMode>
     <Sensor Range="1" />
@@ -3749,12 +3749,12 @@
     <ComponentIO Index="1" CurrentOperatingMode="0" />
     <OperatingMode Description="$C_OM_Default_NAME">
       <GroupIO Description="Default">
-        <BinaryInput Name="Right Positioner 1 (Limit)" Address="74" Key="3663a216-4e4e-4280-9c14-bcbc9d5246b7" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
-        <BinaryOutput Name="Right Positioner 1 (Raise)" Address="37" Key="d9762146-2c62-4374-95ee-dc402a7cb88b" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
+        <BinaryInput Name="Right Positioner 1 (Limit)" Address="63" Key="3663a216-4e4e-4280-9c14-bcbc9d5246b7" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
+        <BinaryOutput Name="Right Positioner 1 (Raise)" Address="145" Key="d9762146-2c62-4374-95ee-dc402a7cb88b" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
       </GroupIO>
       <GroupIO Description="clampGroupIO">
-        <BinaryInput Name="Right Positioner 1 (Clamped)" Address="75" Key="eed658b5-6cfc-4071-92c1-e109f1a9a721" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
-        <BinaryOutput Name="Right Positioner 1 (Clamp)" Address="39" Key="aa198282-47c3-4369-af70-99e49eacd48e" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
+        <BinaryInput Name="Right Positioner 1 (Clamped)" Address="64" Key="eed658b5-6cfc-4071-92c1-e109f1a9a721" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
+        <BinaryOutput Name="Right Positioner 1 (Clamp)" Address="146" Key="aa198282-47c3-4369-af70-99e49eacd48e" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
       </GroupIO>
     </OperatingMode>
   </Object>
@@ -3771,7 +3771,7 @@
     <ComponentIO Index="0" CurrentOperatingMode="0" />
     <OperatingMode Description="$C_OM_Default_NAME">
       <GroupIO Description="Default">
-        <BinaryOutput Name="pallet conv1 stop" Address="1" Key="b12a4917-f854-4afa-9a96-29ada3bc4f31" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="True" />
+        <BinaryOutput Name="pallet conv1 stop" Address="147" Key="b12a4917-f854-4afa-9a96-29ada3bc4f31" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="True" />
       </GroupIO>
     </OperatingMode>
   </Object>
@@ -3788,7 +3788,7 @@
     <ComponentIO Index="6" CurrentOperatingMode="0" />
     <OperatingMode Description="$C_DefaultSensor_OM_Binary_NAME">
       <GroupIO Description="Default">
-        <BinaryInput Name="Before Turntable1 Sensor" Address="0" Key="18728ded-a4be-499c-a728-a0e470cb85aa" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
+        <BinaryInput Name="Before Turntable1 Sensor" Address="65" Key="18728ded-a4be-499c-a728-a0e470cb85aa" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
       </GroupIO>
     </OperatingMode>
     <Sensor Range="1" />
@@ -3818,7 +3818,7 @@
     <ComponentIO Index="1" CurrentOperatingMode="0" />
     <OperatingMode Description="$C_OM_Default_NAME">
       <GroupIO Description="Default">
-        <BinaryOutput Name="remover conv stop1" Address="2" Key="fa42d614-a118-4b92-b01b-2a5f7656716b" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
+        <BinaryOutput Name="remover conv stop1" Address="148" Key="fa42d614-a118-4b92-b01b-2a5f7656716b" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
       </GroupIO>
     </OperatingMode>
   </Object>
@@ -3835,34 +3835,34 @@
     <ComponentIO Index="2" CurrentOperatingMode="1" />
     <OperatingMode Description="$C_PickNPlace_OM_Analogue_NAME">
       <GroupIO Description="beamVoltage">
-        <AnalogueOutput Name="Pick &amp; Place 2 Y Set Point (V)" Address="0" Key="d0c1c67a-9e86-539d-8a34-2a85f9ee9aeb" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="5.34376" />
+        <AnalogueOutput Name="Pick &amp; Place 2 Y Set Point (V)" Address="1" Key="d0c1c67a-9e86-539d-8a34-2a85f9ee9aeb" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="5.34376" />
       </GroupIO>
       <GroupIO Description="pickerVoltage">
-        <AnalogueOutput Name="Pick &amp; Place 2 Z Set Point (V)" Address="1" Key="2c6fa795-19a1-5b87-83eb-127223288a5c" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="0" />
+        <AnalogueOutput Name="Pick &amp; Place 2 Z Set Point (V)" Address="2" Key="2c6fa795-19a1-5b87-83eb-127223288a5c" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="0" />
       </GroupIO>
       <GroupIO Description="headVoltage">
-        <AnalogueOutput Name="Pick &amp; Place 2 X Set Point (V)" Address="2" Key="0fae1ecf-1631-55f0-a980-c72b86ed9bc5" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="0" />
+        <AnalogueOutput Name="Pick &amp; Place 2 X Set Point (V)" Address="3" Key="0fae1ecf-1631-55f0-a980-c72b86ed9bc5" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="0" />
       </GroupIO>
       <GroupIO Description="beamDistance">
-        <AnalogueInput Name="Pick &amp; Place 2 Y Position (V)" Address="0" Key="84c8932c-3fb0-5a21-9c70-337b8d69da4e" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="0" />
+        <AnalogueInput Name="Pick &amp; Place 2 Y Position (V)" Address="1" Key="84c8932c-3fb0-5a21-9c70-337b8d69da4e" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="0" />
       </GroupIO>
       <GroupIO Description="pickerDistance">
-        <AnalogueInput Name="Pick &amp; Place 2 Z Position (V)" Address="1" Key="d3333795-1901-5bfa-945a-aba1ad4c02c0" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="0" />
+        <AnalogueInput Name="Pick &amp; Place 2 Z Position (V)" Address="2" Key="d3333795-1901-5bfa-945a-aba1ad4c02c0" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="0" />
       </GroupIO>
       <GroupIO Description="headDistance">
-        <AnalogueInput Name="Pick &amp; Place 2 X Position (V)" Address="2" Key="bce7aa80-84e2-5a7f-b9ca-d0372ea1507d" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="0" />
+        <AnalogueInput Name="Pick &amp; Place 2 X Position (V)" Address="3" Key="bce7aa80-84e2-5a7f-b9ca-d0372ea1507d" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="0" />
       </GroupIO>
       <GroupIO Description="boxDetected">
-        <BinaryInput Name="Pick &amp; Place 2 (Box Detected)" Address="76" Key="b35966ac-f979-498f-94c9-f2c94a07316a" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="True" />
+        <BinaryInput Name="Pick &amp; Place 2 (Box Detected)" Address="66" Key="b35966ac-f979-498f-94c9-f2c94a07316a" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="True" />
       </GroupIO>
       <GroupIO Description="gripperLimit">
-        <BinaryInput Name="Pick &amp; Place 2 (C Limit)" Address="77" Key="d50b1e72-fa4a-4949-badb-70eabb32d496" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
+        <BinaryInput Name="Pick &amp; Place 2 (C Limit)" Address="67" Key="d50b1e72-fa4a-4949-badb-70eabb32d496" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
       </GroupIO>
       <GroupIO Description="turnGripper">
-        <BinaryOutput Name="Pick &amp; Place 2 C(+)" Address="139" Key="c9367bfe-5fa5-46f7-9874-6985aa8d6635" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="True" />
+        <BinaryOutput Name="Pick &amp; Place 2 C(+)" Address="149" Key="c9367bfe-5fa5-46f7-9874-6985aa8d6635" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="True" />
       </GroupIO>
       <GroupIO Description="grab">
-        <BinaryOutput Name="Pick &amp; Place 2 (Grab)" Address="140" Key="b42f9b8d-5d49-46a2-98b2-1bc8ee726e97" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="True" />
+        <BinaryOutput Name="Pick &amp; Place 2 (Grab)" Address="150" Key="b42f9b8d-5d49-46a2-98b2-1bc8ee726e97" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="True" />
       </GroupIO>
     </OperatingMode>
   </Object>
@@ -3879,7 +3879,7 @@
     <ComponentIO Index="7" CurrentOperatingMode="0" />
     <OperatingMode Description="$C_DefaultSensor_OM_Binary_NAME">
       <GroupIO Description="Default">
-        <BinaryInput Name="cell ref sensor2" Address="1" Key="f4e53660-aa10-4865-99f5-12cf8ec0d57d" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
+        <BinaryInput Name="cell ref sensor2" Address="68" Key="f4e53660-aa10-4865-99f5-12cf8ec0d57d" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
       </GroupIO>
     </OperatingMode>
     <Sensor Range="1" />

@@ -38,6 +38,8 @@ public static class Mx {
     public static CLS mx;
     public static int Open(int arg) { var m = new CLS(); SETUP mx = m; return m.Open(); }
     public static int[] Read(string dev, int n) { var b = new int[n]; int rc = mx.ReadDeviceBlock(dev, n, out b[0]); Check(rc, "Read " + dev); return b; }
+    public static int[] ReadRandom(string devs, int n) { var b = new int[n]; int rc = mx.ReadDeviceRandom(devs, n, out b[0]); Check(rc, "ReadRandom"); return b; }
+    public static void WriteRandom(string devs, int[] v) { Check(mx.WriteDeviceRandom(devs, v.Length, ref v[0]), "WriteRandom"); }
     public static void Write(string dev, int[] v) { Check(mx.WriteDeviceBlock(dev, v.Length, ref v[0]), "Write " + dev); }
     public static void Set(string dev, int v) { Check(mx.SetDevice(dev, v), "Set " + dev); }
     public static void Close() { if (mx != null) mx.Close(); }
@@ -73,7 +75,12 @@ public static class Mx {
 '@
     # each control has its own properties: station number (ActUtlType) or simulator unit + CPU (ActProgType)
     if ($cfg.target -eq 'station') { $setup = 'm.ActLogicalStationNumber = arg;'; $arg = [int]$cfg.station }
-    else { $setup = 'm.ActUnitType = 0x30; m.ActProtocolType = 0x0D; m.ActCpuType = arg;'; $arg = [int]$cfg.cpu_type }
+    else {
+        $setup = 'm.ActUnitType = 0x30; m.ActProtocolType = 0x0D; m.ActCpuType = arg;'
+        # several GX Simulator2 instances (one per GX Works2 project): pick one (1 = A, 2 = B, ...)
+        if ([int]$cfg.simulator -ne 0) { $setup += ' m.ActTargetSimulator = ' + [int]$cfg.simulator + ';' }
+        $arg = [int]$cfg.cpu_type
+    }
     Add-Type -ReferencedAssemblies $dll -TypeDefinition $code.Replace('CLS', $cls).Replace('SETUP', $setup)
     [Mx]::AckTrialNotice()
     $rc = [Mx]::Open($arg)
@@ -83,8 +90,13 @@ public static class Mx {
     while ($null -ne ($line = [Console]::ReadLine())) {
         $r = ConvertFrom-Json -InputObject $line
         try {
-            if ($r.op -eq 'read') {
+            if ($r.op -eq 'rand') {
+                $devs = [string[]]@($r.devs)
+                Reply @{ok=$true; v=@([Mx]::ReadRandom(($devs -join "`n"), $devs.Length))}
+            } elseif ($r.op -eq 'read') {
                 Reply @{ok=$true; v=@([Mx]::Read([string]$r.dev, [int]$r.n))}
+            } elseif ($r.op -eq 'wrand') {
+                [Mx]::WriteRandom(([string[]]@($r.devs) -join "`n"), [int[]]@($r.v)); Reply @{ok=$true}
             } elseif ($r.op -eq 'write') {
                 [Mx]::Write([string]$r.dev, [int[]]@($r.v)); Reply @{ok=$true}
             } elseif ($r.op -eq 'set') {

@@ -18,6 +18,8 @@ removes is what each scene used to stand in for its neighbour (and exact duplica
        arriving from ②)
     ①  last 6 m belt (X 193, heading -Z) replaced by a 2 m belt so it ends on ②'s c6 belt instead of
        crossing it
+    all I/O point Address numbers renumbered per type (each scene started at 0; Factory I/O mixes up
+       points with the same type and Address)
 
 The source scenes are not changed. Re-run after anyone updates their scene.
 PLC addresses differ per role and are listed in the .io.csv; one bridge config for the whole line needs the
@@ -178,6 +180,15 @@ def main() -> None:
     cam = base.find("Camera").find("CameraPosition").find("Data")
     cam.find("PivotPosition").attrib.update(X="28", Y="1", Z="18.5")
     cam.find("CameraPosition").attrib.update(X="22", Y="42", Z="52")
+    # each scene numbered its I/O points from 0; Factory I/O tells points apart by (type, Address), so
+    # duplicates read each other's value (③'s Before Turntable1 Sensor showed up as ①'s Start button)
+    counters: dict[str, int] = {}
+    for role in SRC:
+        for o in objs[role]:
+            for e in o.iter():
+                if e.tag in IO_TAGS and e.get("Address") is not None:
+                    e.set("Address", str(counters.get(e.tag, 0)))
+                    counters[e.tag] = counters.get(e.tag, 0) + 1
     base.find("Description").text = ("2A full line (merged by factoryio/tools/merge_line.py): "
                                      "① 투입·측정 → ② 합류·분류·재측정 → ③ 포장")
 
@@ -235,6 +246,38 @@ def main() -> None:
             name, x, y, z = pos(o)
             print(f"  dropped {role}: {name} ({x:g},{y:g},{z:g}) {io_names(o)[:1]} - {why}")
     print("  driver:", {k: len(v) for k, v in maps.items()}, "->", OUT.with_suffix(".io.csv").name)
+    if CONFIG.exists():
+        update_config(rows)
+        print(f"  {CONFIG.relative_to(ROOT)}: [fio] lists updated")
+
+
+CONFIG = ROOT / "bridge" / "config" / "line_2a_full.toml"
+
+
+def update_config(rows: list[dict]) -> None:
+    """Rewrite the [fio] point lists of the full-line bridge config from the merged driver order."""
+    def devs(kind):
+        return [r["device"] for r in sorted((r for r in rows if r["kind"] == kind), key=lambda r: int(r["index"]))]
+    bits_in = devs("BitInput")
+    q = lambda ds: ", ".join(f'"{d}"' for d in ds)  # noqa: E731
+    lines = {
+        "sensors": f"sensors    = {{ devices = [{q(bits_in[:-3])}] }}",
+        "control": f'control    = {{ first_coil = {len(bits_in) - 3}, running = "M2253", paused = "M2254", reset = "M2255" }}',
+        "actuators": f"actuators  = {{ devices = [{q(devs('BitOutput'))}] }}",
+        "registers": f"registers  = {{ devices = [{q(devs('NumericInput'))}] }}",
+        "analog_out": f"analog_out = {{ devices = [{q(devs('NumericOutput'))}] }}",
+    }
+    out, section = [], None
+    for line in CONFIG.read_text(encoding="utf-8").splitlines():
+        if line.startswith("["):
+            section = line.split("]")[0] + "]"
+        key = line.split("=", 1)[0].strip()
+        if section == "[fio]" and key in lines:
+            line = lines.pop(key)
+        out.append(line)
+    if lines:
+        raise SystemExit(f"{CONFIG}: [fio] is missing {', '.join(lines)} (add placeholder lines)")
+    CONFIG.write_text("\n".join(out) + "\n", encoding="utf-8", newline="\n")
 
 
 if __name__ == "__main__":

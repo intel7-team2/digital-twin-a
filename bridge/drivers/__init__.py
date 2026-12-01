@@ -15,7 +15,10 @@ def make_driver(cfg: dict) -> PlcDriver:
     if backend == "mx":
         from .mx import MxDriver
         return MxDriver(**cfg.get("mx", {}))
-    raise ValueError(f"unknown PLC backend {backend!r} (mem, modbus, mx; mc/pymcprotocol comes in B7)")
+    if backend == "multi":
+        from .multi import MultiDriver
+        return MultiDriver(cfg.get("route", []), cfg.get("broadcast"))
+    raise ValueError(f"unknown PLC backend {backend!r} (mem, modbus, mx, multi; mc/pymcprotocol comes in B7)")
 
 
 __all__ = ["DriverError", "PlcDriver", "make_driver"]

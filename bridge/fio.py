@@ -10,8 +10,10 @@ Same register layout as plc/softplc.py, so the line_v0 scene needs no change:
 Scenes wired to scattered PLC addresses (role1: X1021, X1024, ... / Y1000, Y1003, ...) give device
 lists instead of a start + count:
 
-    sensors   = { devices = ["X1021", "X1024", ...] }     coil n    -> devices[n]
-    actuators = { devices = ["Y1000", "Y1003", ...] }     discrete input n <- devices[n]
+    sensors    = { devices = ["X1021", "X1024", ...] }    coil n             -> devices[n]
+    actuators  = { devices = ["Y1000", "Y1003", ...] }    discrete input n   <- devices[n]
+    registers  = { devices = ["D2031", "D2030", ...] }    holding register n -> devices[n] (Factory I/O analog/int in)
+    analog_out = { devices = ["D2066", "D2064", ...] }    input register n   <- devices[n] (set points, speeds)
 
 With a device list only sensors that changed are written (each MX write is a separate call), plus a
 full refresh every `refresh_s` so the PLC catches up after a reconnect.
@@ -43,7 +45,7 @@ def _devices(spec: dict) -> list[Device]:
 
 class FioModel:
     def __init__(self, engine: Engine, sensors: dict, control: dict, actuators: dict, registers: dict | None,
-                 max_age_s: float = 0.5, refresh_s: float = 2.0):
+                 max_age_s: float = 0.5, refresh_s: float = 2.0, analog_out: dict | None = None):
         self.engine = engine
         self.sensor_devs = _devices(sensors)
         self.sensor_list = "devices" in sensors   # scattered addresses: write changes only
@@ -54,6 +56,9 @@ class FioModel:
         self.act_count = len(self.act_devs)
         self.reg_devs = _devices(registers) if registers else []
         self.reg_count = len(self.reg_devs)
+        self.reg_list = bool(registers) and "devices" in registers
+        # PLC words Factory I/O reads as input registers (analog outputs: robot set points, belt speed)
+        self.aout_devs = _devices(analog_out) if analog_out else []
         self.refresh_s = refresh_s
         self.sent: dict[Device, int] = {}
         self.last_refresh = 0.0
@@ -95,8 +100,15 @@ class FioModel:
         with self.lock:
             self.registers[address:address + len(values)] = list(values)
             regs = self.registers[:self.reg_count]
-        if self.reg_devs:
+        if not self.reg_devs:
+            return
+        if not self.reg_list:
             self.engine.write(str(self.reg_devs[0]), regs, Priority.SENSOR, "fio.registers")
+            return
+        for dev, v in zip(self.reg_devs, regs):  # scattered words: changed ones only (like sensors)
+            if self.sent.get(dev) != v:
+                self.sent[dev] = v
+                self.engine.write(str(dev), [v], Priority.SENSOR, "fio.registers")
 
     # ---- PLC -> Factory I/O -----------------------------------------------------
     def actuators(self) -> list[int]:
@@ -122,7 +134,13 @@ class FioModel:
 
     def read_input_registers(self, address, count):
         self._check(address, count)
-        return [0] * count
+        snap = self.engine.snapshot
+        if snap.link is not Link.ONLINE or snap.age_s() > self.max_age_s:
+            vals = [0] * len(self.aout_devs)
+        else:
+            vals = [snap.raw.get(d, 0) for d in self.aout_devs]
+        out = vals + [0] * (SIZE - len(vals))
+        return out[address:address + count]
 
     def on_request(self):
         self.last_rx = time.monotonic()
@@ -148,7 +166,8 @@ class FioServer:
         self.cfg = cfg
         self.timeout_s = float(cfg.get("link_timeout_s", 1.0))
         self.model = FioModel(engine, cfg["sensors"], cfg["control"], cfg["actuators"], cfg.get("registers"),
-                              float(cfg.get("max_age_s", 0.5)), float(cfg.get("refresh_s", 2.0)))
+                              float(cfg.get("max_age_s", 0.5)), float(cfg.get("refresh_s", 2.0)),
+                              cfg.get("analog_out"))
         self.server = ModbusServer(cfg.get("host", "127.0.0.1"), int(cfg.get("port", 502)), self.model,
                                    idle_timeout_s=3.0)
         self._stop = threading.Event()

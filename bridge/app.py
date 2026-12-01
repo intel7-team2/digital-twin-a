@@ -35,8 +35,16 @@ class Bridge:
         if fio.get("enabled"):  # actuators must be in the snapshot even without a tag name
             from .fio import _devices
             extra |= set(_devices(fio["actuators"]))
+            if fio.get("analog_out"):
+                extra |= set(_devices(fio["analog_out"]))
+        from .links import LinkRunner
+        self.links = LinkRunner(None, cfg.get("link", [])) if cfg.get("link") else None
+        if self.links:
+            extra |= self.links.devices()
         self.engine = Engine(driver_factory or (lambda: make_driver(plc)), self.tags, int(plc.get("scan_ms", 50)),
                              extra_devices=extra, max_gap=int(plc.get("max_gap", 16)))
+        if self.links:
+            self.links.engine = self.engine
         hb = cfg.get("heartbeat")
         self.heartbeat = Heartbeat(self.engine, hb) if hb else None
         self.fio = FioServer(self.engine, fio) if fio.get("enabled") else None
@@ -54,7 +62,7 @@ class Bridge:
         live = cfg.get("live")
         self.live = LiveApi(self.engine, live, self.line, self.fio, self.heartbeat, cfg.get("compat"),
                             desk=self.desk, mc=self.mc, alarms=self.alarms,
-                            collector=self.collector) if live else None
+                            collector=self.collector, links=self.links) if live else None
 
     def start(self) -> None:
         log.info("bridge %s for line %s: %d tags", __version__, self.line, len(self.tags.tags))
@@ -67,6 +75,8 @@ class Bridge:
             self.fio.start()
         if self.alarms:
             self.alarms.start()
+        if self.links:
+            self.links.start()
         if self.collector:
             self.collector.start()
         if self.mc:
@@ -76,7 +86,7 @@ class Bridge:
             self.live.start()
 
     def stop(self) -> None:
-        for part in (self.live, self.mc, self.collector, self.alarms, self.fio, self.heartbeat):
+        for part in (self.live, self.mc, self.collector, self.links, self.alarms, self.fio, self.heartbeat):
             if part:
                 part.stop()
         self.engine.stop()

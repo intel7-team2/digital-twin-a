@@ -28,11 +28,18 @@ class WriteQueueTest(unittest.TestCase):
         self.assertEqual(len(q), 0)
         self.assertTrue(q.wakeup.is_set(), "STOP must wake the engine")
 
-    def test_superseding_keeps_higher_priority(self):
+    def test_lower_priority_never_replaces_pending_higher(self):
+        """STOP pulses the NC Stop input to 0; Factory I/O's routine re-send of 1 must not undo it."""
         q = WriteQueue()
-        q.put(WriteRequest("M", 1, [1], Priority.STOP, "x"))
-        q.put(WriteRequest("M", 1, [0], Priority.OTHER, "x"))
-        self.assertEqual(q.drain()[0].priority, Priority.STOP)
+        stop = q.put(WriteRequest("X", 0x10E1, [0], Priority.STOP, "hmi:STOP"))
+        sensor = q.put(WriteRequest("X", 0x10E1, [1], Priority.SENSOR, "fio.sensors"))
+        self.assertEqual(sensor.error, "deferred")
+        reqs = q.drain()
+        self.assertEqual([(r.values, r.priority) for r in reqs], [([0], Priority.STOP)])
+        self.assertFalse(stop.done.is_set())
+        newer = q.put(WriteRequest("M", 1, [1], Priority.SENSOR, "a"))
+        q.put(WriteRequest("M", 1, [0], Priority.STOP, "b"))
+        self.assertEqual(newer.error, "superseded", "a more important write still replaces a routine one")
 
 
 class EngineTest(unittest.TestCase):

@@ -90,6 +90,7 @@ class WriteQueue:
 
     Sensors and heartbeats are re-sent all the time, so an older pending value for the same block is
     superseded rather than queued behind (the superseded request finishes with error "superseded").
+    A lower-priority write never replaces a pending higher-priority one ("deferred" instead).
     """
 
     def __init__(self):
@@ -102,9 +103,14 @@ class WriteQueue:
         with self._lock:
             req.seq = next(self._seq)
             old = self._pending.get(req.key)
+            if old is not None and old.priority < req.priority:
+                # A more important write to the same address is still pending (e.g. STOP pulsing the NC
+                # Stop input to 0 while Factory I/O re-sends that sensor as 1). It must reach the PLC as
+                # it is; the routine write is dropped and will be repeated by its owner.
+                req.finish("deferred")
+                return req
             if old is not None:
                 old.finish("superseded")
-                req.priority = min(req.priority, old.priority)
             self._pending[req.key] = req
         if req.priority <= Priority.SAFETY:
             self.wakeup.set()
@@ -186,7 +192,17 @@ class Engine:
         try:
             if self._driver is None:
                 self._driver = self.driver_factory()
-            for i, req in enumerate(reqs):
+            if reqs and hasattr(self._driver, "write_many"):  # one round trip for all writes (MX: one call per PLC)
+                try:
+                    self._driver.write_many([(r.bank, r.start, r.values) for r in reqs])
+                except DriverError:
+                    for r in reqs:
+                        r.finish("link down")
+                    raise
+                for r in reqs:
+                    r.finish()
+                self.stats["writes"] += len(reqs)
+            for i, req in enumerate(reqs if not hasattr(self._driver, "write_many") else []):
                 try:
                     self._driver.write(req.bank, req.start, req.values)
                 except DriverError:
@@ -196,8 +212,12 @@ class Engine:
                 req.finish()
                 self.stats["writes"] += 1
             raw: dict[Device, int] = {}
-            for bank, start, count in self.blocks:
-                for i, v in enumerate(self._driver.read(bank, start, count)):
+            if hasattr(self._driver, "read_blocks"):  # one round trip for every block (MX: one call per PLC)
+                results = self._driver.read_blocks(self.blocks)
+            else:
+                results = [self._driver.read(bank, start, count) for bank, start, count in self.blocks]
+            for (bank, start, _count), values in zip(self.blocks, results):
+                for i, v in enumerate(values):
                     raw[Device(bank, start + i)] = v
         except DriverError as e:
             self.stats["errors"] += 1
