@@ -387,6 +387,62 @@ function DrawCriteria {
     }
 }
 
+# ---------- window screens (팝업). 좌표는 창 안 기준, 창 위치는 $windows의 at ----------
+# W900 비상정지: 어느 화면이든 전면으로. 닫기 버튼 없음. 정지 자체는 안전 회로가 하고 HMI는 표시만 (ux-review.md §3).
+function DrawEstop {
+    Rectangle 0 0 800 480 $theme.stop
+    Rectangle 12 12 776 456 $theme.background
+    Box 48 40 704 330 $theme.panel $theme.stop 3
+    $pts = 0..7 | ForEach-Object {
+        $a = [Math]::PI / 8 + $_ * [Math]::PI / 4
+        [Drawing.PointF]::new([single](120 + 52 * [Math]::Cos($a)), [single](124 + 52 * [Math]::Sin($a)))
+    }
+    $b = Brush $theme.stop
+    try { $graphics.FillPolygon($b, [Drawing.PointF[]]$pts) } finally { $b.Dispose() }
+    AlignedText 'STOP' 68 104 104 40 20 $theme.stopText 'Center' -Bold
+    Text '비상정지' 196 70 34 $theme.text -Bold
+    Slot 'estop_state' 196 116 520 40 24 'estop_observed' '' '작동 중 (빨강 점멸) → 해제되면 "해제됨 · 복구 대기" (노랑)'
+    Rectangle 72 192 656 1 $theme.border
+    Label '눌린 위치' 72 204
+    Slot 'estop_where' 72 222 300 32 18 '' '' '조작반 / 현장 + 스테이션'
+    Label '작동 시각' 400 204
+    Slot 'estop_at' 400 222 160 32 18 '' '' 'HH:MM:SS'
+    Label '경과' 584 204
+    Slot 'estop_elapsed' 584 222 140 32 18 '' '' '분:초'
+    Heading '복구 순서' 72 270
+    $steps = @('현장 안전 확인', '비상정지 버튼 해제', 'RESET → START')
+    Text '자동 재시작 없음' 528 326 13 $theme.muted
+    for ($i = 0; $i -lt 3; $i++) {
+        Text ('{0}' -f ($i + 1)) (72 + 216 * $i) 300 22 $theme.stop -Bold
+        Text $steps[$i] (96 + 216 * $i) 304 15 $theme.text
+        Lamp ("estop_step_$i") (68 + 216 * $i) 296 208 40 '' '지금 할 단계만 흰 바탕 + 굵은 테두리'
+    }
+    Button 'estop_buzzer' '부저 정지' 48 388 200 64 18 '부저만 끔'
+    Button 'estop_reset' 'RESET' 552 388 200 64 18 '비상정지 해제 후에만 활성 · 확인 창(W910) → 리셋. 리셋 성공 시 창 닫힘'
+    Record 'window' 'W900' 0 0 800 480 '' 'estop_observed' '전면 창. estop_observed = 1이면 모든 화면에서 열림. 닫기 버튼 없음. 테두리 빨강은 미확인 동안 1 Hz 점멸 (PLC 점멸 비트)'
+}
+
+# W910 확인 창: START · RESET · 기준 변경 전에. 조건이 하나라도 ✗이면 확인 버튼 비활성 + 이유 표시.
+function DrawConfirm {
+    Box 0 0 480 300 $theme.panel $theme.ink 2
+    Rectangle 2 2 476 46 $theme.bar
+    Slot 'confirm_title' 16 8 448 32 18 '' '' '"START 확인" · "RESET 확인" (흰 글자)'
+    Label '조건' 16 58
+    for ($i = 0; $i -lt 5; $i++) {
+        $y = 80 + 30 * $i
+        Rectangle 16 ($y + 4) 18 18 $theme.tile
+        Lamp ("confirm_ok_$i") 16 ($y + 4) 18 18 '' '✓ 회색 / ✗ 이상색 + ✗ 표시'
+        Slot ("confirm_cond_$i") 44 $y 420 26 15 '' '' '예: 비상정지 해제 · PLC 연결 · 상 알람 없음 · 검사기 준비 · 판정 기준 적용됨'
+    }
+    Button 'confirm_cancel' '취소' 16 236 160 52 17 '창 닫기, 명령 없음'
+    Button 'confirm_ok' '확인' 296 236 168 52 17 '조건이 모두 ✓일 때만 활성. 누르면 명령 전송 → 상태 줄에 "START 요청 중…"' -Active
+}
+
+$windows = [ordered]@{
+    W900 = @{ w = 800; h = 480; at = '0, 0'; draw = { DrawEstop } }
+    W910 = @{ w = 480; h = 300; at = '160, 90'; draw = { DrawConfirm } }
+}
+
 # ---------- render ----------
 $scale = [Math]::Min($Width/800.0, $Height/480.0)
 foreach ($screen in $screens.GetEnumerator()) {
@@ -417,6 +473,25 @@ foreach ($screen in $screens.GetEnumerator()) {
     }
 }
 
-# 배치표: 800×480 기준 좌표. 다른 해상도로 그렸으면 같은 비율로 늘린다.
+foreach ($win in $windows.GetEnumerator()) {
+    $script:current = $win.Key
+    $spec = $win.Value
+    $bitmap = [Drawing.Bitmap]::new([int][Math]::Round($spec.w * $scale), [int][Math]::Round($spec.h * $scale))
+    $graphics = [Drawing.Graphics]::FromImage($bitmap)
+    try {
+        $graphics.Clear([Drawing.ColorTranslator]::FromHtml($theme.background))
+        $graphics.ScaleTransform([single]$scale, [single]$scale)
+        $graphics.TextRenderingHint = [Drawing.Text.TextRenderingHint]::AntiAliasGridFit
+        $graphics.SmoothingMode = [Drawing.Drawing2D.SmoothingMode]::AntiAlias
+        & $spec.draw
+        Record 'window_at' $win.Key 0 0 $spec.w $spec.h '' '' ('창 위치 (x, y) = ' + $spec.at + ' (800×480 기준)')
+        $bitmap.Save((Join-Path $PSScriptRoot ($win.Key+'.png')), [Drawing.Imaging.ImageFormat]::Png)
+    } finally {
+        $graphics.Dispose()
+        $bitmap.Dispose()
+    }
+}
+
+# 배치표: 800×480 기준 좌표 (W9xx는 창 안 기준). 다른 해상도로 그렸으면 같은 비율로 늘린다.
 $layout | Export-Csv -Path (Join-Path $PSScriptRoot 'layout.csv') -Encoding utf8BOM
-'{0} screens, {1} layout rows' -f $screens.Count, $layout.Count
+'{0} screens, {1} windows, {2} layout rows' -f $screens.Count, $windows.Count, $layout.Count
