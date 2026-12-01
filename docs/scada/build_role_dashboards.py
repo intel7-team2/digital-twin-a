@@ -35,12 +35,12 @@ COMPLETE = RUN.rstrip() + """, complete AS (
 """
 
 PRODUCTION = COMPLETE.rstrip() + """, production_events AS (
-  SELECT c.created_at AS stamp, 1 AS cells, 0 AS kits FROM selected_run r JOIN cell c USING (run_id)
+  SELECT c.created_at AS stamp, 1 AS cells, NULL::int AS kits FROM selected_run r JOIN cell c USING (run_id)
   WHERE c.created_at >= $__timeFrom() AND c.created_at < $__timeTo()
   UNION ALL
-  SELECT packed_at, 0, 1 FROM complete WHERE packed_at >= $__timeFrom() AND packed_at < $__timeTo()
+  SELECT packed_at, NULL::int, 1 FROM complete WHERE packed_at >= $__timeFrom() AND packed_at < $__timeTo()
 )
-SELECT date_trunc('minute', stamp) AS time, sum(cells) AS "투입 셀", sum(kits) AS "완료 Kit"
+SELECT date_trunc('minute', stamp) AS time, sum(cells) AS "DB 등록 셀", sum(kits) AS "완료 Kit"
 FROM production_events GROUP BY 1 ORDER BY 1
 """
 
@@ -120,6 +120,28 @@ RATE_ROWS = """
     ('최종 전기 NG율', 100.0 * electrical.fail / NULLIF(electrical.pass + electrical.fail, 0)),
     ('재검 회복률', 100.0 * retest.recovered / NULLIF(retest.retested, 0))
   ) metrics(label, rate)
+"""
+
+ALARM_BANNER_ROW = """
+  SELECT 'alarm_banner', 0, '경보 배너',
+         CASE WHEN a.id IS NOT NULL THEN
+                format('열린 경보 %s건  |  %s · %s  |  심각도 %s · %s', a.open_count,
+                       COALESCE(a.station_code, '회차 공통'), a.code, a.severity,
+                       CASE WHEN a.acked_at IS NULL THEN '미확인' ELSE '확인됨' END)
+              WHEN r.run_id IS NULL THEN '미수집 · 회차 없음'
+              WHEN e.received_at IS NULL THEN '미수집 · 이벤트 없음'
+              ELSE '열린 경보 기록 없음' END,
+         a.raised_at, a.acked_at, a.severity, NULL
+  FROM (VALUES (1)) AS anchor(n)
+  LEFT JOIN selected_run r ON true
+  LEFT JOIN latest_event e ON true
+  LEFT JOIN LATERAL (
+    SELECT id, count(*) OVER () AS open_count, severity, acked_at, station_code, code, raised_at
+    FROM visible_alarms
+    ORDER BY severity DESC, (acked_at IS NULL) DESC, raised_at DESC NULLS LAST, id DESC
+    LIMIT 1
+  ) a ON true
+  UNION ALL
 """
 
 
@@ -225,11 +247,6 @@ def make_roles(base):
                              ("test", "시험 회차"), ("fault-test", "장애 시험 회차"))
     }}]
     overview[60] = grid(identity, 4, 0, 5, 3)
-    overview[28]["title"] = "열린 알람 · 최근 3건"
-    overview[28]["transformations"] += [
-        {"id": "sortBy", "options": {"sort": [{"field": "발생", "desc": True}]}},
-        {"id": "limit", "options": {"limitField": 3}},
-    ]
     adopt_source(overview, enriched, 40)
 
     process = layout(base, {
@@ -244,24 +261,58 @@ def make_roles(base):
                 for link in prop["value"]:
                     link["url"] = link["url"].replace("cellect-2a-scada-presentation", "cellect-2a-process")
 
+    for role, panels in (("main", overview), ("process", process)):
+        sql = panels[1]["targets"][0]["rawSql"]
+        before = "  SELECT 'freshness',"
+        assert sql.count(before) == 1, "Check the shared overview query before adding its alarm banner"
+        panels[1]["targets"][0]["rawSql"] = sql.replace(before, ALARM_BANNER_ROW.lstrip("\n") + before, 1)
+        banner = deepcopy(base[48])
+        banner.update(id=67, title="현재 경보", description=(
+            "선택 회차와 2A 공통의 열린 경보입니다. 심각도, 미확인 여부, 최근 발생 순으로 대표 경보를 표시합니다. "
+            "경보가 확인되어도 해제 기록이 들어올 때까지 열린 상태로 표시됩니다. 수신 상태는 별도 패널에서 확인하세요."
+        ))
+        alarm_list = panels[28]
+        alarm_list["title"] = "열린 경보 · 발생과 확인"
+        banner["links"] = [{
+            "title": "열린 경보 상세 보기", "targetBlank": False,
+            "url": f"/d/cellect-2a-{role}?viewPanel=panel-{alarm_list['id']}&"
+                   "from=${__from}&to=${__to}&${run_id:queryparam}",
+        }]
+        banner["transformations"] = subset(("영역", "alarm_banner"), fields=["상태"])
+        banner["options"].update(colorMode="background_solid", justifyMode="left", text={"valueSize": 20})
+        banner["fieldConfig"]["overrides"] = []
+        banner["fieldConfig"]["defaults"].update(color={"mode": "fixed", "fixedColor": "#273850"}, mappings=[
+            {"type": "regex", "options": {"pattern": "^열린 경보 [0-9]+건", "result": {"color": "#A32939", "index": 0}}},
+            {"type": "regex", "options": {"pattern": "^미수집", "result": {"color": "#435370", "index": 1}}},
+        ])
+        for panel in panels.values():
+            panel["gridPos"]["y"] += 3
+        panels[67] = grid(banner, 0, 0, 24, 3)
+
     production = layout(base, {
         40: (0, 0, 4, 4), 46: (4, 0, 5, 4), 55: (9, 0, 5, 4),
-        56: (14, 0, 5, 4), 57: (19, 0, 5, 4), 24: (16, 4, 8, 8),
+        56: (14, 0, 5, 4), 57: (19, 0, 5, 4), 24: (16, 4, 8, 10),
     })
     for panel in production.values():
         if panel["type"] == "stat":
             panel["title"] = "회차 · " + panel["title"]
     trend = deepcopy(base[7])
-    trend.update(id=63, title="선택 기간 · 분당 투입 셀과 완료 Kit",
-                 description="투입과 포장 발생 시각을 분 단위로 집계합니다. 관측이 없는 분은 빈 구간입니다.")
+    trend.update(id=63, title="선택 기간 · 분당 DB 등록 셀과 완료 Kit",
+                 description="셀 등록 기준 시각과 Kit 포장 완료 시각을 분 단위로 집계합니다. 현재 수집 경로에서 셀 등록 기준 시각은 전기검사 종료 시각입니다. 관측이 없는 분은 빈 구간입니다.")
     trend.pop("transformations", None)
     trend["fieldConfig"] = {"defaults": {"min": 0, "decimals": 0, "unit": "short",
                                           "custom": {"drawStyle": "bars", "spanNulls": False}}, "overrides": []}
     trend["options"]["legend"] = {"showLegend": True, "displayMode": "list", "placement": "bottom"}
-    production[63] = grid(postgres(trend, PRODUCTION, "time_series"), 0, 4, 16, 8)
+    production[66] = grid({
+        "id": 66, "title": "", "type": "text", "transparent": True,
+        "options": {"mode": "markdown", "content":
+                    "**상단은 회차 누계 · 아래 차트는 선택 기간**\n\n"
+                    "차트에 데이터가 없으면 선택 회차와 오른쪽 위 조회 기간을 확인하세요."},
+    }, 0, 4, 16, 2)
+    production[63] = grid(postgres(trend, PRODUCTION, "time_series"), 0, 6, 16, 8)
     production[64] = grid(table(64, "완료 Kit · 인계 현황",
         "회차 전체의 완료 Kit 기준입니다. 요청 없음과 출구 통과 후 확인 기록 없음을 구분합니다. 최대 200개.",
-        DISPATCH), 0, 12, 24, 10)
+        DISPATCH), 0, 14, 24, 10)
     trace_link(production[64], "Kit ID", "kit_id")
     adopt_source(production, base[3], 40)
 

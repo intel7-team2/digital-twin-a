@@ -34,7 +34,8 @@ STATIONS = {
 METRICS = (("총 투입", "셀"), ("외관 NG", "셀"), ("재검 대기", "셀"), ("완료 Kit", "개"), ("열린 알람", "건"))
 SCENARIOS = {
     "missing": "미수집", "idle": "정상 대기 · 새 회차", "running": "운전 중",
-    "stale": "관측 지연", "offline": "PLC 통신 단절", "fault": "설비 이상 · T3",
+    "warning": "운전 중 · 주의 알람", "stale": "관측 지연",
+    "offline": "PLC 통신 단절", "fault": "설비 이상 · T3",
 }
 CONTROL_ACTIONS = ("START", "STOP", "RESET")
 CONTROL_REASON = "브리지 명령 미연동 · 테스트 입력 전용"
@@ -42,6 +43,13 @@ PRACTICE_SCENARIOS = {
     "practice": "조작 연습 · 정상 대기",
     "practice_hold": "조작 연습 · LOT 보류 및 T3 이상",
 }
+
+
+@dataclass(frozen=True)
+class AlarmLamps:
+    red: bool
+    amber: bool
+    green: bool
 
 
 @dataclass(frozen=True)
@@ -56,6 +64,7 @@ class Snapshot:
     handoff: str | None = None
     fault_station: str | None = None
     fault_detail: str | None = None
+    alarm_lamps: AlarmLamps | None = None
 
     def state_at(self, station=None):
         return self.line_state if station is None else self.stations.get(station)
@@ -95,6 +104,7 @@ class BridgeObservation:
     handoff: str | None = None
     fault_station: str | None = None
     fault_detail: str | None = None
+    alarm_lamps: AlarmLamps | None = None
 
 
 def project_observation(key, observation, now):
@@ -115,6 +125,7 @@ def project_observation(key, observation, now):
         observation.handoff if current and run_id else None,
         observation.fault_station if current else None,
         observation.fault_detail if current else None,
+        observation.alarm_lamps if current else None,
     )
 
 
@@ -126,7 +137,8 @@ def sample_observation(key, now):
 
     idle = dict.fromkeys(STATIONS, State.IDLE)
     if key == "idle":
-        return BridgeObservation(True, now, "QA-002", State.IDLE, idle, (0, 0, 0, 0, 0), "인계 요청 없음")
+        return BridgeObservation(True, now, "QA-002", State.IDLE, idle, (0, 0, 0, 0, 0),
+                                 "인계 요청 없음", alarm_lamps=AlarmLamps(False, False, False))
 
     running = {**idle, "IN": State.BUSY, "VIS1": State.BUSY, "VIS2": State.BUSY,
                "T1": State.BUSY, "T3": State.BUSY, "T4": State.STARVED,
@@ -135,10 +147,11 @@ def sample_observation(key, now):
         stations = dict.fromkeys(STATIONS, State.STOPPED)
         stations["T3"] = State.FAULT
         return BridgeObservation(True, now, "QA-001", State.FAULT, stations, (24, 2, 1, 3, 1),
-                                 "인계 보류", "T3", "E-TEST · 계측 응답 없음")
+                                 "인계 보류", "T3", "E-TEST · 계측 응답 없음", AlarmLamps(True, False, False))
     age = {"stale": 12, "offline": 36}.get(key, 0)
     return BridgeObservation(key != "offline", now - timedelta(seconds=age), "QA-001", State.BUSY,
-                             running, (24, 2, 1, 3, 0), "Kit QA-A-003 수신 대기")
+                             running, (24, 2, 1, 3, int(key == "warning")), "Kit QA-A-003 수신 대기",
+                             alarm_lamps=AlarmLamps(False, key == "warning", True))
 
 
 def sample(key, now=None):
@@ -200,7 +213,9 @@ class OperationPractice:
                 stations["T3"] = State.FAULT
         # Practice changes operation state only. No cells or kits are generated.
         observation = BridgeObservation(
-            True, now, "TRAINING-2A", state, stations, (0, 0, 0, 0, int(self.fault)), "인계 요청 없음",
+            True, now, "TRAINING-2A", state, stations,
+            (0, 0, 0, 0, int(self.fault) + int(self.lot_hold)), "인계 요청 없음",
             "T3" if self.fault else None, "연습용 계측 이상" if self.fault else None,
+            AlarmLamps(self.fault or self.lot_hold, False, self.running),
         )
         return project_observation(self.scenario, observation, now)

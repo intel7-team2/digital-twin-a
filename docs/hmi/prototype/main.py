@@ -61,6 +61,7 @@ class OperationView:
         self.configure_styles()
         self.build_header()
         self.build_status()
+        self.build_alarm_lamps()
         self.build_operation()
         self.build_metrics()
         self.build_tester_page()
@@ -113,6 +114,56 @@ class OperationView:
             value = label(block, size=16, bold=True)
             value.pack(fill="x", padx=12, pady=(1, 8))
             self.status_fields[key] = value
+
+    def build_alarm_lamps(self):
+        self.alarm_banner = card(self.root)
+        self.alarm_banner.pack(fill="x", padx=22, pady=(0, 10))
+        body = tk.Frame(self.alarm_banner, bg=PANEL)
+        body.pack(side="left", fill="x", expand=True, padx=(12, 4), pady=5)
+        self.alarm_headline = label(body, size=12, bold=True, wraplength=640)
+        self.alarm_headline.pack(fill="x")
+        self.alarm_detail_button = ttk.Button(self.alarm_banner, text="이상 설비 보기", command=self.show_fault_station)
+        self.alarm_detail_button.pack(side="right", padx=(4, 12), pady=7)
+        row = tk.Frame(body, bg=PANEL)
+        row.pack(fill="x")
+        self.alarm_lamps = {}
+        for key, title, color in (("red", "위험", RED), ("amber", "주의", AMBER), ("green", "운전", "#8de0b4")):
+            field = label(row, size=9)
+            field.pack(side="left", padx=(0, 18))
+            self.alarm_lamps[key] = (field, title, color)
+
+    def show_fault_station(self):
+        code = self.snapshot.fault_station
+        if self.snapshot.quality is not Quality.GOOD or code not in STATIONS:
+            return
+        self.select_station(code)
+        if code in INSPECTION_STATIONS:
+            self.show_tester_page()
+        else:
+            self.show_operation_page()
+
+    def render_alarm_banner(self):
+        view = self.snapshot
+        lamps = view.alarm_lamps
+        has_station = view.quality is Quality.GOOD and view.fault_station in STATIONS
+        if view.quality is not Quality.GOOD:
+            headline, color = f"경보 확인 불가 · {view.quality.value}", QUALITY_COLORS[view.quality]
+        elif has_station:
+            headline = f"설비 이상 · 2A-{view.fault_station} · {view.fault_detail or '상세 원인 미수집'}"
+            color = RED
+        elif self.practice and self.practice.lot_hold:
+            headline, color = "LOT 보류 · 운전 시작 제한", AMBER
+        elif lamps is None:
+            headline, color = "알람 램프 미수집", MUTED
+        elif lamps.red:
+            headline, color = "위험 램프 점등 · 발생 위치 미수집", RED
+        elif lamps.amber:
+            headline, color = "주의 램프 점등 · 발생 위치 미수집", AMBER
+        else:
+            headline, color = "위험·주의 램프 소등", MUTED
+        self.alarm_headline.configure(text=headline, fg=color)
+        self.alarm_banner.configure(highlightbackground=color)
+        self.alarm_detail_button.configure(state="normal" if has_station else "disabled")
 
     def build_operation(self):
         row = tk.Frame(self.root, bg=BG)
@@ -226,6 +277,11 @@ class OperationView:
         observed = view.observed_at.strftime("%H:%M:%S") if view.observed_at else "미수집"
         self.status_fields["observed"].configure(text=observed)
         unavailable = "미수집" if view.quality is Quality.GOOD else view.quality.value
+        self.render_alarm_banner()
+        for key, (field, title, color) in self.alarm_lamps.items():
+            active = getattr(view.alarm_lamps, key, None)
+            state = unavailable if active is None else "점등" if active else "소등"
+            field.configure(text=f"{'●' if active else '○'} {title} · {state}", fg=color if active else MUTED)
         for i, field in enumerate(self.metric_fields):
             value = view.display_count(i)
             field.configure(text=value if value != "—" else f"— {unavailable}", fg=TEXT if value != "—" else MUTED)

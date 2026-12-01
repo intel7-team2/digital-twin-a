@@ -30,7 +30,22 @@ pwsh -NoProfile -File .\docs\hmi\gp-pro-ex\Render-BaseScreens.ps1 -Width 800 -He
 
 ## 실물 HMI 없이 PC에서 검수하기
 
-[`Cellect-2A-PCAT.prxe`](Cellect-2A-PCAT.prxe)는 GP-Pro EX 4.09.600에서 저장한 800×480 PC/AT 프로젝트다. 위의 8개 PNG를 각각 Base Screen 배경으로 적용했다. **Simulation**(`F12`)에서 메인의 **T1–T4** 카드로 상세를 열고, 상세 하단의 **← 메인 운전**으로 복귀할 수 있다. Base 3~8은 시뮬레이터의 **Address View → Number → Open Screen**으로 열어 표시를 확인했다. 해당 화면의 하단 터치 스위치, 검사기 개별 선택과 START·STOP·RESET은 연결 전이다. 운전 명령과 LOT 보류는 [오프라인 시제품](../prototype/README.md)에서 연습할 수 있다. `Cellect-2A-PCAT.bake`는 편집기가 자동 생성한 이전 저장본이다.
+[`Cellect-2A-PCAT.prxe`](Cellect-2A-PCAT.prxe)는 GP-Pro EX 4.09.600에서 저장한 800×480 PC/AT 프로젝트다. Base 1~8은 공통 Footer 1을 사용한다. 하단 메뉴에는 GP-Pro EX의 **Change Screen Switch**가 배치되어 있다. **Simulation**(`F12`)에서 하단 메뉴를 직접 눌러 **메인(1) → 설비(3) → 검사·분류(5) → 포장·인계(6) → 알람(7) → 메인(1)** 순으로 이동되는 것을 확인했다. 메인의 **T1–T4** 카드와 검사기 상세의 **← 메인 운전**도 기존 전환 스위치를 사용한다. 개별 검사기 선택과 START·STOP·RESET은 연결 전이다. 운전 명령과 LOT 보류는 [오프라인 시제품](../prototype/README.md)에서 연습할 수 있다.
+
+### 메인 숫자 표시기
+
+네 지표는 GP-Pro EX의 읽기 전용 **Numeric Display**다. 현재 `[#INTERNAL]`의 부호 없는 16비트 값을 표시하며, 아래 주소는 PC 시뮬레이션용이다.
+
+| 지표 | 부품 ID | 내부 워드 |
+| --- | --- | --- |
+| 투입 셀 | `DD_0000` | `USR00111` |
+| 재검 대기 | `DD_0001` | `USR00112` |
+| 완료 Kit | `DD_0003` | `USR00123` |
+| 열린 알람 | `DD_0002` | `USR00124` |
+
+**F12 → Address View → Current Screen**에서 해당 워드의 **State**를 바꾸고 공통 유효 비트 `[#INTERNAL]USR0001100`을 켠다. Address View를 접으면 화면에 지표가 표시된다. 네 값 `25 / 2 / 1 / 6`과 투입 셀 `24 → 25` 자동 갱신을 확인했다. 유효 비트를 끄면 네 지표 모두 `미수집`으로 돌아간다.
+
+실제 연동에서는 승인된 브리지 주소로 네 **Monitor Word Address**와 공통 **Visibility Animation-Bit**을 바꾼다. 누계의 범위에 맞춰 워드 폭과 표시 자릿수를 확인한다. 네 값의 갱신이 완료되고 데이터가 유효할 때만 유효 비트를 켜는 방식과 통신 단절 시 오래된 표시를 숨기는 방식을 브리지 담당자와 합의한다. 상세 화면의 OCV·IR과 Cell/Kit ID는 표시 부품 및 실제 주소 연결이 남아 있다.
 
 GP-Pro EX 4.09.600 Limited Edition에서 `IPC Series (PC/AT)` → `PC/AT` → `800×480 (WVGA)`를 선택하면 이 폴더의 PNG를 원본 해상도로 쓸 수 있다. PLC 주소는 실제 연결이 승인되기 전까지 연결하지 않고, 화면 배치와 터치 전환은 편집기 상단의 **Simulation**에서 검수한다. [GP-Pro EX 시뮬레이션 설정](https://www.proface.com/data/manual/gpproex/v4_0/refer/mergedProjects/simulation/simulation_sg_simulation.htm)
 
@@ -60,4 +75,12 @@ python -B .\docs\hmi\gp-pro-ex\prepare_io.py --map .\docs\hmi\gp-pro-ex\io-map.c
 
 GP-Pro EX에서 **Common Settings → Symbol Variable → Utility → Import → Other Formats**를 사용한다. 대상 디바이스를 확인하고 데이터 시작 행 `2`, 열 `Name / Type / Address`, 비트 `BIT`, 워드 `WORD`를 선택한다. 이름이 같은 심볼은 가져오기 시 덮어쓰므로 기존 정의와 대조한 후 프로젝트 사본에서 먼저 검수한다. [Pro-face 심볼 가져오기 안내](https://www.proface.com/data/manual/gpproex/v4_0/refer/mergedProjects/draw/draw_sg_symbolother.htm)
 
-현재 프로젝트의 PNG 배경과 GP 네이티브 표시기·명령 부품은 연결 전이다. 주소표 검사기는 통신을 열지 않으며, 실제 주소의 드라이버 문법과 비트/워드 범위는 승인된 할당표와 GP-Pro EX 가져오기 결과로 검증한다.
+주소표 검사기는 통신을 열지 않는다. 실제 주소의 드라이버 문법과 비트/워드 범위는 승인된 할당표와 GP-Pro EX 가져오기 결과로 검증한다.
+
+## 알람 램프
+
+8개 PNG 공통 헤더에 위험·주의·운전 램프 위치를 추가했다. 배경은 회색과 `미수집`을 표시한다. 점등·소등과 연결 품질은 [오프라인 시제품](../prototype/README.md)에서 검수할 수 있다.
+
+PC/AT 프로젝트의 Base 1 메인 운전 화면에는 적색 Lamp 부품 `SL_0001`을 적용했다. GP-Pro EX에서 **Simulation (F12) → Address View → Current Screen**을 열고 `SL_0001`의 State를 누르면 HMI 내부 주소 `[#INTERNAL]USR0011000`이 바뀐다. 0 → 1 → 0에서 적색 소등 → 점등 → 소등을 확인했다. 이 주소는 로컬 검수용이다. 황색·녹색 Lamp와 실제 브리지 주소 연결은 후속 작업이다.
+
+GP-Pro EX에서 화면 좌표 기준 원 지름 11 px, 왼쪽 위 좌표 (324, 41), (401, 41), (478, 41)에 각각 `alarm_lamp_red`, `alarm_lamp_amber`, `alarm_lamp_green`을 사용하는 Lamp 부품을 배치한다. 점등·소등 표시는 `alarm_lamps_valid`와 `bridge_link`가 유효할 때만 사용하고, 나머지 경우는 회색 및 관측 상태 문구를 표시한다. 실제 점멸이 필요하면 PLC가 발행하는 관측을 사용한다. I/O 할당표의 램프 주소는 협의 전까지 `pending`으로 유지한다.

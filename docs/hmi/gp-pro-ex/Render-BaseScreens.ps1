@@ -57,6 +57,19 @@ function StatusDot($x, $y) {
     Rectangle $x $y 7 7 '#8193A9'
 }
 
+function DrawAlarmLamps {
+    Surface 313 13 250 51 $theme.tray
+    TextLine '알람 램프 · 미수집' 324 18 13 $theme.muted -Bold
+    $labels = @('위험', '주의', '운전')
+    for ($i = 0; $i -lt $labels.Count; $i++) {
+        $x = 324 + 77*$i
+        $brush = [Drawing.SolidBrush]::new([Drawing.ColorTranslator]::FromHtml('#63768F'))
+        try { $graphics.FillEllipse($brush, [single]$x, [single]41, [single]11, [single]11) }
+        finally { $brush.Dispose() }
+        TextLine $labels[$i] ($x+17) 36 13 $theme.text
+    }
+}
+
 function DrawMain {
     $metrics = @('투입 셀','재검 대기','완료 Kit','열린 알람')
     for ($i=0; $i -lt $metrics.Count; $i++) {
@@ -239,6 +252,7 @@ function DrawAlarms {
     TextLine '심각도' 362 202 14 $theme.muted
     Rectangle 31 229 416 1 $theme.border
     TextLine '알람 기록 미수집' 30 247 17 $theme.text -Bold
+    TextLine '발생 · 확인 · 해제를 구분해 표시' 30 284 13 $theme.muted
 
     Panel '선택 알람 상세' 470 164 312 194
     Detail '확인 / 원인 해제' '미수집' 482 202
@@ -278,6 +292,7 @@ foreach ($screen in $screens.GetEnumerator()) {
         $graphics.TextRenderingHint = [Drawing.Text.TextRenderingHint]::AntiAliasGridFit
         TextLine 'CELLECT / 2A' 18 10 12 $theme.cyan -Bold
         TextLine $screen.Value 18 29 28 $theme.text -Bold
+        DrawAlarmLamps
         Surface 579 12 203 26 $theme.tray
         TextLine 'PLC 미연동' 589 16 14 $theme.amber -Bold
         TextLine '회차 —    /    최근 관측 —' 579 48 13 $theme.muted

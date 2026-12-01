@@ -4,7 +4,7 @@ from datetime import datetime, timedelta
 
 from model import (
     CONTROL_ACTIONS, KST, SAMPLE_MAX_AGE, SCENARIOS, STATIONS,
-    BridgeObservation, OperationPractice, Quality, State, project_observation, sample, sample_observation,
+    AlarmLamps, BridgeObservation, OperationPractice, Quality, State, project_observation, sample, sample_observation,
 )
 
 
@@ -38,6 +38,20 @@ class SnapshotTest(unittest.TestCase):
         self.assertIs(view.state_at("T3"), State.FAULT)
         self.assertIs(view.state_at("T4"), State.STOPPED)
         self.assertEqual(view.display_count(4), "1")
+
+    def test_lamps_distinguish_missing_off_warning_and_fault(self):
+        cases = {
+            "missing": None, "offline": None, "stale": None,
+            "idle": AlarmLamps(False, False, False),
+            "running": AlarmLamps(False, False, True),
+            "warning": AlarmLamps(False, True, True),
+            "fault": AlarmLamps(True, False, False),
+        }
+        for key, lamps in cases.items():
+            with self.subTest(scenario=key):
+                self.assertEqual(sample(key, self.now).alarm_lamps, lamps)
+        no_lamps = replace(sample_observation("running", self.now), alarm_lamps=None)
+        self.assertIsNone(project_observation("test", no_lamps, self.now).alarm_lamps)
 
     def test_age_and_link_determine_quality_independently_of_equipment_fault(self):
         fault = sample_observation("fault", self.now)
@@ -91,6 +105,7 @@ class SnapshotTest(unittest.TestCase):
         self.assertTrue(practice.command("RESET").applied)
         self.assertTrue(practice.lot_hold)
         self.assertIs(practice.snapshot(self.now).state_at("T3"), State.STOPPED)
+        self.assertTrue(practice.snapshot(self.now).alarm_lamps.red)
         self.assertFalse(practice.command("START").applied)
         self.assertTrue(practice.command("STOP").applied)
 
