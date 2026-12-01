@@ -1,0 +1,133 @@
+"""Grade hand-in by cell ID: no sockets, no PLC, no operational API/DB."""
+import threading
+import unittest
+from types import SimpleNamespace
+from unittest.mock import patch
+
+from bridge.core import Link
+from bridge.devices import Device
+from bridge.grade_id import GradeRouter
+
+EXITS = [{"discharge": f"M24{n}3", "id": f"D24{n}0", "grade": f"D24{n}5"} for n in range(4)]
+
+
+class FakeEngine:
+    def __init__(self):
+        self.snapshot = SimpleNamespace(link=Link.ONLINE, raw={})
+        self.grades = []          # (D2561 value at the moment M2544 rises)
+
+    def write(self, device, values, priority, source):
+        d = Device.parse(device)
+        if str(d) == "M2544" and values[0] == 1:
+            self.grades.append(self.snapshot.raw.get(Device.parse("D2561")))
+        self.snapshot.raw[d] = values[0]
+        return SimpleNamespace(done=SimpleNamespace(wait=lambda t: True))
+
+
+class SyncThread:
+    def __init__(self, target, args=(), daemon=None):
+        self.target, self.args = target, args
+
+    def start(self):
+        self.target(*self.args)
+
+
+@patch("bridge.grade_id.threading.Thread", SyncThread)
+class GradeIdTest(unittest.TestCase):
+    def setUp(self):
+        self.e = FakeEngine()
+        self.rework = SimpleNamespace(identities={})
+        self.r = GradeRouter({"exits": EXITS, "pulse_ms": 0}, self.rework)
+        self.e.snapshot.raw.update({Device.parse(f"M24{n}3"): 0 for n in range(4)})
+        self.e.snapshot.raw[Device.parse("D2030")] = 0
+        self.r.step(self.e)
+
+    def discharge(self, tester, cell, grade):
+        raw = self.e.snapshot.raw
+        raw[Device.parse(f"D24{tester}0")] = cell
+        raw[Device.parse(f"D24{tester}5")] = grade
+        raw[Device.parse(f"M24{tester}3")] = 1
+        self.r.step(self.e)
+        raw[Device.parse(f"M24{tester}3")] = 0
+        self.r.step(self.e)
+
+    def vision(self, cell):
+        self.e.snapshot.raw[Device.parse("D2030")] = cell
+        self.r.step(self.e)
+
+    def test_overtaking_cells_keep_their_own_grade(self):
+        self.discharge(0, 101, 1)
+        self.discharge(1, 102, 2)
+        self.discharge(2, 103, 3)
+        for cell in (101, 103, 102):        # 103 overtakes 102 before the vision
+            self.vision(cell)
+        self.assertEqual(self.e.grades, [1, 3, 2])
+        self.assertEqual((self.r.routed, self.r.unknown, len(self.r.grades)), (3, 0, 0))
+
+    def test_same_id_seen_twice_is_routed_once(self):
+        self.discharge(0, 7, 2)
+        self.vision(7)
+        self.vision(7)
+        self.assertEqual(self.e.grades, [2])
+
+    def test_rework_return_maps_back_to_original_id(self):
+        self.discharge(3, 500, 5)           # sent to rework
+        self.vision(500)
+        self.rework.identities[812] = 500   # MC5 exit gave it a new physical id
+        self.r.grades[500] = 2              # its re-measured grade, once that contract exists
+        self.vision(812)
+        self.assertEqual(self.e.grades, [5, 2])
+
+    def test_unknown_cell_gets_ng_and_is_counted(self):
+        self.vision(999)
+        self.assertEqual(self.e.grades, [9])
+        self.assertEqual(self.r.unknown, 1)
+
+    def test_discharge_without_id_is_not_guessed(self):
+        self.discharge(1, 0, 3)
+        self.assertEqual((self.r.registered, self.r.no_id), (0, 1))
+
+    def test_level_held_high_registers_once_and_capacity_evicts_oldest(self):
+        r = GradeRouter({"exits": EXITS, "pulse_ms": 0, "capacity": 2})
+        raw = self.e.snapshot.raw
+        r.step(self.e)
+        for cell in (1, 2, 3):
+            raw[Device.parse("D2400")], raw[Device.parse("D2405")] = cell, 1
+            raw[Device.parse("M2403")] = 1
+            r.step(self.e)
+            r.step(self.e)                  # still high: no second registration
+            raw[Device.parse("M2403")] = 0
+            r.step(self.e)
+        self.assertEqual((r.registered, r.evicted, list(r.grades)), (3, 1, [2, 3]))
+
+    def test_offline_link_does_nothing(self):
+        self.e.snapshot.link = Link.OFFLINE
+        self.vision(5)
+        self.assertEqual(self.e.grades, [])
+
+
+if __name__ == "__main__":
+    unittest.main()
+
+
+class FreezeSensorsTest(unittest.TestCase):
+    def make(self, freeze):
+        from bridge.fio import FioModel
+        eng = SimpleNamespace(writes=[], snapshot=SimpleNamespace(raw={}))
+        eng.write = lambda d, v, p, s: eng.writes.append((d, v[0]))
+        m = FioModel(eng, {"devices": ["M2723"]}, {"first_coil": 1, "running": "M2253", "paused": "M2254",
+                                                    "reset": "M2255"}, {"devices": ["Y1000"]}, None,
+                     freeze_sensors_when_stopped=freeze)
+        return m, eng
+
+    def test_stop_does_not_send_all_zero_sensor_edge(self):
+        m, eng = self.make(True)
+        m.write_coils(0, [1, 1, 0, 0])      # running, beam clear (active LOW)
+        m.write_coils(0, [0, 0, 0, 0])      # scene stopped: Factory I/O sends zeros
+        self.assertEqual([v for d, v in eng.writes if d == "M2723"], [1])
+
+    def test_default_keeps_previous_behaviour(self):
+        m, eng = self.make(False)
+        m.write_coils(0, [1, 1, 0, 0])
+        m.write_coils(0, [0, 0, 0, 0])
+        self.assertEqual([v for d, v in eng.writes if d == "M2723"], [1, 0])

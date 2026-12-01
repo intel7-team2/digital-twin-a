@@ -134,3 +134,22 @@
 - `/health`: PLC ONLINE, 스캔 약 172 ms, 오류 0, collector null. 재측정 링크 `persistent=true`, `restored=false`, `storage_error=null` → §8 체크포인트 저장이 적용됐다.
 - Factory I/O 드라이버는 재시작 후 NOT_CONNECTED. 운전하려면 Factory I/O에서 드라이버를 다시 연결한다 (§6 재개 순서).
 - 전체 시험 64개 통과. 중간보고 자료(최신): `docs/midterm/2A_중간보고_1201_v4.pptx`(원본 `docs/midterm/deck/deck.html`), `docs/midterm/2A_중간보고서_1201_v4.docx`·`.hwpx`.
+
+## 10. 오후 후속 (16시 이후, 세션 종료 전 상태)
+
+**씬 (Factory I/O)**
+- `factoryio/tools/reroute_return.py`: 재검 복귀선을 ① 합류 벨트 시작점에 일직선 재투입(T자 측면 합류 제거, 저울 c24 제거, 복귀 직선 +1 m). `--inline-c16`: ① 2 m 낙하·c6 측면 이송 제거, c6 연장 + 곡선 1개로 c16 상류 끝에 연결. 결과 `line_2a_inline_candidate.factoryio`. 진단 18셀 순서 유지·간격 4 s ±0.35 (검증 문서 참조).
+- 사용자가 길이·코너를 손본 레이아웃 `my_fixed_lines.user.factoryio`(진단 사본 기반, 강제값 포함 원본)를 `adopt_layout.py`로 후보 I/O 계약에 맞춤 → `add_exit_vision.py`로 ① 출구 4곳에 ID 비전 추가(NumericInput6~9, NumericInputCount=10) → **`line_2a_fixed_candidate.factoryio` (현재 기준 씬)**. c16·c23은 원래 장치로 되돌리고 흐름 방향 복원(사용자 배치는 반대 방향이었음).
+
+**브리지**
+- `bridge/grade_id.py` + `[grade_id]`: 등급을 순서(FIFO)가 아닌 **셀 ID 기준**으로 전달. 출구 비전 → D24n0, 배출 M24n3 때 {ID: 등급 D24n5} 기억, ② 비전 D2030이 ID를 읽을 때 D2561 + M2544. 재측정 셀은 ReworkTracker 매핑으로 원래 ID, 모르는 ID는 NG(9)·카운트. 기존 순서 기반 [[link]] 4개는 fixed 설정에서 제거.
+- `[fio] freeze_sensors_when_stopped`: Factory I/O 정지·재로드 때 전부 0인 센서 값을 보내지 않음(③ D2600 헛카운트 원인).
+- `[[link]] when = "M2255" set = { D2600 = 0 }`: Factory I/O Reset 때 ③ 미픽업 수 초기화. **첫 번째 Pick & Place 라인 벨트(cell conv 1, D2066)가 0.80 V로 거의 멈춘 원인 = D2600이 17로 누적**(③ 래더: D2600 ≥ 2이면 감속).
+- 설정: `bridge/config/line_2a_fixed_candidate.toml`. 시험 73개 통과.
+
+**실행 상태 / 미검증**
+- 브리지 PID는 `bridge-handoff-work/candidate-bridge.pid` (fixed 설정, 수집기 비활성). Factory I/O에 `a5_fixed_candidate` 열림.
+- 1차 운전에서 출구 비전 등록 10건 확인, ② 비전까지 도달·등급 전달(routed)은 아직 0 — 셀이 VS11까지 가는지 확인 필요.
+- Factory I/O Reset으로 D2600=0 되는지, 첫 라인 벨트 속도 350 복귀 확인 전 세션 종료.
+- 재측정 추적은 `RESTART_RECONCILIATION_REQUIRED` 상태: 빈 씬에서 Reset 버튼(X10E2) 필요.
+- 재검 복귀 셀의 새 등급 계약, 재검 모드 비트, M2450 다섯 번째 입력 미구현.

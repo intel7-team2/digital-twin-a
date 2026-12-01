@@ -47,8 +47,12 @@ def _devices(spec: dict) -> list[Device]:
 class FioModel:
     def __init__(self, engine: Engine, sensors: dict, control: dict, actuators: dict, registers: dict | None,
                  max_age_s: float = 0.5, refresh_s: float = 2.0, analog_out: dict | None = None,
-                 motion: dict | None = None):
+                 motion: dict | None = None, freeze_sensors_when_stopped: bool = False):
         self.engine = engine
+        # Factory I/O sends all-zero sensors when a scene stops or reloads. Ladders that count edges
+        # (e.g. role3 D2600 on an active-LOW beam) then count cells that do not exist. When set, sensor
+        # words keep their last running value until Factory I/O runs again.
+        self.freeze_sensors = freeze_sensors_when_stopped
         self.sensor_devs = _devices(sensors)
         self.sensor_list = "devices" in sensors   # scattered addresses: write changes only
         self.sensor_count = len(self.sensor_devs)
@@ -95,7 +99,12 @@ class FioModel:
         full = now - self.last_refresh >= self.refresh_s
         if full:
             self.last_refresh = now
-        for dev, v in zip(self.sensor_devs + self.ctrl_devs, sensors + ctrl):
+        running, paused = ctrl[0], ctrl[1]
+        frozen = self.freeze_sensors and not (running and not paused)
+        pairs = list(zip(self.ctrl_devs, ctrl))
+        if not frozen:
+            pairs = list(zip(self.sensor_devs, sensors)) + pairs
+        for dev, v in pairs:
             if full or self.sent.get(dev) != v:
                 self.sent[dev] = v
                 self.engine.write(str(dev), [v], Priority.SENSOR, "fio.sensors")
@@ -203,7 +212,8 @@ class FioServer:
         self.timeout_s = float(cfg.get("link_timeout_s", 1.0))
         self.model = FioModel(engine, cfg["sensors"], cfg["control"], cfg["actuators"], cfg.get("registers"),
                               float(cfg.get("max_age_s", 0.5)), float(cfg.get("refresh_s", 2.0)),
-                              cfg.get("analog_out"), cfg.get("motion"))
+                              cfg.get("analog_out"), cfg.get("motion"),
+                              bool(cfg.get("freeze_sensors_when_stopped", False)))
         self.server = ModbusServer(cfg.get("host", "127.0.0.1"), int(cfg.get("port", 502)), self.model,
                                    idle_timeout_s=3.0)
         self._stop = threading.Event()

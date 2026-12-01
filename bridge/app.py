@@ -40,8 +40,9 @@ class Bridge:
             from .motion import motion_devices
             extra |= motion_devices(fio.get("motion", {}))
         from .links import LinkRunner
-        self.links = (LinkRunner(None, cfg.get("link", []), cfg.get("rework"))
-                      if cfg.get("link") or cfg.get("rework", {}).get("enabled") else None)
+        self.links = (LinkRunner(None, cfg.get("link", []), cfg.get("rework"), cfg.get("grade_id"))
+                      if cfg.get("link") or cfg.get("rework", {}).get("enabled")
+                      or cfg.get("grade_id", {}).get("enabled") else None)
         if self.links:
             extra |= self.links.devices()
         self.engine = Engine(driver_factory or (lambda: make_driver(plc)), self.tags, int(plc.get("scan_ms", 50)),
