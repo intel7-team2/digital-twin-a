@@ -2,6 +2,8 @@
 
 현재 후보는 부분 동작 검증 단계다. 연속 물리 이송, 동일 셀 추적, 포장 실적 기록을 모두 만족하는 통합 라인으로 검증되지 않았다. 원본 씬이나 운영 DB는 이 점검에서 변경하지 않았다.
 
+13시 후속: 합류부 롤러 간섭과 낙하를 비교 진단하고 후보에 부분 보완을 반영했다. 신규 투입 6셀 통과, 복귀 6셀 통과와 일시 정체를 확인했다. [연결부 진단 결과](2026-12-01-merge-transfer-validation.md)를 함께 읽는다. 아래 항목은 최초 구조 점검이며 전체 해결 완료 판정은 아니다.
+
 ## 확인한 사실
 
 대상: `factoryio/scenes/line_2a_packout_candidate.factoryio`, `factoryio/tools/merge_line.py`, `bridge/rework.py`, `bridge/collect.py`.
