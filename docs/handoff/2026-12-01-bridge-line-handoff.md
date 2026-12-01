@@ -127,3 +127,10 @@
 - 후보 설정은 `bridge/logs/rework-state.json`을 지정한다. 현재 켜진 브리지는 이 코드 변경 전 프로세스이므로 **다음 브리지 재시작부터 적용**된다. 이번 작업에서는 실행 중인 브리지·PLC·씬을 재시작하지 않았다.
 - 재시작 복원 시 `RESTART_RECONCILIATION_REQUIRED`로 차단한다. 원래 큐와 매핑은 확인용으로 보존하지만 물리 ID 재사용 위험 때문에 자동으로 다음 출구에 붙이지 않는다. 무중단 재개·영속 이력 원장·DB 논리 ID 연결을 구현한 것은 아니다. 빈 씬 확인 후 RESET하면 저장 매핑과 큐도 지우고 새로 시작한다.
 - 관련 시험은 재시작 복원·차단, 손상 파일 보존, 저장 실패 시 PLC 쓰기 차단, 다른 주소 계약 거절, 재시작 때 남은 RESET=1로 저장 큐가 지워지지 않음을 포함한다. 명시적인 새 RESET 상승엣지가 있어야 초기화한다. 전체 회귀 63개 통과 후 RESET 잔류 방지를 보완했고, 최종 재측정 시험 13개가 통과했다. 모두 임시 로컬 파일·가짜 PLC/API 시험이다.
+
+## 9. 브리지 재시작 (14:12)
+
+- 라인 STOP 후 후보 브리지(PID 17624)를 종료하고 같은 설정으로 재시작했다. 새 PID는 `D:\se4nchoi\bridge-handoff-work\candidate-bridge.pid`.
+- `/health`: PLC ONLINE, 스캔 약 172 ms, 오류 0, collector null. 재측정 링크 `persistent=true`, `restored=false`, `storage_error=null` → §8 체크포인트 저장이 적용됐다.
+- Factory I/O 드라이버는 재시작 후 NOT_CONNECTED. 운전하려면 Factory I/O에서 드라이버를 다시 연결한다 (§6 재개 순서).
+- 전체 시험 64개 통과. 중간보고 자료(최신): `docs/midterm/2A_중간보고_1201_v4.pptx`(원본 `docs/midterm/deck/deck.html`), `docs/midterm/2A_중간보고서_1201_v4.docx`·`.hwpx`.
