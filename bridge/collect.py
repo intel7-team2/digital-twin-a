@@ -128,6 +128,10 @@ class Rule:
         self.event_type = cfg["event"]
         self.station = cfg["station"]
         self.entity = cfg.get("entity", "cell")  # cell -> new R<run>-<n> per event, none -> no entity
+        # cell_id = "<tag>": the register holding the cell's Factory I/O part ID at this edge (D24n0).
+        # The entity is then R<run>-<original ID>, the same for the first measurement and every rework
+        # return, instead of a new bridge number per event.
+        self.cell_id = cfg.get("cell_id")
         self.values: dict[str, tuple[str, float]] = {}
         for name, expr in cfg.get("values", {}).items():
             tag, _, factor = str(expr).partition("*")
@@ -137,13 +141,17 @@ class Rule:
 
 
 class Collector:
-    def __init__(self, engine: Engine, cfg: dict, line: str = "2A", alarms=None, desk=None):
+    def __init__(self, engine: Engine, cfg: dict, line: str = "2A", alarms=None, desk=None, rework=None):
         self.engine, self.cfg, self.line, self.alarms, self.desk = engine, cfg, line, alarms, desk
+        self.rework = rework  # ReworkTracker: new physical ID after MC5 -> original ID and attempt count
         self.rules = [Rule(r) for r in cfg.get("rule", [])]
         for r in self.rules:
-            for name in [r.when] + [t for t, _ in r.values.values()]:
+            for name in [r.when] + [t for t, _ in r.values.values()] + ([r.cell_id] if r.cell_id else []):
                 if name not in engine.tags:
                     raise ValueError(f"[[collector.rule]] uses unknown tag {name!r}")
+        cell_rules = {bool(r.cell_id) for r in self.rules if r.entity == "cell"}
+        if len(cell_rules) > 1:  # bridge numbers and part IDs would share R<run>-<n> and collide
+            raise ValueError("[[collector.rule]]: give every cell rule a cell_id, or none of them")
         self.outbox = Outbox(cfg.get("outbox_path", "bridge/logs/outbox.sqlite3"))
         self.url = os.environ.get("BATTERY_API_URL") or cfg.get("api_url", "")
         key = os.environ.get("BATTERY_API_KEY", "")
@@ -226,7 +234,9 @@ class Collector:
                     v = snap.value(self.engine.tags[tag])
                     payload[name] = None if v is None else (round(v * factor) if factor != 1.0 else v)
                 entity = None
-                if r.entity == "cell":
+                if r.entity == "cell" and r.cell_id:
+                    entity = self._cell_identity(r, snap, payload)
+                elif r.entity == "cell":
                     self.cell_no += 1
                     self.outbox.set_meta("cell_no", self.cell_no)
                     entity = f"#{self.cell_no}"  # becomes R<run>-<no> when the run is known
@@ -250,10 +260,28 @@ class Collector:
                                "reason": v["reason"], "source": v["source"]}, c.finished_at)
                     self._cmd_seen = c.seq
 
+    def _cell_identity(self, r: Rule, snap, payload: dict) -> str | None:
+        """Logical cell ID for one event: the original part ID, mapped back through MC5 rework."""
+        raw = snap.value(self.engine.tags[r.cell_id])
+        physical = int(raw) if raw else 0
+        payload["cell_no_source"] = "fio_part_id"
+        if not physical:
+            payload["cell_id_missing"] = True  # never fall back to order or a counter
+            return None
+        original, attempt = physical, 1
+        if self.rework is not None:
+            original = self.rework.identities.get(physical, physical)
+            attempt = self.rework.attempts.get(original, 0) + 1
+            if self.rework.blocked:
+                payload["identity_blocked"] = self.rework.blocked
+        payload["physical_id"] = physical
+        payload["attempt"] = attempt
+        return f"@{original}"  # becomes R<run>-<original> when the run is known
+
     # ---- sending ----------------------------------------------------------------------
     def _event(self, seq: int, b: dict) -> dict:
         ent = b.get("entity")
-        if ent and ent.startswith("#"):
+        if ent and ent[0] in "#@":
             ent = f"R{self.run_id:04d}-{int(ent[1:]):06d}"
         return {"event_id": event_uuid(self.run_id, seq), "run_id": self.run_id, "seq": seq,
                 "source": self.line, "station_code": b["station_code"], "event_type": b["event_type"],

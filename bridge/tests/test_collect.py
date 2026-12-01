@@ -83,6 +83,7 @@ TAGS = TagTable.from_config([
     {"name": "t1_voltage", "device": "D2402", "kind": "word", "scale": 0.01},
     {"name": "t1_ir", "device": "D2403", "kind": "word"},
     {"name": "t1_grade", "device": "D2405", "kind": "word"},
+    {"name": "t1_cell", "device": "D2400", "kind": "word"},
 ])
 RULES = [{"when": "t1_done", "event": "cell.test_end", "station": "2A-T1",
           "values": {"ocv_mv": "t1_voltage*1000", "ir_mohm": "t1_ir", "result_code": "t1_grade"},
@@ -176,6 +177,36 @@ class CollectorTest(unittest.TestCase):
         self.assertTrue(wait_until(lambda: col2.outbox.counts()["dead"] == 1))
         self.assertEqual(col2.outbox.counts()["sent"], 1, "the good event of the batch still goes")
         col2._stop.set()
+
+    def test_rework_return_keeps_the_original_cell_id(self):
+        class Rework:  # what ReworkTracker exposes after MC5 swapped part 101 for 205
+            identities, attempts, blocked = {}, {}, None
+
+        rules = [dict(RULES[0], cell_id="t1_cell")]
+        col = self.make(rules=rules)
+        col.rework = Rework()
+        col.start()
+        time.sleep(0.1)
+        self.plc.poke("D2400", 101)
+        self.measure(372, 16, 5)                       # first pass: remeasure
+        Rework.identities, Rework.attempts = {205: 101}, {101: 1}
+        self.plc.poke("D2400", 205)
+        self.measure(371, 17, 1)                       # rework return under a new part ID
+        self.plc.poke("D2400", 0)
+        self.measure(370, 18, 1)                       # no ID read: no guessed identity
+        self.assertTrue(wait_until(lambda: len(self.api.events) == 3))
+        evs = sorted(self.api.events.values(), key=lambda e: e["seq"])
+        self.assertEqual([e["entity_id"] for e in evs], ["R0001-000101", "R0001-000101", None])
+        self.assertEqual([(e["payload"].get("physical_id"), e["payload"].get("attempt")) for e in evs],
+                         [(101, 1), (205, 2), (None, 1)])
+        self.assertTrue(evs[2]["payload"]["cell_id_missing"])
+        self.assertEqual(col.cell_no, 0, "no bridge numbers when the part ID is the identity")
+        col.stop()
+
+    def test_cell_rules_cannot_mix_part_ids_and_bridge_numbers(self):
+        rules = [dict(RULES[0], cell_id="t1_cell"), RULES[0]]
+        with self.assertRaises(ValueError):
+            self.make(rules=rules)
 
     def test_falling_edge_rule(self):
         rules = [dict(RULES[0], when="!t1_done")]
