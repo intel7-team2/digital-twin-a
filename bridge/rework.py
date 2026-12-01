@@ -6,6 +6,9 @@ inject grades, or control the MC5 emitter. Reset with an empty scene after resta
 from __future__ import annotations
 
 from collections import deque
+import json
+import os
+from pathlib import Path
 
 from .core import Link, Priority
 from .devices import Device
@@ -29,6 +32,65 @@ class ReworkTracker:
         self.desired: dict[Device, int] = {}
         self.blocked: str | None = None
         self.entries = self.exits = self.unmatched = 0
+        self.state_path = Path(cfg["state_path"]) if cfg.get("state_path") else None
+        self.storage_error: str | None = None
+        self.restored = False
+        self._saved = None
+        if self.state_path and self.state_path.exists():
+            self._restore()
+
+    def _contract(self):
+        return [str(d) for d in (self.entry, self.exit, self.reset, self.result)] + [self.capacity]
+
+    def _restore(self):
+        try:
+            data = json.loads(self.state_path.read_text(encoding="utf-8"))
+            if data["version"] != 1 or data["contract"] != self._contract():
+                raise ValueError("state contract mismatch")
+            def word(value):
+                if type(value) is not int or not 1 <= value <= 65535:
+                    raise ValueError("invalid identity/attempt")
+                return value
+            queue = deque(word(v) for v in data["queue"])
+            if len(queue) > self.capacity:
+                raise ValueError("saved queue exceeds capacity")
+            identities = {word(int(k)): word(v) for k, v in data["identities"].items()}
+            attempts = {word(int(k)): word(v) for k, v in data["attempts"].items()}
+            counters = [data[k] for k in ("entries", "exits", "unmatched")]
+            if any(type(v) is not int or v < 0 for v in counters):
+                raise ValueError("invalid counters")
+            self.queue, self.identities, self.attempts = queue, identities, attempts
+            self.entries, self.exits, self.unmatched = counters
+            self.restored = True
+            # Physical IDs may be reused after a scene/CPU reset; a matching
+            # register value cannot prove that the same physical scene survived.
+            self.blocked = "RESTART_RECONCILIATION_REQUIRED"
+        except (OSError, ValueError, KeyError, TypeError, AttributeError) as exc:
+            self.storage_error = type(exc).__name__
+            self.blocked = "STATE_INVALID_RESET_REQUIRED"
+
+    def _persist(self):
+        if self.state_path is None or self.storage_error:
+            return
+        data = {"version": 1, "contract": self._contract(), "queue": list(self.queue),
+                "identities": self.identities, "attempts": self.attempts,
+                "entries": self.entries, "exits": self.exits, "unmatched": self.unmatched,
+                "blocked": self.blocked}
+        encoded = json.dumps(data, sort_keys=True)
+        if encoded == self._saved:
+            return
+        try:
+            self.state_path.parent.mkdir(parents=True, exist_ok=True)
+            temporary = self.state_path.with_suffix(self.state_path.suffix + ".tmp")
+            with temporary.open("w", encoding="utf-8") as stream:
+                stream.write(encoded)
+                stream.flush()
+                os.fsync(stream.fileno())
+            os.replace(temporary, self.state_path)
+            self._saved = encoded
+        except OSError as exc:
+            self.storage_error = type(exc).__name__
+            self.blocked = "STATE_WRITE_FAILED_RESET_REQUIRED"
 
     def devices(self) -> set[Device]:
         return {self.entry, self.exit, self.reset} | {
@@ -42,6 +104,7 @@ class ReworkTracker:
         if snap.link is not Link.ONLINE:
             if self.previous is not None:
                 self.blocked = "LINK_LOST_RESET_REQUIRED"
+                self._persist()
             return
         raw = snap.raw
         if any(d not in raw for d in (self.entry, self.exit, self.reset)):
@@ -51,11 +114,15 @@ class ReworkTracker:
         self.previous = current
         entry, exit_id, resetting = current
         if resetting:
-            if before is None or not before[2]:
+            # A reset level left ON across a restart is not a new operator action.
+            if ((before is None and not (self.restored or self.storage_error))
+                    or (before is not None and not before[2])):
                 self.queue.clear()
                 self.identities.clear()
                 self.attempts.clear()
                 self.blocked = None
+                self.storage_error = None
+                self.restored = False
                 self.entries = self.exits = self.unmatched = 0
                 for i in range(5):
                     self._set(i, 0)
@@ -78,6 +145,7 @@ class ReworkTracker:
                     attempt = self.attempts.get(original, 0) + 1
                     if attempt > 65535:
                         self.blocked = "ATTEMPT_OVERFLOW_RESET_REQUIRED"
+                        self._persist()
                         return
                     self.identities[exit_id] = original
                     self.attempts[original] = attempt
@@ -85,6 +153,8 @@ class ReworkTracker:
                     for offset, value in enumerate((original, exit_id, attempt), start=1):
                         self._set(offset, value)
                     self._set(4, len(self.queue))
+        # Save identity changes before publishing the corresponding PLC registers.
+        self._persist()
         # Retry idempotent register values until a subsequent PLC snapshot agrees.
         # Never bypass the engine's single writer or touch the grade/strobe devices.
         if not self.blocked:
@@ -94,4 +164,6 @@ class ReworkTracker:
 
     def status(self) -> dict:
         return {"rework": True, "queued": len(self.queue), "entries": self.entries,
-                "exits": self.exits, "unmatched": self.unmatched, "blocked": self.blocked}
+                "exits": self.exits, "unmatched": self.unmatched, "blocked": self.blocked,
+                "persistent": self.state_path is not None, "restored": self.restored,
+                "storage_error": self.storage_error}

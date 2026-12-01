@@ -22,6 +22,8 @@ python -m bridge --config bridge/config/line_2a_packout_candidate.toml
 
 `multi` 경로의 `address_map`은 전역 주소 범위를 해당 PLC의 로컬 시작 주소로 옮긴다. 예: `address_map = { "M2800-M2899" = "M2500", "D2067" = "D2030" }`. 읽기·쓰기·일괄 접근에 같은 변환을 적용한다. ② 주소와 겹치는 포장 주소를 분리하기 위한 기능이다.
 
+재측정 `[rework] state_path = "bridge/logs/rework-state.json"`을 지정하면 ID 매핑·회차·대기 큐를 로컬 체크포인트에 저장한다. 임시 파일에 쓰고 flush/fsync 후 교체하며, 저장 실패 시 새 승계값을 PLC에 보내지 않는다. 재시작 때 복원한 정보는 확인용으로 보존하되 `RESTART_RECONCILIATION_REQUIRED`로 자동 승계를 차단한다. 씬 리셋 후 물리 ID가 재사용될 수 있으므로 무조건 이어가지 않는다. 현재 복구 절차는 빈 씬 확인 후 명시적 RESET이며 저장 매핑도 초기화한다. 무중단 재개 기능이나 DB의 논리 셀 ID 연계는 아직 없다. 파일 손상·주소 계약 불일치는 `STATE_INVALID_RESET_REQUIRED`, 쓰기 실패는 `STATE_WRITE_FAILED_RESET_REQUIRED`로 표시한다. 체크포인트는 Git에서 제외된 `bridge/logs/`에 둔다.
+
 `[rework] enabled = true`는 MC5 입구 `D2031`의 원래 ID를 FIFO에 보관하고, 출구 `D2032`의 새 물리 ID와 연결한다. `D2579` 입구 원래 ID, `D2580` 출구 원래 ID, `D2581` 새 물리 ID, `D2582` 누적 재측정 횟수, `D2583` 대기 수. 재시작 시 빈 씬에서 RESET한다. 출구 ID만 수신하거나 연결이 끊기면 ID를 추측하지 않고 추적을 중지하며 `/health.links`에 원인을 표시한다. 새 측정값·등급을 생성하거나 복귀 셀의 등급을 분류기에 주입하지는 않는다.
 
 `[fio.motion]`은 원본 포장 브리지의 READY/ARM·Grab 전송 후 50 ms 대기 계약을 제공한다. 3축 피드백 수신 전에는 동작시키지 않고, 정지·일시정지·리셋·오래된 PLC 스냅샷에서는 피드백 위치를 유지한다. 후보 씬의 `ScaleFactor=100`이 필요하다 (0..10 V ↔ PLC 0..1000).

@@ -1,5 +1,9 @@
 """Identity continuity tests, no sockets and no operational API/DB."""
 import unittest
+import json
+import tempfile
+from pathlib import Path
+from unittest.mock import patch
 from types import SimpleNamespace
 
 from bridge.core import Link
@@ -94,6 +98,74 @@ class ReworkTest(unittest.TestCase):
         self.assertEqual(links.status()[0]["queued"], 1)
         self.assertTrue(all(2579 <= Device.parse(d).index <= 2583 and d.startswith("D")
                             for d, _, _ in self.engine.writes))
+
+    def test_checkpoint_preserves_mapping_queue_and_blocks_restart(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory)/"state.json"
+            self.tracker = ReworkTracker({"state_path": str(path)})
+            self.scan()
+            self.scan(entry=101)
+            self.scan(exit_id=901)
+            self.scan(entry=102)
+            self.tracker = ReworkTracker({"state_path": str(path)})
+            self.assertEqual(self.tracker.identities, {901: 101})
+            self.assertEqual(self.tracker.attempts, {101: 1})
+            self.assertEqual(list(self.tracker.queue), [102])
+            self.engine.writes.clear()
+            self.scan(exit_id=902)
+            self.assertEqual(self.engine.writes, [])
+            self.assertEqual(self.tracker.blocked, "RESTART_RECONCILIATION_REQUIRED")
+            self.scan(reset=1)
+            self.assertIsNone(self.tracker.blocked)
+            self.assertEqual(json.loads(path.read_text())["identities"], {})
+
+    def test_corrupt_checkpoint_is_preserved_until_explicit_reset(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory)/"state.json"
+            path.write_text("broken")
+            self.tracker = ReworkTracker({"state_path": str(path)})
+            self.scan(entry=42, exit_id=99)
+            self.assertEqual(path.read_text(), "broken")
+            self.assertEqual(self.engine.writes, [])
+            self.assertEqual(self.tracker.blocked, "STATE_INVALID_RESET_REQUIRED")
+            self.scan(reset=1)
+            self.assertEqual(json.loads(path.read_text())["queue"], [])
+
+    def test_checkpoint_failure_blocks_plc_publication(self):
+        with tempfile.TemporaryDirectory() as directory:
+            self.tracker = ReworkTracker({"state_path": str(Path(directory)/"state.json")})
+            self.scan()
+            self.engine.writes.clear()
+            with patch("bridge.rework.os.replace", side_effect=OSError("disk unavailable")):
+                self.scan(entry=88)
+            self.assertEqual(self.engine.writes, [])
+            self.assertEqual(self.tracker.blocked, "STATE_WRITE_FAILED_RESET_REQUIRED")
+            self.scan(reset=1)
+            self.assertIsNone(self.tracker.blocked)
+
+    def test_checkpoint_from_different_device_contract_is_rejected(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory)/"state.json"
+            self.tracker = ReworkTracker({"state_path": str(path)})
+            self.scan()
+            other = ReworkTracker({"state_path": str(path), "entry": "D2034"})
+            self.assertEqual(other.blocked, "STATE_INVALID_RESET_REQUIRED")
+
+    def test_stale_reset_level_cannot_erase_restored_checkpoint(self):
+        with tempfile.TemporaryDirectory() as directory:
+            cfg = {"state_path": str(Path(directory)/"state.json")}
+            self.tracker = ReworkTracker(cfg)
+            self.scan()
+            self.scan(entry=101)
+            self.tracker = ReworkTracker(cfg)
+            self.scan(reset=1)
+            self.scan(reset=1)
+            self.assertEqual(list(self.tracker.queue), [101])
+            self.assertEqual(self.tracker.blocked, "RESTART_RECONCILIATION_REQUIRED")
+            self.scan(reset=0)
+            self.scan(reset=1)
+            self.assertFalse(self.tracker.queue)
+            self.assertIsNone(self.tracker.blocked)
 
 
 if __name__ == "__main__":

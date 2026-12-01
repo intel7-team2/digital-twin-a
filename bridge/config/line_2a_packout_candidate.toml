@@ -36,6 +36,7 @@ enabled = false
 
 [rework]
 enabled = true
+state_path = "bridge/logs/rework-state.json"  # local checkpoint; restored state requires reconciliation/reset
 entry = "D2031"
 exit = "D2032"
 reset = "X10E2"
