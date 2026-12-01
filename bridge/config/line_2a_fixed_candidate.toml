@@ -151,33 +151,37 @@ outbox_path = "bridge/logs/line-outbox.sqlite3"
 event_station = "2A-IN"     # station for alarm / HMI command events
 flush_ms = 1000
 
-[[collector.rule]]          # 측정기1 측정 끝 (Is Busy ↓, X1042) -> 검사 결과 1건. 측정완료 M2402는 래더에 아직 없음
-when = "!machining_center_0_is_busy"
+[[collector.rule]]          # 측정기1 배출 (M2403 ↑) -> 검사 결과 1건. 출구 비전 D2400이 이 셀 ID를 읽은 뒤라서 측정 끝(Is Busy ↓)이 아니라 배출에 맞춘다 ([grade_id]와 같은 시점)
+when = "tester1_discharge"
+cell_id = "tester1_cell_id"            # 재측정 복귀 셀도 원래 ID로 기록 (rework 매핑)
 event = "cell.test_end"
 station = "2A-T1"
 values = { ocv_mv = "tester1_voltage*1000", ir_mohm = "tester1_ir", vxr = "tester1_vxr", result_code = "tester1_grade" }
-payload = { attempt = 1, source_ladder = "role1" }
+payload = { source_ladder = "role1" }  # attempt는 rework 회차로 채움
 
-[[collector.rule]]          # 측정기2 측정 끝 (Is Busy ↓, X1052) -> 검사 결과 1건. 측정완료 M2412는 래더에 아직 없음
-when = "!machining_center_1_is_busy"
+[[collector.rule]]          # 측정기2 배출 (M2413 ↑) -> 검사 결과 1건. 출구 비전 D2410이 이 셀 ID를 읽은 뒤라서 측정 끝(Is Busy ↓)이 아니라 배출에 맞춘다 ([grade_id]와 같은 시점)
+when = "tester2_discharge"
+cell_id = "tester2_cell_id"            # 재측정 복귀 셀도 원래 ID로 기록 (rework 매핑)
 event = "cell.test_end"
 station = "2A-T2"
 values = { ocv_mv = "tester2_voltage*1000", ir_mohm = "tester2_ir", vxr = "tester2_vxr", result_code = "tester2_grade" }
-payload = { attempt = 1, source_ladder = "role1" }
+payload = { source_ladder = "role1" }  # attempt는 rework 회차로 채움
 
-[[collector.rule]]          # 측정기3 측정 끝 (Is Busy ↓, X1062) -> 검사 결과 1건. 측정완료 M2422는 래더에 아직 없음
-when = "!machining_center_2_is_busy"
+[[collector.rule]]          # 측정기3 배출 (M2423 ↑) -> 검사 결과 1건. 출구 비전 D2420이 이 셀 ID를 읽은 뒤라서 측정 끝(Is Busy ↓)이 아니라 배출에 맞춘다 ([grade_id]와 같은 시점)
+when = "tester3_discharge"
+cell_id = "tester3_cell_id"            # 재측정 복귀 셀도 원래 ID로 기록 (rework 매핑)
 event = "cell.test_end"
 station = "2A-T3"
 values = { ocv_mv = "tester3_voltage*1000", ir_mohm = "tester3_ir", vxr = "tester3_vxr", result_code = "tester3_grade" }
-payload = { attempt = 1, source_ladder = "role1" }
+payload = { source_ladder = "role1" }  # attempt는 rework 회차로 채움
 
-[[collector.rule]]          # 측정기4 측정 끝 (Is Busy ↓, X1072) -> 검사 결과 1건. 측정완료 M2432는 래더에 아직 없음
-when = "!machining_center_3_is_busy"
+[[collector.rule]]          # 측정기4 배출 (M2433 ↑) -> 검사 결과 1건. 출구 비전 D2430이 이 셀 ID를 읽은 뒤라서 측정 끝(Is Busy ↓)이 아니라 배출에 맞춘다 ([grade_id]와 같은 시점)
+when = "tester4_discharge"
+cell_id = "tester4_cell_id"            # 재측정 복귀 셀도 원래 ID로 기록 (rework 매핑)
 event = "cell.test_end"
 station = "2A-T4"
 values = { ocv_mv = "tester4_voltage*1000", ir_mohm = "tester4_ir", vxr = "tester4_vxr", result_code = "tester4_grade" }
-payload = { attempt = 1, source_ladder = "role1" }
+payload = { source_ladder = "role1" }  # attempt는 rework 회차로 채움
 
 [compat]
 event_tags = ["line_running", "tester1_grade", "tester2_grade", "tester3_grade", "tester4_grade"]
@@ -390,3 +394,47 @@ name = "emergency_stop_0"
 device = "X10E3"
 writer = "fio"
 label = "Emergency Stop 0"
+
+[[tag]]
+name = "tester1_discharge"
+device = "M2403"
+label = "측정기1 배출"
+
+[[tag]]
+name = "tester1_cell_id"
+device = "D2400"
+kind = "word"
+label = "측정기1 셀 ID (출구 비전)"
+
+[[tag]]
+name = "tester2_discharge"
+device = "M2413"
+label = "측정기2 배출"
+
+[[tag]]
+name = "tester2_cell_id"
+device = "D2410"
+kind = "word"
+label = "측정기2 셀 ID (출구 비전)"
+
+[[tag]]
+name = "tester3_discharge"
+device = "M2423"
+label = "측정기3 배출"
+
+[[tag]]
+name = "tester3_cell_id"
+device = "D2420"
+kind = "word"
+label = "측정기3 셀 ID (출구 비전)"
+
+[[tag]]
+name = "tester4_discharge"
+device = "M2433"
+label = "측정기4 배출"
+
+[[tag]]
+name = "tester4_cell_id"
+device = "D2430"
+kind = "word"
+label = "측정기4 셀 ID (출구 비전)"
