@@ -26,6 +26,37 @@ def two_plcs():
 
 
 class MultiDriverTest(unittest.TestCase):
+    def test_address_mapping_preserves_ownership_and_batch_order(self):
+        plcs = []
+        def make(cfg):
+            self.assertNotIn("address_map", cfg)
+            plcs.append(MemoryDriver())
+            return plcs[-1]
+        multi = MultiDriver([
+            {"devices": ["M2500-M2699"]},
+            {"devices": ["M2700-M2899", "D2060-D2067"],
+             "address_map": {"M2800-M2899": "M2500", "D2067": "D2030"}},
+        ], make=make)
+        multi.write_many([("M", 2799, [7, 8, 9]), ("D", 2066, [350, 42])])
+        self.assertEqual(plcs[1].read("M", 2799, 1), [7])
+        self.assertEqual(plcs[1].read("M", 2500, 2), [8, 9])
+        self.assertEqual(plcs[1].read("D", 2030, 1), [42])
+        self.assertEqual(multi.read_blocks([("M", 2799, 3), ("D", 2066, 2)]), [[7, 8, 9], [350, 42]])
+        multi.write("M", 2501, [1])
+        self.assertEqual(plcs[0].read("M", 2501, 1), [1])
+        self.assertEqual(plcs[1].read("M", 2501, 1), [9])
+
+    def test_partial_broadcast_does_not_spill_into_neighbours(self):
+        multi, (p1, p2) = two_plcs()
+        multi.write("M", 2251, [9, 1, 1, 1, 1, 8])
+        self.assertEqual(p1.read("M", 2251, 6), [9, 1, 1, 1, 1, 8])
+        self.assertEqual(p2.read("M", 2251, 6), [0, 1, 1, 1, 1, 0])
+
+    def test_invalid_address_maps_are_rejected(self):
+        for mapping in ({"M2800": "D2500"}, {"M2800-M2810": "M2500", "M2805": "M2505"}):
+            with self.assertRaises(ValueError):
+                MultiDriver([{"backend": "mem", "address_map": mapping}])
+
     def test_routes_split_and_broadcast(self):
         multi, (p1, p2) = two_plcs()
         multi.write("M", 2498, [1, 1, 1, 1])        # M2498, M2499 -> role1; M2500, M2501 -> role2

@@ -27,6 +27,8 @@ roles' ladders on one simulator (or one per role) — see docs/bridge-plan.md.
 """
 from __future__ import annotations
 
+import argparse
+import ast
 import csv
 import re
 import uuid
@@ -83,39 +85,56 @@ def modbus_points(root: ET.Element) -> dict[str, list[str]]:
 
 def role2_devices(root: ET.Element) -> dict[str, str]:
     """Zone2BridgeV2.cs: coil n -> X(1100h + n), discrete input n <- Y(1100h + n), holding n -> D(2030 + n)."""
-    pts, out = modbus_points(root), {}
-    for n, k in enumerate(pts.get("BitInput", [])):
-        out[k] = f"X{0x1100 + n:X}"
-    for n, k in enumerate(pts.get("BitOutput", [])):
-        out[k] = f"Y{0x1100 + n:X}"
-    for n, k in enumerate(pts.get("NumericInput", [])):
-        out[k] = f"D{2030 + n}"
+    out = {}
+    for item in root.find("Drivers/ModbusTCPClient"):
+        match = re.fullmatch(r"(BitInput|BitOutput|NumericInput)(\d+)", item.tag)
+        if match:
+            kind, number = match[1], int(match[2])
+            out[item.get("PointIOKey")] = (f"D{2030+number}" if kind == "NumericInput" else
+                                           f"{'X' if kind == 'BitInput' else 'Y'}{0x1100+number:X}")
     return out
 
 
 def role3_devices(root: ET.Element, names: dict[str, str]) -> dict[str, str]:
-    """pil2ya_packout_bridge.py INPUTS / OUTPUTS by point name; numeric in/out by order."""
+    """Use the standalone bridge's actual port order, including unused output holes.
+
+    Display names in the scene have changed since INPUTS/OUTPUTS were named.
+    The standalone bridge uses tuple positions, so names cannot define the wiring.
+    M2500..2599 are exposed at M2800..2899; D2030 at D2067 (role2 owns D2030).
+    """
     src = (ROOT / "plc" / "pil2ya_packout_bridge.py").read_text(encoding="utf-8")
-    table = dict(re.findall(r'"([^"]+)":\s*"(M\d+)"', src))
-    num_in = re.search(r"NUMERIC_DEVICES = \(([^)]*)\)", src).group(1)
-    num_out = re.search(r"TARGET_DEVICES = \(([^)]*)\)", src).group(1)
-    num_in = re.findall(r'"(D\d+)"', num_in)
-    num_out = re.findall(r'"(D\d+)"', num_out) + [re.search(r'CONVEYOR_SPEED_DEVICE = "(D\d+)"', src).group(1)]
-    pts, out = modbus_points(root), {}
-    for kind in ("BitInput", "BitOutput"):
-        for k in pts.get(kind, []):
-            if names.get(k) in table:
-                out[k] = table[names[k]]
-    for k, d in zip(pts.get("NumericInput", []), num_in):
-        out[k] = d
-    for k, d in zip(pts.get("NumericOutput", []), num_out):
-        out[k] = d
+    wanted = {"INPUTS", "OUTPUTS", "NUMERIC_DEVICES", "TARGET_DEVICES", "CONVEYOR_SPEED_DEVICE"}
+    constants = {node.targets[0].id: ast.literal_eval(node.value) for node in ast.parse(src).body
+                 if isinstance(node, ast.Assign) and isinstance(node.targets[0], ast.Name)
+                 and node.targets[0].id in wanted}
+    tables = {"BitInput": tuple(constants["INPUTS"].values()),
+              "BitOutput": tuple(constants["OUTPUTS"].values()),
+              "NumericInput": constants["NUMERIC_DEVICES"],
+              "NumericOutput": (*constants["TARGET_DEVICES"], constants["CONVEYOR_SPEED_DEVICE"])}
+    out = {}
+    for item in root.find("Drivers/ModbusTCPClient"):
+        match = re.fullmatch(r"(BitInput|BitOutput|NumericInput|NumericOutput)(\d+)", item.tag)
+        if not match:
+            continue
+        device = tables[match[1]][int(match[2])]
+        if not device:
+            continue
+        if device.startswith("M") and 2500 <= int(device[1:]) <= 2599:
+            device = f"M{int(device[1:])+300}"
+        if device == "D2030":
+            device = "D2067"
+        out[item.get("PointIOKey")] = device
     return out
 
 
 # ── merge ───────────────────────────────────────────────────────────────────────────────────────
 
 def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--output", type=Path, default=OUT)
+    parser.add_argument("--config", type=Path, default=CONFIG)
+    args = parser.parse_args()
+    output, config = args.output, args.config
     roots = {r: ET.parse(SCENES / f"{name}.factoryio").getroot() for r, name in SRC.items()}
     point_name, point_kind = {}, {}
     for root in roots.values():
@@ -229,32 +248,34 @@ def main() -> None:
     for kind, keys in maps.items():
         for n, key in enumerate(keys):
             ET.SubElement(mb, f"{kind}{n}", PointIOKey=key)
-    ET.SubElement(mb, "Properties", ReadCoils="False", ReadHoldingRegisters="False", ScaleFactor="1")
+    # Packout XYZ/speed words use 0..1000 for Factory I/O's 0..10 V.
+    # Integer vision IDs are unaffected by this analog scale.
+    ET.SubElement(mb, "Properties", ReadCoils="False", ReadHoldingRegisters="False", ScaleFactor="100")
 
     ET.indent(base, space="  ")
-    with open(OUT, "w", encoding="utf-8-sig", newline="\r\n") as f:
+    with open(output, "w", encoding="utf-8-sig", newline="\r\n") as f:
         f.write(ET.tostring(base, encoding="unicode") + "\n")
-    with open(OUT.with_suffix(".io.csv"), "w", encoding="utf-8-sig", newline="") as f:
+    with open(output.with_suffix(".io.csv"), "w", encoding="utf-8-sig", newline="") as f:
         w = csv.DictWriter(f, fieldnames=["kind", "index", "role", "name", "device"])
         w.writeheader()
         w.writerows(rows)
 
     total = sum(len(v) for v in objs.values())
-    print(f"{OUT.name}: {total} objects (① {len(objs['1'])}, ② {len(objs['2'])}, ③ {len(objs['3'])})")
+    print(f"{output.name}: {total} objects (① {len(objs['1'])}, ② {len(objs['2'])}, ③ {len(objs['3'])})")
     for role in SRC:
         for o, why in drop[role]:
             name, x, y, z = pos(o)
             print(f"  dropped {role}: {name} ({x:g},{y:g},{z:g}) {io_names(o)[:1]} - {why}")
-    print("  driver:", {k: len(v) for k, v in maps.items()}, "->", OUT.with_suffix(".io.csv").name)
-    if CONFIG.exists():
-        update_config(rows)
-        print(f"  {CONFIG.relative_to(ROOT)}: [fio] lists updated")
+    print("  driver:", {k: len(v) for k, v in maps.items()}, "->", output.with_suffix(".io.csv").name)
+    if config.exists():
+        update_config(rows, config)
+        print(f"  {config}: [fio] lists updated")
 
 
 CONFIG = ROOT / "bridge" / "config" / "line_2a_full.toml"
 
 
-def update_config(rows: list[dict]) -> None:
+def update_config(rows: list[dict], config: Path = CONFIG) -> None:
     """Rewrite the [fio] point lists of the full-line bridge config from the merged driver order."""
     def devs(kind):
         return [r["device"] for r in sorted((r for r in rows if r["kind"] == kind), key=lambda r: int(r["index"]))]
@@ -268,7 +289,7 @@ def update_config(rows: list[dict]) -> None:
         "analog_out": f"analog_out = {{ devices = [{q(devs('NumericOutput'))}] }}",
     }
     out, section = [], None
-    for line in CONFIG.read_text(encoding="utf-8").splitlines():
+    for line in config.read_text(encoding="utf-8").splitlines():
         if line.startswith("["):
             section = line.split("]")[0] + "]"
         key = line.split("=", 1)[0].strip()
@@ -276,8 +297,8 @@ def update_config(rows: list[dict]) -> None:
             line = lines.pop(key)
         out.append(line)
     if lines:
-        raise SystemExit(f"{CONFIG}: [fio] is missing {', '.join(lines)} (add placeholder lines)")
-    CONFIG.write_text("\n".join(out) + "\n", encoding="utf-8", newline="\n")
+        raise SystemExit(f"{config}: [fio] is missing {', '.join(lines)} (add placeholder lines)")
+    config.write_text("\n".join(out) + "\n", encoding="utf-8", newline="\n")
 
 
 if __name__ == "__main__":

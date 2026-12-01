@@ -24,6 +24,7 @@ actuators OFF. If Factory I/O stops talking for `link_timeout_s`, the Running bi
 from __future__ import annotations
 
 import logging
+import struct
 import threading
 import time
 
@@ -45,7 +46,8 @@ def _devices(spec: dict) -> list[Device]:
 
 class FioModel:
     def __init__(self, engine: Engine, sensors: dict, control: dict, actuators: dict, registers: dict | None,
-                 max_age_s: float = 0.5, refresh_s: float = 2.0, analog_out: dict | None = None):
+                 max_age_s: float = 0.5, refresh_s: float = 2.0, analog_out: dict | None = None,
+                 motion: dict | None = None):
         self.engine = engine
         self.sensor_devs = _devices(sensors)
         self.sensor_list = "devices" in sensors   # scattered addresses: write changes only
@@ -68,6 +70,9 @@ class FioModel:
         self.registers = [0] * SIZE
         self.last_rx = 0.0
         self.requests = 0
+        from .motion import MotionGuard
+        self.motion = (MotionGuard(engine, motion, self.reg_devs, self.aout_devs, self.act_devs)
+                       if motion and motion.get("enabled") else None)
 
     @staticmethod
     def _check(address: int, count: int) -> None:
@@ -100,13 +105,18 @@ class FioModel:
         with self.lock:
             self.registers[address:address + len(values)] = list(values)
             regs = self.registers[:self.reg_count]
+        if self.motion:
+            self.motion.feedback_received(address, values)
         if not self.reg_devs:
             return
         if not self.reg_list:
             self.engine.write(str(self.reg_devs[0]), regs, Priority.SENSOR, "fio.registers")
             return
-        for dev, v in zip(self.reg_devs, regs):  # scattered words: changed ones only (like sensors)
-            if self.sent.get(dev) != v:
+        raw = self.engine.snapshot.raw
+        for dev, v in zip(self.reg_devs, regs):
+            # A CPU first scan can clear a word after our previous successful write.
+            # Reconcile watched inputs even when the physical feedback has not moved.
+            if self.sent.get(dev) != v or (dev in raw and raw[dev] != v):
                 self.sent[dev] = v
                 self.engine.write(str(dev), [v], Priority.SENSOR, "fio.registers")
 
@@ -135,12 +145,37 @@ class FioModel:
     def read_input_registers(self, address, count):
         self._check(address, count)
         snap = self.engine.snapshot
-        if snap.link is not Link.ONLINE or snap.age_s() > self.max_age_s:
+        active = snap.link is Link.ONLINE and snap.age_s() <= self.max_age_s
+        if not active:
             vals = [0] * len(self.aout_devs)
         else:
             vals = [snap.raw.get(d, 0) for d in self.aout_devs]
+        if self.motion:
+            with self.lock:
+                running, paused, reset = self.coils[self.ctrl_first:self.ctrl_first + 3]
+            vals = self.motion.targets(vals, snap.raw, active and running and not (paused or reset))
         out = vals + [0] * (SIZE - len(vals))
         return out[address:address + count]
+
+    def response_sent(self, request: bytes, response: bytes) -> None:
+        """Start the 50 ms guard after the Grab response actually reaches the socket."""
+        if not self.motion or not response or response[0] != request[0]:
+            return
+        address, count = struct.unpack_from(">HH", request, 1)
+        if request[0] == 2 and address <= self.motion.grab_index < address+count:
+            bit = self.motion.grab_index-address
+            self.motion.grab_sent((response[2+bit//8] >> (bit % 8)) & 1)
+        if request[0] == 4:
+            index = self.motion.target_indexes[2]
+            if address <= index < address+count:
+                self.motion.z_sent(struct.unpack_from(">H", response, 2+2*(index-address))[0])
+
+    def on_disconnect(self) -> None:
+        if self.motion:
+            self.motion.disconnect()
+            with self.lock:
+                for device in self.reg_devs:
+                    self.sent.pop(device, None)
 
     def on_request(self):
         self.last_rx = time.monotonic()
@@ -158,6 +193,7 @@ class FioModel:
                 "requests": self.requests,
                 "running": bool(self.coils[self.ctrl_first]),
                 "paused": bool(self.coils[self.ctrl_first + 1]),
+                **({"motion": self.motion.status()} if self.motion else {}),
             }
 
 
@@ -167,7 +203,7 @@ class FioServer:
         self.timeout_s = float(cfg.get("link_timeout_s", 1.0))
         self.model = FioModel(engine, cfg["sensors"], cfg["control"], cfg["actuators"], cfg.get("registers"),
                               float(cfg.get("max_age_s", 0.5)), float(cfg.get("refresh_s", 2.0)),
-                              cfg.get("analog_out"))
+                              cfg.get("analog_out"), cfg.get("motion"))
         self.server = ModbusServer(cfg.get("host", "127.0.0.1"), int(cfg.get("port", 502)), self.model,
                                    idle_timeout_s=3.0)
         self._stop = threading.Event()

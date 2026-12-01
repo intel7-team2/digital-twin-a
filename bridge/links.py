@@ -57,18 +57,24 @@ class Rule:
 
 
 class LinkRunner:
-    def __init__(self, engine: Engine, rules: list[dict]):
+    def __init__(self, engine: Engine, rules: list[dict], rework: dict | None = None):
         self.engine = engine
         self.rules = [Rule(r) for r in rules]
+        from .rework import ReworkTracker
+        self.rework = ReworkTracker(rework) if rework and rework.get("enabled") else None
         self._stop = threading.Event()
 
     def devices(self) -> set[Device]:
         out: set[Device] = set()
         for r in self.rules:
             out |= r.devices()
+        if self.rework:
+            out |= self.rework.devices()
         return out
 
     def step(self) -> None:
+        if self.rework:
+            self.rework.step(self.engine)
         snap = self.engine.snapshot
         if snap.link is not Link.ONLINE:
             return
@@ -106,9 +112,10 @@ class LinkRunner:
                  f" + pulse {r.pulse}" if r.pulse else "")
 
     def status(self) -> list[dict]:
-        return [{"mirror": [str(d) for d in r.mirror]} if r.mirror else
+        rules = [{"mirror": [str(d) for d in r.mirror]} if r.mirror else
                 {"when": ("!" if r.falling else "") + str(r.when), "fired": r.fired, "skipped": r.skipped}
                 for r in self.rules]
+        return rules + ([self.rework.status()] if self.rework else [])
 
     def start(self) -> None:
         def loop():

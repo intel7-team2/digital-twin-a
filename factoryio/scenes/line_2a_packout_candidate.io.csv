@@ -1,0 +1,143 @@
+﻿kind,index,role,name,device
+BitOutput,0,1,Belt Conveyor (6m) 0,Y1010
+BitInput,0,1,Start Button 0,X10E0
+BitInput,1,1,Emergency Stop 0,X10E3
+BitInput,2,1,Reset Button 0,X10E2
+BitInput,3,1,Stop Button 0,X10E1
+BitOutput,1,1,Machining Center 0 (Produce Lids),Y1046
+BitOutput,2,1,Machining Center 0 (Start),Y1042
+BitOutput,3,1,Machining Center 0 (Stop),Y1043
+BitOutput,4,1,Machining Center 0 (Reset),Y1044
+BitInput,4,1,Machining Center 0 (Is Busy),X1042
+BitInput,5,1,Machining Center 0 (Has Error),X1043
+BitOutput,5,1,Machining Center 1 (Produce Lids),Y1056
+BitOutput,6,1,Machining Center 1 (Start),Y1052
+BitOutput,7,1,Machining Center 1 (Stop),Y1053
+BitOutput,8,1,Machining Center 1 (Reset),Y1054
+BitInput,6,1,Machining Center 1 (Is Busy),X1052
+BitInput,7,1,Machining Center 1 (Has Error),X1053
+BitOutput,9,1,Machining Center 2 (Produce Lids),Y1066
+BitOutput,10,1,Machining Center 2 (Start),Y1062
+BitOutput,11,1,Machining Center 2 (Stop),Y1063
+BitOutput,12,1,Machining Center 2 (Reset),Y1064
+BitInput,8,1,Machining Center 2 (Is Busy),X1062
+BitInput,9,1,Machining Center 2 (Has Error),X1063
+BitOutput,13,1,Machining Center 3 (Produce Lids),Y1076
+BitOutput,14,1,Machining Center 3 (Start),Y1072
+BitOutput,15,1,Machining Center 3 (Stop),Y1073
+BitOutput,16,1,Machining Center 3 (Reset),Y1074
+BitInput,10,1,Machining Center 3 (Is Busy),X1072
+BitInput,11,1,Machining Center 3 (Has Error),X1073
+BitOutput,17,1,Belt Conveyor (2m) 0,Y1015
+BitOutput,18,1,Belt Conveyor (2m) 1,Y1016
+BitOutput,19,1,Belt Conveyor (2m) 2,Y1017
+BitOutput,20,1,Belt Conveyor (2m) 3,Y1018
+BitOutput,21,1,Belt Conveyor (6m) 1,Y1011
+BitOutput,22,1,Belt Conveyor (6m) 2,Y1012
+BitOutput,23,1,Belt Conveyor (6m) 3,Y1013
+BitOutput,24,1,Belt Conveyor (6m) 4,Y1014
+BitOutput,25,1,Remover 0 (Remove),Y1003
+BitOutput,26,1,Emitter 0 (Emit),Y1000
+BitInput,12,1,Diffuse Sensor 0,X1021
+BitInput,13,1,Diffuse Sensor 1,X1024
+BitInput,14,1,Diffuse Sensor 2,X1027
+BitInput,15,1,Diffuse Sensor 3,X102A
+BitOutput,27,1,Belt Conveyor (4m) 0,Y101C
+BitOutput,28,1,Belt Conveyor (4m) 1,Y101B
+BitOutput,29,1,Belt Conveyor (4m) 2,Y101A
+BitOutput,30,1,Belt Conveyor (4m) 3,Y1019
+BitOutput,31,1,Pivot Arm Sorter 0 Turn,Y1022
+BitOutput,32,1,Pivot Arm Sorter 0 Belt (+),Y1026
+BitOutput,33,1,Pivot Arm Sorter 1 Turn,Y1023
+BitOutput,34,1,Pivot Arm Sorter 1 Belt (+),Y1027
+BitOutput,35,1,Pivot Arm Sorter 2 Turn,Y1024
+BitOutput,36,1,Pivot Arm Sorter 2 Belt (+),Y1028
+BitOutput,37,1,Pivot Arm Sorter 3 Turn,Y1025
+BitOutput,38,1,Pivot Arm Sorter 3 Belt (+),Y1029
+BitInput,16,1,Diffuse Sensor 4,X1041
+BitInput,17,1,Diffuse Sensor 5,X1051
+BitInput,18,1,Diffuse Sensor 6,X1061
+BitInput,19,1,Diffuse Sensor 7,X1071
+BitOutput,39,2,c6,Y1115
+BitOutput,40,2,c16,Y1136
+BitOutput,41,2,c17,Y1120
+BitOutput,42,2,c15,Y1135
+BitOutput,43,2,c1,Y1110
+BitOutput,44,2,c18,Y1121
+BitOutput,45,2,Machining Center 5 (Produce Lids),Y110A
+BitOutput,46,2,Machining Center 5 (Start),Y1109
+BitOutput,47,2,Machining Center 5 (Reset),Y110B
+BitOutput,48,2,c19,Y1122
+BitOutput,49,2,c20,Y1123
+BitOutput,50,2,c21,Y1124
+BitOutput,51,2,c22,Y1125
+BitOutput,52,2,c11,Y111A
+BitOutput,53,2,c14,Y1134
+BitOutput,54,2,Pivot Arm Sorter 0 Turn,Y1103
+BitOutput,55,2,Pivot Arm Sorter 0 Belt (+),Y1104
+BitOutput,56,2,c5,Y1114
+BitOutput,57,2,c27,Y112A
+BitOutput,58,2,c7,Y1116
+BitOutput,59,2,c8,Y1117
+BitOutput,60,2,R2,Y1108
+BitOutput,61,2,c25,Y1128
+BitOutput,62,2,c3,Y1112
+BitOutput,63,2,c9,Y1118
+BitOutput,64,2,c10,Y1119
+BitOutput,65,2,R1,Y1107
+BitOutput,66,2,E1,Y1106
+NumericInput,0,2,MC5-Vision Sensor,D2031
+BitInput,20,2,DS_A,X1100
+BitInput,21,2,DS_B,X1101
+BitInput,22,2,DS_C,X1102
+BitInput,23,2,DS_1,X1103
+BitInput,24,2,DS_2,X1104
+NumericInput,1,2,Vision Sensor 11 (ID),D2030
+NumericInput,2,2,MC5--Vision Sensor,D2032
+BitOutput,67,2,Pivot Arm Sorter 1 Turn,Y1100
+BitOutput,68,2,Pivot Arm Sorter 1 Belt (+),Y1130
+BitOutput,69,2,Pivot Arm Sorter 2 Turn,Y1101
+BitOutput,70,2,Pivot Arm Sorter 2 Belt (+),Y1131
+BitOutput,71,2,Pivot Arm Sorter 3 Turn,Y1102
+BitOutput,72,2,Pivot Arm Sorter 3 Belt (+),Y1132
+BitOutput,73,2,c12,Y111B
+BitOutput,74,2,c13,Y1133
+BitOutput,75,2,c23,Y1126
+BitOutput,76,2,c4,Y1113
+BitOutput,77,2,c24,Y1127
+BitOutput,78,2,c26,Y1129
+BitOutput,79,2,c2,Y1111
+NumericOutput,0,3,cell conv 1,D2066
+BitOutput,80,3,pallet emitter 1,M2751
+BitOutput,81,3,Turntable 2 Roll (+),M2762
+BitOutput,82,3,Turntable 2 Roll (-),M2763
+BitOutput,83,3,Turntable 1,M2761
+BitInput,25,3,Turntable 2 (Limit 0),M2715
+BitInput,26,3,Turntable 2 (Limit 90),M2716
+BitInput,27,3,Turntable 2 (Front Limit),M2717
+BitInput,28,3,Turntable 2 (Back Limit),M2718
+BitOutput,84,3,Remover Cov 1,M2764
+BitOutput,85,3,Remover 0 (Remove),M2765
+BitOutput,86,3,pallete conv2,M2753
+BitOutput,87,3,pallet conv1,M2752
+BitInput,29,3,Right Positioner 0 (Limit),M2719
+BitOutput,88,3,Right Positioner 0 (Raise),M2766
+BitInput,30,3,Right Positioner 0 (Clamped),M2720
+BitOutput,89,3,Right Positioner 0 (Clamp),M2767
+BitInput,31,3,cell ref sensor1,M2710
+BitInput,32,3,pallet ref sensor 1,M2711
+BitOutput,90,3,pallet conv1 stop,M2768
+BitInput,33,3,Before Turntable1 Sensor,M2722
+BitOutput,91,3,remover conv stop1,M2769
+NumericOutput,1,3,Pick & Place 2 Y Set Point (V),D2064
+NumericOutput,2,3,Pick & Place 2 Z Set Point (V),D2065
+NumericOutput,3,3,Pick & Place 2 X Set Point (V),D2063
+NumericInput,3,3,Pick & Place 2 Y Position (V),D2061
+NumericInput,4,3,Pick & Place 2 Z Position (V),D2062
+NumericInput,5,3,Pick & Place 2 X Position (V),D2060
+BitInput,34,3,Pick & Place 2 (Box Detected),M2714
+BitOutput,92,3,Pick & Place 2 (Grab),M2760
+BitInput,35,3,cell ref sensor2,M2723
+BitInput,36,-,Running,M2253
+BitInput,37,-,Paused,M2254
+BitInput,38,-,Reset,M2255

@@ -45,10 +45,28 @@ class MultiDriver:
         from . import make_driver
         make = make or make_driver
         self.names = [r.get("name", f"plc{i + 1}") for i, r in enumerate(routes)]
-        self.drivers: list[PlcDriver] = [make({k: v for k, v in r.items() if k not in ("name", "devices")})
+        self.drivers: list[PlcDriver] = [make({k: v for k, v in r.items() if k not in ("name", "devices", "address_map")})
                                          for r in routes]
         self.ranges = [parse_ranges(r.get("devices", [])) for r in routes]
         self.broadcast = parse_ranges(broadcast or [])
+        self.maps = []
+        for route in routes:
+            mappings = []
+            for span, local in route.get("address_map", {}).items():
+                bank, lo, hi = parse_ranges([span])[0]
+                target = Device.parse(local)
+                if target.bank != bank:
+                    raise ValueError("address_map must preserve the device bank")
+                if any(b == bank and lo <= h and l <= hi for b, l, h, _ in mappings):
+                    raise ValueError(f"overlapping address_map range {span}")
+                mappings.append((bank, lo, hi, target.index - lo))
+            self.maps.append(mappings)
+
+    def _local(self, route: int, bank: str, index: int) -> int:
+        for b, lo, hi, offset in self.maps[route]:
+            if b == bank and lo <= index <= hi:
+                return index + offset
+        return index
 
     def _owner(self, bank: str, index: int) -> int:
         for i, ranges in enumerate(self.ranges):
@@ -64,7 +82,10 @@ class MultiDriver:
         segs: list[list[int]] = []
         for i in range(count):
             owner = self._owner(bank, start + i)
-            if segs and segs[-1][0] == owner:
+            # Split at mapping and broadcast boundaries as well as ownership boundaries.
+            if (segs and segs[-1][0] == owner
+                    and self._local(owner, bank, start+i) == self._local(owner, bank, start+i-1) + 1
+                    and self._is_broadcast(bank, start+i) == self._is_broadcast(bank, start+i-1)):
                 segs[-1][2] += 1
             else:
                 segs.append([owner, start + i, 1])
@@ -74,7 +95,7 @@ class MultiDriver:
         out: list[int] = []
         for route, s, n in self._segments(bank, start, count):
             try:
-                out += self.drivers[route].read(bank, s, n)
+                out += self.drivers[route].read(bank, self._local(route, bank, s), n)
             except DriverError as e:
                 raise DriverError(f"{self.names[route]}: {e}") from e
         return out
@@ -86,7 +107,7 @@ class MultiDriver:
         for bank, start, count in blocks:
             parts = []
             for route, s, n in self._segments(bank, start, count):
-                per_route.setdefault(route, []).append((bank, s, n))
+                per_route.setdefault(route, []).append((bank, self._local(route, bank, s), n))
                 parts.append((route, len(per_route[route]) - 1))
             where.append(parts)
         got: dict[int, list[list[int]]] = {}
@@ -106,7 +127,15 @@ class MultiDriver:
                 chunk = values[s - start:s - start + n]
                 targets = range(len(self.drivers)) if self._is_broadcast(bank, s) else [route]
                 for t in targets:
-                    per_route.setdefault(t, []).append((bank, s, chunk))
+                    # A broadcast can cross a map boundary on any destination route.
+                    for j, value in enumerate(chunk):
+                        local = self._local(t, bank, s+j)
+                        target_writes = per_route.setdefault(t, [])
+                        if (target_writes and target_writes[-1][0] == bank
+                                and target_writes[-1][1] + len(target_writes[-1][2]) == local):
+                            target_writes[-1][2].append(value)
+                        else:
+                            target_writes.append((bank, local, [value]))
         for route, writes in per_route.items():
             d = self.drivers[route]
             try:
@@ -119,14 +148,7 @@ class MultiDriver:
                 raise DriverError(f"{self.names[route]}: {e}") from e
 
     def write(self, bank: str, start: int, values: list[int]) -> None:
-        for route, s, n in self._segments(bank, start, len(values)):
-            chunk = values[s - start:s - start + n]
-            targets = range(len(self.drivers)) if self._is_broadcast(bank, s) else [route]
-            for t in targets:
-                try:
-                    self.drivers[t].write(bank, s, chunk)
-                except DriverError as e:
-                    raise DriverError(f"{self.names[t]}: {e}") from e
+        self.write_many([(bank, start, values)])
 
     def close(self) -> None:
         for d in self.drivers:

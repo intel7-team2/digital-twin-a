@@ -115,10 +115,14 @@ class _Handler(socketserver.BaseRequestHandler):
                 response = dispatch(model, pdu)
                 model.on_request()
                 self.request.sendall(struct.pack(">HHHB", tid, 0, len(response) + 1, unit) + response)
+                if hasattr(model, "response_sent"):
+                    model.response_sent(pdu, response)
         except (EOFError, OSError):
             pass
         finally:
             self.server.track(self.request, False)  # type: ignore[attr-defined]
+            if hasattr(model, "on_disconnect"):
+                model.on_disconnect()
 
 
 class ModbusServer(socketserver.ThreadingTCPServer):
