@@ -1,0 +1,81 @@
+{
+ "status": "ok",
+ "plc": {
+  "link": "ONLINE",
+  "quality": "GOOD",
+  "scan_ms": 156.3,
+  "scans": 561,
+  "errors": 0,
+  "writes": 2168,
+  "blocks": [
+   "D2000x67",
+   "D2300x14",
+   "D2400x120",
+   "D2520x80",
+   "M2000x16",
+   "M2400x150",
+   "M2699x71",
+   "X1042x49",
+   "X10E0x4",
+   "Y1000x119",
+   "Y1100x41"
+  ]
+ },
+ "fio": {
+  "link": "ONLINE",
+  "last_rx_age_s": 0.004,
+  "requests": 13140,
+  "running": true,
+  "paused": false
+ },
+ "heartbeat": {
+  "bridge_device": "M2252",
+  "bridge_value": 1,
+  "plc": "NOT_CONFIGURED"
+ },
+ "hmi": {
+  "port": 5010,
+  "clients": 0,
+  "requests": 0,
+  "errors": {}
+ },
+ "collector": {
+  "run_id": 6,
+  "events": 11,
+  "inserted": 11,
+  "outbox": {
+   "pending": 0,
+   "sent": 11,
+   "dead": 0
+  },
+  "last_error": null
+ },
+ "links": [
+  {
+   "mirror": [
+    "M2699",
+    "M2000"
+   ]
+  },
+  {
+   "when": "M2403",
+   "fired": 2,
+   "skipped": 4
+  },
+  {
+   "when": "M2413",
+   "fired": 0,
+   "skipped": 0
+  },
+  {
+   "when": "M2423",
+   "fired": 0,
+   "skipped": 0
+  },
+  {
+   "when": "M2433",
+   "fired": 0,
+   "skipped": 0
+  }
+ ]
+}
