@@ -153,6 +153,7 @@ flush_ms = 1000
 
 [[collector.rule]]          # 측정기1 배출 (M2403 ↑) -> 검사 결과 1건. 출구 비전 D2400이 이 셀 ID를 읽은 뒤라서 측정 끝(Is Busy ↓)이 아니라 배출에 맞춘다 ([grade_id]와 같은 시점)
 when = "tester1_discharge"
+latch = "!machining_center_0_is_busy"   # 측정값은 측정 끝에 잡아 둔다. 다음 측정 시작(Is Busy ↑)에 D24n2~5가 덮어써짐
 cell_id = "tester1_cell_id"            # 재측정 복귀 셀도 원래 ID로 기록 (rework 매핑)
 event = "cell.test_end"
 station = "2A-T1"
@@ -161,6 +162,7 @@ payload = { source_ladder = "role1" }  # attempt는 rework 회차로 채움
 
 [[collector.rule]]          # 측정기2 배출 (M2413 ↑) -> 검사 결과 1건. 출구 비전 D2410이 이 셀 ID를 읽은 뒤라서 측정 끝(Is Busy ↓)이 아니라 배출에 맞춘다 ([grade_id]와 같은 시점)
 when = "tester2_discharge"
+latch = "!machining_center_1_is_busy"   # 측정값은 측정 끝에 잡아 둔다. 다음 측정 시작(Is Busy ↑)에 D24n2~5가 덮어써짐
 cell_id = "tester2_cell_id"            # 재측정 복귀 셀도 원래 ID로 기록 (rework 매핑)
 event = "cell.test_end"
 station = "2A-T2"
@@ -169,6 +171,7 @@ payload = { source_ladder = "role1" }  # attempt는 rework 회차로 채움
 
 [[collector.rule]]          # 측정기3 배출 (M2423 ↑) -> 검사 결과 1건. 출구 비전 D2420이 이 셀 ID를 읽은 뒤라서 측정 끝(Is Busy ↓)이 아니라 배출에 맞춘다 ([grade_id]와 같은 시점)
 when = "tester3_discharge"
+latch = "!machining_center_2_is_busy"   # 측정값은 측정 끝에 잡아 둔다. 다음 측정 시작(Is Busy ↑)에 D24n2~5가 덮어써짐
 cell_id = "tester3_cell_id"            # 재측정 복귀 셀도 원래 ID로 기록 (rework 매핑)
 event = "cell.test_end"
 station = "2A-T3"
@@ -177,6 +180,7 @@ payload = { source_ladder = "role1" }  # attempt는 rework 회차로 채움
 
 [[collector.rule]]          # 측정기4 배출 (M2433 ↑) -> 검사 결과 1건. 출구 비전 D2430이 이 셀 ID를 읽은 뒤라서 측정 끝(Is Busy ↓)이 아니라 배출에 맞춘다 ([grade_id]와 같은 시점)
 when = "tester4_discharge"
+latch = "!machining_center_3_is_busy"   # 측정값은 측정 끝에 잡아 둔다. 다음 측정 시작(Is Busy ↑)에 D24n2~5가 덮어써짐
 cell_id = "tester4_cell_id"            # 재측정 복귀 셀도 원래 ID로 기록 (rework 매핑)
 event = "cell.test_end"
 station = "2A-T4"

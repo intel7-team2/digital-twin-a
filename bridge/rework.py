@@ -32,6 +32,7 @@ class ReworkTracker:
         self.desired: dict[Device, int] = {}
         self.blocked: str | None = None
         self.entries = self.exits = self.unmatched = 0
+        self.resets = 0  # operator resets; physical IDs may start again after one
         self.state_path = Path(cfg["state_path"]) if cfg.get("state_path") else None
         self.storage_error: str | None = None
         self.restored = False
@@ -61,6 +62,10 @@ class ReworkTracker:
                 raise ValueError("invalid counters")
             self.queue, self.identities, self.attempts = queue, identities, attempts
             self.entries, self.exits, self.unmatched = counters
+            resets = data.get("resets", 0)
+            if type(resets) is not int or resets < 0:
+                raise ValueError("invalid resets")
+            self.resets = resets
             self.restored = True
             # Physical IDs may be reused after a scene/CPU reset; a matching
             # register value cannot prove that the same physical scene survived.
@@ -75,7 +80,7 @@ class ReworkTracker:
         data = {"version": 1, "contract": self._contract(), "queue": list(self.queue),
                 "identities": self.identities, "attempts": self.attempts,
                 "entries": self.entries, "exits": self.exits, "unmatched": self.unmatched,
-                "blocked": self.blocked}
+                "resets": self.resets, "blocked": self.blocked}
         encoded = json.dumps(data, sort_keys=True)
         if encoded == self._saved:
             return
@@ -124,6 +129,7 @@ class ReworkTracker:
                 self.storage_error = None
                 self.restored = False
                 self.entries = self.exits = self.unmatched = 0
+                self.resets += 1
                 for i in range(5):
                     self._set(i, 0)
         elif before is not None and not self.blocked:

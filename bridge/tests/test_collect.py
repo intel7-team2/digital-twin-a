@@ -84,6 +84,8 @@ TAGS = TagTable.from_config([
     {"name": "t1_ir", "device": "D2403", "kind": "word"},
     {"name": "t1_grade", "device": "D2405", "kind": "word"},
     {"name": "t1_cell", "device": "D2400", "kind": "word"},
+    {"name": "t1_busy", "device": "M2400"},
+    {"name": "t1_out", "device": "M2403"},
 ])
 RULES = [{"when": "t1_done", "event": "cell.test_end", "station": "2A-T1",
           "values": {"ocv_mv": "t1_voltage*1000", "ir_mohm": "t1_ir", "result_code": "t1_grade"},
@@ -103,11 +105,21 @@ class CollectorTest(unittest.TestCase):
         self.api.stop()
         self.tmp.cleanup()
 
-    def make(self, key=KEY, rules=RULES, station="2A-IN"):
-        cfg = {"enabled": True, "rule": rules, "outbox_path": str(Path(self.tmp.name) / "o.sqlite3"),
+    def make(self, key=KEY, rules=RULES, station="2A-IN", rework=None, outbox="o.sqlite3"):
+        cfg = {"enabled": True, "rule": rules, "outbox_path": str(Path(self.tmp.name) / outbox),
                "flush_ms": 50, "event_station": station, "end_run_on_stop": True}
         with mock.patch.dict("os.environ", {"BATTERY_API_URL": self.api.url, "BATTERY_API_KEY": key}):
-            return Collector(self.engine, cfg)
+            return Collector(self.engine, cfg, rework=rework)
+
+    def pulse(self, device, level=1):
+        self.plc.poke(device, level)
+        time.sleep(0.15)
+        self.plc.poke(device, 1 - level)
+        time.sleep(0.15)
+
+    def sent(self, n):
+        self.assertTrue(wait_until(lambda: len(self.api.events) == n))
+        return sorted(self.api.events.values(), key=lambda e: e["seq"])
 
     def measure(self, v, ir, grade):
         self.plc.poke("D2402", v)
@@ -180,11 +192,10 @@ class CollectorTest(unittest.TestCase):
 
     def test_rework_return_keeps_the_original_cell_id(self):
         class Rework:  # what ReworkTracker exposes after MC5 swapped part 101 for 205
-            identities, attempts, blocked = {}, {}, None
+            identities, attempts, blocked, resets = {}, {}, None, 0
 
         rules = [dict(RULES[0], cell_id="t1_cell")]
-        col = self.make(rules=rules)
-        col.rework = Rework()
+        col = self.make(rules=rules, rework=Rework())
         col.start()
         time.sleep(0.1)
         self.plc.poke("D2400", 101)
@@ -202,6 +213,60 @@ class CollectorTest(unittest.TestCase):
         self.assertTrue(evs[2]["payload"]["cell_id_missing"])
         self.assertEqual(col.cell_no, 0, "no bridge numbers when the part ID is the identity")
         col.stop()
+
+    def test_values_latched_at_measure_end_go_with_the_discharged_cell(self):
+        # cell 101 waits at the exit for the merge flag while 102 is measured; the tester has overwritten
+        # its registers by the time 101 is discharged
+        rules = [dict(RULES[0], when="t1_out", latch="!t1_busy", cell_id="t1_cell")]
+        self.plc.poke("M2400", 1)
+        time.sleep(0.1)
+        col = self.make(rules=rules)
+        col.start()
+        time.sleep(0.15)
+        for v in (372, 381):
+            self.plc.poke("D2402", v)
+            self.plc.poke("M2400", 0)                  # measurement end -> latch
+            time.sleep(0.15)
+            self.plc.poke("M2400", 1)                  # next measurement starts
+            time.sleep(0.15)
+        self.plc.poke("D2402", 999)                    # third cell still being measured
+        for cell in (101, 102, 103):
+            self.plc.poke("D2400", cell)
+            self.pulse("M2403")
+        evs = self.sent(3)
+        self.assertEqual([(e["entity_id"], e["payload"]["ocv_mv"]) for e in evs],
+                         [("R0001-000101", 3720), ("R0001-000102", 3810), ("R0001-000103", None)])
+        self.assertTrue(evs[2]["payload"]["values_missing"], "no measurement seen: no guessed values")
+        col.stop()
+
+    def test_blocked_tracker_and_reset_never_reuse_an_identity(self):
+        class Rework:
+            identities, attempts, blocked, resets = {205: 101}, {101: 1}, None, 0
+
+        rules = [dict(RULES[0], cell_id="t1_cell")]
+        rework = Rework()
+        col = self.make(rules=rules, rework=rework)
+        col.start()
+        time.sleep(0.1)
+        self.plc.poke("D2400", 205)
+        rework.blocked = "RESTART_RECONCILIATION_REQUIRED"
+        self.measure(371, 17, 1)                       # map may be stale: no entity
+        rework.blocked, rework.identities, rework.attempts, rework.resets = None, {}, {}, 1
+        self.plc.poke("D2400", 101)
+        self.measure(372, 16, 1)                       # part IDs restarted: new epoch, not the old 101
+        evs = self.sent(2)
+        self.assertEqual([e["entity_id"] for e in evs], [None, "R0001-100101"])
+        self.assertEqual(evs[0]["payload"]["identity_blocked"], "RESTART_RECONCILIATION_REQUIRED")
+        self.assertEqual(evs[0]["payload"]["physical_id"], 205)
+        col.stop()
+        self.assertEqual(col.id_epoch, 0, "a new run starts at epoch 0")
+
+    def test_open_run_keeps_its_numbering(self):
+        col = self.make()                              # bridge numbers
+        col.outbox.set_meta("run_id", 7)
+        col.outbox.db.close()
+        with self.assertRaises(ValueError):
+            self.make(rules=[dict(RULES[0], cell_id="t1_cell")])
 
     def test_cell_rules_cannot_mix_part_ids_and_bridge_numbers(self):
         rules = [dict(RULES[0], cell_id="t1_cell"), RULES[0]]
@@ -236,3 +301,23 @@ class CollectorTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ConfigLoadTest(unittest.TestCase):
+    def test_fixed_candidate_collector_builds(self):
+        import tomllib
+        from bridge.app import Bridge
+        root = Path(__file__).resolve().parents[2]
+        cfg = tomllib.loads((root / "bridge/config/line_2a_fixed_candidate.toml").read_text(encoding="utf-8"))
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
+            cfg["collector"] |= {"enabled": True, "outbox_path": str(Path(tmp) / "o.sqlite3")}
+            cfg["rework"]["state_path"] = str(Path(tmp) / "rework.json")
+            cfg.pop("sim", None)
+            with mock.patch.dict("os.environ", {"BATTERY_API_URL": "", "BATTERY_API_KEY": ""}):
+                bridge = Bridge(cfg, driver_factory=MemoryDriver)
+            col = bridge.collector
+            self.assertIs(col.rework, bridge.links.rework)
+            self.assertEqual([(r.when, r.latch, r.cell_id) for r in col.rules],
+                             [(f"tester{n}_discharge", f"machining_center_{n - 1}_is_busy", f"tester{n}_cell_id")
+                              for n in range(1, 5)])
+            col.outbox.db.close()
