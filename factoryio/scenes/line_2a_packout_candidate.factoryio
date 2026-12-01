@@ -1284,18 +1284,6 @@
     <ComponentIO Index="-1" CurrentOperatingMode="0" Color="7" />
   </Object>
   <Object Locked="False" GroupKey="00000000-0000-0000-0000-000000000000">
-    <Proxy PrefabName="FreeRoller" Key="4e09c87f-8925-47b3-85a2-a2919701afd5">
-      <Position X="213" Y="8" Z="228" />
-      <Rotation X="-0.5" Y="-0.5" Z="-0.5" W="0.5" />
-      <FineRotation>0</FineRotation>
-      <FinePosition>0</FinePosition>
-      <Forward X="0" Y="1" Z="0" />
-      <Up X="1" Y="0" Z="0" />
-      <Right X="0" Y="0" Z="1" />
-    </Proxy>
-    <ComponentIO Index="-1" CurrentOperatingMode="0" />
-  </Object>
-  <Object Locked="False" GroupKey="00000000-0000-0000-0000-000000000000">
     <Proxy PrefabName="BeltConveyor6M" Key="b5767441-77e5-41a7-a487-ef8e809ba1e8">
       <Position X="219" Y="3" Z="207" />
       <Rotation X="0" Y="-1" Z="0" W="0" />
@@ -2443,6 +2431,18 @@
       <Forward X="0" Y="0" Z="1" />
       <Up X="0" Y="1" Z="0" />
       <Right X="1" Y="0" Z="0" />
+    </Proxy>
+    <ComponentIO Index="-1" CurrentOperatingMode="0" Color="7" />
+  </Object>
+  <Object Locked="False" GroupKey="00000000-0000-0000-0000-000000000000">
+    <Proxy PrefabName="Aligner3" Key="b04b3533-eb1a-577c-a0e9-414fe8b6f3ce">
+      <Position X="201" Y="8" Z="226" />
+      <Rotation X="0" Y="-0.7071068" Z="0" W="-0.7071068" />
+      <FineRotation>0</FineRotation>
+      <FinePosition>0</FinePosition>
+      <Forward X="1" Y="0" Z="0" />
+      <Up X="0" Y="1" Z="0" />
+      <Right X="0" Y="0" Z="-1" />
     </Proxy>
     <ComponentIO Index="-1" CurrentOperatingMode="0" Color="7" />
   </Object>

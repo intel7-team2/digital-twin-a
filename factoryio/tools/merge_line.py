@@ -29,8 +29,10 @@ from __future__ import annotations
 
 import argparse
 import ast
+import copy
 import csv
 import re
+import subprocess
 import uuid
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -133,9 +135,17 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=OUT)
     parser.add_argument("--config", type=Path, default=CONFIG)
+    parser.add_argument("--source-ref", help="Read the three source scenes from a local Git ref for repeatable candidate generation")
+    parser.add_argument("--clear-merge-seam", action="store_true",
+                        help="Remove the vertical FreeRoller at the c6-to-c16 transfer seam (candidate only)")
+    parser.add_argument("--guide-merge-entry", action="store_true",
+                        help="Add a far-edge guide to c6 for the perpendicular role1 entry (candidate only)")
     args = parser.parse_args()
     output, config = args.output, args.config
-    roots = {r: ET.parse(SCENES / f"{name}.factoryio").getroot() for r, name in SRC.items()}
+    roots = {r: (ET.fromstring(subprocess.check_output(
+                    ["git", "show", f"{args.source_ref}:factoryio/scenes/{name}.factoryio"], cwd=ROOT))
+                 if args.source_ref else ET.parse(SCENES / f"{name}.factoryio").getroot())
+             for r, name in SRC.items()}
     point_name, point_kind = {}, {}
     for root in roots.values():
         for e in root.iter():
@@ -157,6 +167,11 @@ def main() -> None:
     # ② stand-in for ①: the emitter that made cells at ②'s entry. (The X 186 belt column c26 -> c2 -> c6
     # is ②'s rework return loop, not a stand-in: it stays, and ① now joins it on c6.)
     remove("2", lambda o: (pos(o)[0], pos(o)[1], pos(o)[3]) == ("Emitter", 218, 229), "② stand-in for ①'s cells")
+    if args.clear_merge_seam:
+        # This upright roller occupies the side-transfer seam. A one-cell FIO
+        # comparison stalled with it present and passed to VS11 with it removed.
+        remove("2", lambda o: pos(o) == ("FreeRoller", 213, 8, 228),
+               "candidate: upright roller blocks c6 -> c16 side transfer")
     # ③ duplicates of ② (same part, same place) and parts sitting on ②'s parts
     p2 = [pos(o) for o in objs["2"]]
     remove("3", lambda o: any(near(pos(o), q) for q in p2), "duplicate of ② part")
@@ -167,6 +182,13 @@ def main() -> None:
     remove("3", lambda o: pos(o)[0] in ("DiffusePhotoelectricSensor", "VisionSensor", "Bracket", "MetalCorner")
            and any(abs(pos(o)[1] - q[1]) <= 4 and abs(pos(o)[3] - q[3]) <= 4 for q in sensors2),
            "same spot as a ② sensor")
+
+    if args.guide_merge_entry:
+        guide = copy.deepcopy(next(o for o in objs["2"] if pos(o) == ("Aligner3", 282, 8, 73)))
+        proxy = guide.find("Proxy")
+        proxy.set("Key", str(uuid.uuid5(uuid.NAMESPACE_URL, "2a/merge/c6/far-edge-guide")))
+        proxy.find("Position").attrib.update(X="201", Y="8", Z="226")
+        objs["2"].append(guide)
 
     # ① last belt: 6 m at (193, 214) heading -Z crosses ②'s c6 -> 2 m belt ending on c6
     for o in objs["1"]:

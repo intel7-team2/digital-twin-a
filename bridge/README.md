@@ -29,10 +29,12 @@ python -m bridge --config bridge/config/line_2a_packout_candidate.toml
 병합 도구는 표시 이름 대신 원본 Modbus 포트 번호를 사용하므로, 빈 포트나 이름이 바뀐 센서 때문에 주소가 밀리지 않는다. 후보를 재생성하려면:
 
 ```powershell
-python factoryio/tools/merge_line.py --output factoryio/scenes/line_2a_packout_candidate.factoryio --config bridge/config/line_2a_packout_candidate.toml
+python factoryio/tools/merge_line.py --source-ref b1e4f4b --clear-merge-seam --guide-merge-entry --output factoryio/scenes/line_2a_packout_candidate.factoryio --config bridge/config/line_2a_packout_candidate.toml
 ```
 
 후보의 collector는 꺼져 있다. 실제 씬 운전 확인과 운영 DB 회차 기록을 구분한다. 최신 운전 관찰과 남은 항목은 `docs/handoff/2026-12-01-bridge-line-handoff.md`의 후속 기록을 따른다.
+
+`--clear-merge-seam`은 c6→c16 접속부의 세로 FreeRoller (213,8,228) 하나를 제외한다. `--guide-merge-entry`는 수신 벨트의 반대쪽에 Aligner3 (201,8,226)를 추가한다. 롤러 제외만으로는 반복 진단에서 6개 중 5개만 비전을 통과했고 낙하가 관찰되어, 후보는 두 옵션을 함께 사용한다. 가이드 보완 사본의 신규 투입 경로에서는 4초 간격 6개 모두 본선 비전 통과를 확인했다. 이는 강제 벨트를 사용한 해당 연결부 진단이며 전체 PLC 운전 검증이 아니다. 원본 역할별 씬과 I/O 배치는 바꾸지 않으며, 기본 병합에는 두 옵션이 적용되지 않는다.
 
 동일 셀의 전체 이력은 아직 보장하지 않는다. 재측정 ID 매핑은 메모리 상태이며 현재 collector는 측정 완료마다 새 셀 번호를 만든다. 이송 연결부·remover/emitter·기록 연속성의 확인 근거와 남은 수정 순서는 `docs/handoff/2026-12-01-line-integrity-audit.md`에 있다.
 
