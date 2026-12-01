@@ -10,6 +10,31 @@ PLC에 쓰는 유일한 Python 프로그램. 설계와 단계는 [docs/bridge-pl
 | `config/line_v0.toml` | 시뮬레이션 PLC (`plc/line_v0.txt` 래더, 브리지 안에서 실행) | `line_v0.factoryio` |
 | `config/role1_mx.toml` | **GX Simulator2** (`plc/role1/pivot_arm_sorter.gxw`) ← MX Component | `role1_pivot_arm_sorter.bridge.factoryio` (MX OPC 씬의 Modbus 사본) |
 | `config/line_2a_full.toml` | GX Simulator2 **A = ①, B = ②** (래더마다 GX Works2 창 하나), ③은 메모리 | `line_2a_full.factoryio` (`factoryio/tools/merge_line.py`) |
+| `config/line_2a_packout_candidate.toml` | **A = ① 합류 패치, B = ②, C = ③ Q03UDE 사본**. 운영 DB 수집 꺼짐 | `line_2a_packout_candidate.factoryio` |
+
+## 12/1 통합 후보
+
+① 사본은 `plc/role1/patches/2026-12-01-merge/`, ③ 사본은 `plc/role3/patches/2026-12-01-q03ude/`에 있다. 각 README의 담당자 검토 범위를 확인한다. 후보 설정과 후보 씬은 함께 사용하고, 기존 C#·포장 단독 브리지는 동시에 실행하지 않는다.
+
+```powershell
+python -m bridge --config bridge/config/line_2a_packout_candidate.toml
+```
+
+`multi` 경로의 `address_map`은 전역 주소 범위를 해당 PLC의 로컬 시작 주소로 옮긴다. 예: `address_map = { "M2800-M2899" = "M2500", "D2067" = "D2030" }`. 읽기·쓰기·일괄 접근에 같은 변환을 적용한다. ② 주소와 겹치는 포장 주소를 분리하기 위한 기능이다.
+
+`[rework] enabled = true`는 MC5 입구 `D2031`의 원래 ID를 FIFO에 보관하고, 출구 `D2032`의 새 물리 ID와 연결한다. `D2579` 입구 원래 ID, `D2580` 출구 원래 ID, `D2581` 새 물리 ID, `D2582` 누적 재측정 횟수, `D2583` 대기 수. 재시작 시 빈 씬에서 RESET한다. 출구 ID만 수신하거나 연결이 끊기면 ID를 추측하지 않고 추적을 중지하며 `/health.links`에 원인을 표시한다. 새 측정값·등급을 생성하거나 복귀 셀의 등급을 분류기에 주입하지는 않는다.
+
+`[fio.motion]`은 원본 포장 브리지의 READY/ARM·Grab 전송 후 50 ms 대기 계약을 제공한다. 3축 피드백 수신 전에는 동작시키지 않고, 정지·일시정지·리셋·오래된 PLC 스냅샷에서는 피드백 위치를 유지한다. 후보 씬의 `ScaleFactor=100`이 필요하다 (0..10 V ↔ PLC 0..1000).
+
+병합 도구는 표시 이름 대신 원본 Modbus 포트 번호를 사용하므로, 빈 포트나 이름이 바뀐 센서 때문에 주소가 밀리지 않는다. 후보를 재생성하려면:
+
+```powershell
+python factoryio/tools/merge_line.py --output factoryio/scenes/line_2a_packout_candidate.factoryio --config bridge/config/line_2a_packout_candidate.toml
+```
+
+후보의 collector는 꺼져 있다. 실제 씬 운전 확인과 운영 DB 회차 기록을 구분한다. 최신 운전 관찰과 남은 항목은 `docs/handoff/2026-12-01-bridge-line-handoff.md`의 후속 기록을 따른다.
+
+동일 셀의 전체 이력은 아직 보장하지 않는다. 재측정 ID 매핑은 메모리 상태이며 현재 collector는 측정 완료마다 새 셀 번호를 만든다. 이송 연결부·remover/emitter·기록 연속성의 확인 근거와 남은 수정 순서는 `docs/handoff/2026-12-01-line-integrity-audit.md`에 있다.
 
 ## 실행 (line_v0 시연을 브리지 경유로)
 
