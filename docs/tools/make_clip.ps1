@@ -57,6 +57,8 @@ if (-not $NoGif) {
   if ($LASTEXITCODE) { throw "ffmpeg gif failed" }
 }
 
-Get-ChildItem $mp4, $jpg, $(if (-not $NoGif) { $gif }) |
+$outs = @($mp4, $jpg)
+if (-not $NoGif) { $outs += $gif }
+Get-ChildItem $outs |
   Select-Object Name, @{n = "MB"; e = { [math]::Round($_.Length / 1MB, 2) } } |
   Format-Table -AutoSize
