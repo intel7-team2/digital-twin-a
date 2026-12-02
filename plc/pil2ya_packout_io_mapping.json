@@ -1,0 +1,10 @@
+{
+  "coil:17": {
+    "device": "M2712",
+    "label": "pallet ref sensor 2"
+  },
+  "input:9": {
+    "device": "M2770",
+    "label": "pallet conv2 stop"
+  }
+}

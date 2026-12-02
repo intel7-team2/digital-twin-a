@@ -10,6 +10,7 @@ import time
 from threading import Event, Lock, Thread
 
 import pil2ya_packout_transport as base
+from pil2ya_packout_io_mapping import SCENE, load_assignments, mapped_ports, scene_layout
 
 # Provisional solo-test map, within the team's ② and ③ allocations.
 # The bridge writes only the inputs below. The ladder owns all outputs.
@@ -47,6 +48,18 @@ ARM = "M2781"
 GRAB_PORT = 13
 GRAB_DEVICE = "M2760"
 GRAB_SETTLE_SECONDS = 0.050
+CLAMP_TRACE_DEVICES = ("M2522", "M2523", "M2529", "M2530", "M2767")
+CLAMP_TRACE_COILS = {
+    0: "FIO Run", 1: "FIO Pause", 2: "FIO Reset",
+    6: "FIO cell ref sensor1 (M2710)", 16: "FIO Clamped (M2720)",
+}
+CLAMP_OUTPUT_PORT = 20
+DEFAULT_PORTS = {
+    "coil": tuple(INPUTS.values()),
+    "input": tuple(OUTPUTS.values()),
+    "holding": NUMERIC_DEVICES,
+    "register": (*TARGET_DEVICES, CONVEYOR_SPEED_DEVICE),
+}
 
 
 def write_trace(queue, folder):
@@ -73,6 +86,7 @@ class AnalogBridge(base.ModbusBridge):
     input_devices = tuple(INPUTS.values())
     output_devices = tuple(OUTPUTS.values())
     numeric_devices = NUMERIC_DEVICES
+    extra_registers = ()
     actuator_devices = tuple(device for device in output_devices if device)
     snapshot_devices = (*actuator_devices, ARM, CONVEYOR_SPEED_DEVICE, *TARGET_DEVICES)
 
@@ -111,9 +125,11 @@ class AnalogBridge(base.ModbusBridge):
                 values = reader.read(addresses)
                 completed = time.monotonic()
                 self.trace_mx("read_outputs", started, tuple(values[-3:]), completed)
+                sample = dict(zip(addresses, values, strict=True))
                 with self.poll_lock:
                     if generation == self.output_generation:
-                        self.latest_outputs = (completed, dict(zip(addresses, values, strict=True)))
+                        self.latest_outputs = (completed, sample)
+                self.trace_clamp_plc(sample, completed)
             except (OSError, RuntimeError) as error:
                 self.poll_error = error
                 self.poll_stop.set()
@@ -144,6 +160,7 @@ class AnalogBridge(base.ModbusBridge):
         addresses = self.snapshot_devices
         results = self.server.mx.read(addresses)
         self.snapshot = (request_type, time.monotonic(), dict(zip(addresses, results, strict=True)))
+        self.trace_clamp_plc(self.snapshot[2], self.snapshot[1])
         return [self.snapshot[2][device] for device in devices]
 
     def clear_connection(self):
@@ -154,6 +171,7 @@ class AnalogBridge(base.ModbusBridge):
 
     def handle(self):
         self.last_motion_sample = {}
+        self.last_clamp_plc_sample = {}
         self.sent_grab = None
         self.grab_sent_at = 0.0
         self.sent_z = None
@@ -197,6 +215,8 @@ class AnalogBridge(base.ModbusBridge):
                     self.pending_position = changed
                 self.position_available.set()
                 cache[1:4] = changed
+            if start + len(values) > 4:
+                self.write_inputs(mapping, cache, 4, values[4 - start:])
             return
         if any(mapping[index] is not None and cache[index] != value
                for index, value in enumerate(values, start)):
@@ -207,7 +227,7 @@ class AnalogBridge(base.ModbusBridge):
                     self.latest_outputs = None
         super().write_inputs(mapping, cache, start, values)
         if mapping is self.numeric_devices:
-            self.position_seen.update(index for index in range(start, start + len(values)) if index > 0)
+            self.position_seen.update(range(max(1, start), min(4, start + len(values))))
             if len(self.position_seen) == 3 and not self.ready:
                 self.server.mx.write([READY], [1])
                 self.ready = True
@@ -237,6 +257,16 @@ class AnalogBridge(base.ModbusBridge):
 
         if not self.server.trace:
             return
+        if function in (5, 15):
+            for index, label in CLAMP_TRACE_COILS.items():
+                if function == 5 and index == start:
+                    self.record_motion(label, int(count != 0), received_at)
+                elif function == 15 and start <= index < start + count:
+                    bit = index - start
+                    self.record_motion(label, (request[6 + bit // 8] >> (bit % 8)) & 1, received_at)
+        elif function == 2 and start <= CLAMP_OUTPUT_PORT < start + count:
+            bit = CLAMP_OUTPUT_PORT - start
+            self.record_motion("FIO Clamp output (Input 20)", (response[2 + bit // 8] >> (bit % 8)) & 1, received_at)
         if function in (2, 4, 15, 16):
             previous = self.last_request_at.get(function)
             self.last_request_at[function] = received_at
@@ -250,12 +280,23 @@ class AnalogBridge(base.ModbusBridge):
                 offset = 2 + 2 * (index - start)
                 if index == CONVEYOR_SPEED_REGISTER:
                     self.record_motion("cell conv1 speed", struct.unpack_from(">h", response, offset)[0], received_at)
-                else:
+                elif index < CONVEYOR_SPEED_REGISTER:
                     self.record_motion(f"{'XYZ'[index]} target", struct.unpack_from(">H", response, offset)[0], received_at)
         elif function in (6, 16):
             feedback_end = start + (1 if function == 6 else count)
             for index in range(max(1, start), min(4, feedback_end)):
                 self.record_motion(f"{'XYZ'[index - 1]} position", self.numeric[index], received_at)
+
+    def trace_clamp_plc(self, sample, observed_at):
+        if not self.server.trace:
+            return
+        for device in CLAMP_TRACE_DEVICES:
+            if device not in sample:
+                continue
+            value = sample[device]
+            if self.last_clamp_plc_sample.get(device) != value:
+                self.last_clamp_plc_sample[device] = value
+                self.queue_trace("motion", f"{observed_at:.6f} PLC {device}={value}\n")
 
     def record_motion(self, name, value, received_at):
         if self.last_motion_sample.get(name) == value:
@@ -277,22 +318,28 @@ class AnalogBridge(base.ModbusBridge):
         if len(message) != 5:
             return bytes((0x84, 3))
         start, count = struct.unpack_from(">HH", message, 1)
-        register_count = CONVEYOR_SPEED_REGISTER + 1
+        extra_start = CONVEYOR_SPEED_REGISTER + 1
+        register_count = extra_start + len(self.extra_registers)
         if not 1 <= count <= register_count or start + count > register_count:
             return bytes((0x84, 2))
         run = self.digital[0] and not (self.digital[1] or self.digital[2])
         reads_robot = start < CONVEYOR_SPEED_REGISTER
-        reads_speed = start + count > CONVEYOR_SPEED_REGISTER
+        reads_speed = start <= CONVEYOR_SPEED_REGISTER < start + count
         robot_devices = (ARM, GRAB_DEVICE, *TARGET_DEVICES) if run and self.ready and reads_robot else ()
         speed_devices = (CONVEYOR_SPEED_DEVICE,) if run and reads_speed else ()
-        devices = robot_devices + speed_devices
+        extra_lo = max(0, start - extra_start)
+        extra_hi = max(0, start + count - extra_start)
+        extra_ports = self.extra_registers[extra_lo:extra_hi]
+        devices = robot_devices + speed_devices + tuple(device for device in extra_ports if run and device)
         sample = self.read_actuator_snapshot("analog", devices) if devices else []
         if reads_robot:
             self.update_robot_targets(sample[:len(robot_devices)])
-        speed = sample[-1] if speed_devices else 0
+        speed = sample[len(robot_devices)] if speed_devices else 0
         if not -1000 <= speed <= 1000:
             speed = 0
-        values = (*(self.hold or [0, 0, 0]), speed & 0xFFFF)[start:start + count]
+        values = list((*(self.hold or [0, 0, 0]), speed & 0xFFFF)[start:start + count])
+        extra_values = iter(sample[len(robot_devices) + len(speed_devices):])
+        values.extend(next(extra_values) & 0xFFFF if run and device else 0 for device in extra_ports)
         return bytes((4, 2 * count)) + struct.pack(">" + "H" * count, *values)
 
     def update_robot_targets(self, sample):
@@ -313,6 +360,22 @@ class AnalogBridge(base.ModbusBridge):
         self.armed = False
 
 
+def configured_bridge(assignments, scene_counts=None, trace=False):
+    ports = mapped_ports(DEFAULT_PORTS, assignments, scene_counts)
+    extra_trace_devices = tuple(device for device in CLAMP_TRACE_DEVICES if trace and device not in ports["input"])
+
+    class ConfiguredBridge(AnalogBridge):
+        input_devices = ports["coil"]
+        output_devices = ports["input"]
+        numeric_devices = ports["holding"]
+        extra_registers = ports["register"][len(DEFAULT_PORTS["register"]):]
+        actuator_devices = tuple(device for device in ports["input"] if device)
+        snapshot_devices = (*actuator_devices, *(device for device in extra_registers if device),
+                            *extra_trace_devices, ARM, CONVEYOR_SPEED_DEVICE, *TARGET_DEVICES)
+
+    return ConfiguredBridge
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--station", type=int, default=1)
@@ -323,16 +386,17 @@ def main():
     args = parser.parse_args()
     if args.dual_mx and args.sync_mx:
         parser.error("--dual-mx requires background MX exchange")
-    folder = Path(__file__).resolve().parent
-    scene = folder.parent / "factoryio" / "scenes" / "pil2ya_packout.factoryio"
+    scene = SCENE
     if not scene.is_file():
         parser.exit(1, f"Scene file missing: {scene}\n")
     print(f"Scene: {scene}", flush=True)
     try:
+        _, scene_counts = scene_layout()
+        handler = configured_bridge(load_assignments(), scene_counts, trace=args.trace)
         with ExitStack() as stack:
             mx = stack.enter_context(base.MxStation(args.station))
             reader = stack.enter_context(base.MxStation(args.station)) if args.dual_mx else None
-            server = stack.enter_context(base.LocalServer(("127.0.0.1", 502), AnalogBridge))
+            server = stack.enter_context(base.LocalServer(("127.0.0.1", 502), handler))
             server.mx, server.trace = mx, args.trace
             server.mx_reader = reader
             print(f"MX read/write sessions: {2 if reader else 1}", flush=True)
@@ -341,8 +405,8 @@ def main():
                 server.trace_queue = Queue(maxsize=4096)
                 writer = Thread(target=write_trace, args=(server.trace_queue, Path(tempfile.gettempdir())), daemon=True)
                 writer.start()
-            inputs = [device for device in AnalogBridge.input_devices if device]
-            inputs.extend((*NUMERIC_DEVICES, READY, ARM, CONVEYOR_SPEED_DEVICE))
+            inputs = [device for device in (*handler.input_devices, *handler.numeric_devices) if device]
+            inputs.extend((READY, ARM, CONVEYOR_SPEED_DEVICE))
             mx.write(inputs, [0] * len(inputs))
             print(f"MX station {args.station} connected. Listening on 127.0.0.1:502.", flush=True)
             if args.stop_on_stdin:
@@ -363,7 +427,7 @@ def main():
                     writer.join(timeout=1)
     except KeyboardInterrupt:
         pass
-    except (OSError, RuntimeError) as error:
+    except (OSError, RuntimeError, ValueError) as error:
         parser.exit(1, f"{error}\n")
 
 
