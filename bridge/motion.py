@@ -12,10 +12,20 @@ from .core import Priority
 from .devices import Device
 
 
-def motion_devices(cfg: dict) -> set[Device]:
+def motion_lanes(cfg: dict) -> list[dict]:
+    """One config per robot. `lanes = [{ready, arm, grab, feedback, targets, speed}, ...]` gives several
+    robots on one Modbus link (the three-lane packout); keys outside `lanes` (run, grab_settle_ms) are shared."""
     if not cfg or not cfg.get("enabled"):
-        return set()
-    return {Device.parse(cfg.get(k, d)) for k, d in
+        return []
+    lanes = cfg.get("lanes")
+    if not lanes:
+        return [cfg]
+    base = {k: v for k, v in cfg.items() if k != "lanes"}
+    return [{**base, **lane} for lane in lanes]
+
+
+def motion_devices(cfg: dict) -> set[Device]:
+    return {Device.parse(lane.get(k, d)) for lane in motion_lanes(cfg) for k, d in
             (("ready", "M2721"), ("arm", "M2781"), ("grab", "M2760"), ("run", "M2801"))}
 
 

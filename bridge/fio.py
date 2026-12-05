@@ -74,9 +74,10 @@ class FioModel:
         self.registers = [0] * SIZE
         self.last_rx = 0.0
         self.requests = 0
-        from .motion import MotionGuard
-        self.motion = (MotionGuard(engine, motion, self.reg_devs, self.aout_devs, self.act_devs)
-                       if motion and motion.get("enabled") else None)
+        from .motion import MotionGuard, motion_lanes
+        self.motions = [MotionGuard(engine, lane, self.reg_devs, self.aout_devs, self.act_devs)
+                        for lane in motion_lanes(motion or {})]
+        self.motion = self.motions[0] if self.motions else None
 
     @staticmethod
     def _check(address: int, count: int) -> None:
@@ -114,8 +115,8 @@ class FioModel:
         with self.lock:
             self.registers[address:address + len(values)] = list(values)
             regs = self.registers[:self.reg_count]
-        if self.motion:
-            self.motion.feedback_received(address, values)
+        for guard in self.motions:
+            guard.feedback_received(address, values)
         if not self.reg_devs:
             return
         if not self.reg_list:
@@ -159,29 +160,32 @@ class FioModel:
             vals = [0] * len(self.aout_devs)
         else:
             vals = [snap.raw.get(d, 0) for d in self.aout_devs]
-        if self.motion:
+        if self.motions:
             with self.lock:
                 running, paused, reset = self.coils[self.ctrl_first:self.ctrl_first + 3]
-            vals = self.motion.targets(vals, snap.raw, active and running and not (paused or reset))
+            for guard in self.motions:  # each guard only touches its own target and speed words
+                vals = guard.targets(vals, snap.raw, active and running and not (paused or reset))
         out = vals + [0] * (SIZE - len(vals))
         return out[address:address + count]
 
     def response_sent(self, request: bytes, response: bytes) -> None:
         """Start the 50 ms guard after the Grab response actually reaches the socket."""
-        if not self.motion or not response or response[0] != request[0]:
+        if not self.motions or not response or response[0] != request[0]:
             return
         address, count = struct.unpack_from(">HH", request, 1)
-        if request[0] == 2 and address <= self.motion.grab_index < address+count:
-            bit = self.motion.grab_index-address
-            self.motion.grab_sent((response[2+bit//8] >> (bit % 8)) & 1)
-        if request[0] == 4:
-            index = self.motion.target_indexes[2]
-            if address <= index < address+count:
-                self.motion.z_sent(struct.unpack_from(">H", response, 2+2*(index-address))[0])
+        for guard in self.motions:
+            if request[0] == 2 and address <= guard.grab_index < address+count:
+                bit = guard.grab_index-address
+                guard.grab_sent((response[2+bit//8] >> (bit % 8)) & 1)
+            if request[0] == 4:
+                index = guard.target_indexes[2]
+                if address <= index < address+count:
+                    guard.z_sent(struct.unpack_from(">H", response, 2+2*(index-address))[0])
 
     def on_disconnect(self) -> None:
-        if self.motion:
-            self.motion.disconnect()
+        if self.motions:
+            for guard in self.motions:
+                guard.disconnect()
             with self.lock:
                 for device in self.reg_devs:
                     self.sent.pop(device, None)
@@ -202,7 +206,8 @@ class FioModel:
                 "requests": self.requests,
                 "running": bool(self.coils[self.ctrl_first]),
                 "paused": bool(self.coils[self.ctrl_first + 1]),
-                **({"motion": self.motion.status()} if self.motion else {}),
+                **({"motion": self.motion.status()} if len(self.motions) == 1 else
+                   {"motion": [g.status() for g in self.motions]} if self.motions else {}),
             }
 
 
