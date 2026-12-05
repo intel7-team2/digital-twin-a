@@ -1,0 +1,38 @@
+{
+  "coil:17": {
+    "device": "M2712",
+    "label": "pallet ref sensor 2"
+  },
+  "input:9": {
+    "device": "M2770",
+    "label": "pallet conv2 stop"
+  },
+  "input:10": {
+    "device": "M2870",
+    "label": "turntable before stop 1"
+  },
+  "input:11": {
+    "device": "M2871",
+    "label": "turntable before stop 2"
+  },
+  "input:12": {
+    "device": "M2872",
+    "label": "turntable before stop 3"
+  },
+  "coil:42": {
+    "device": "M2873",
+    "label": "remover conv stop1 before"
+  },
+  "coil:43": {
+    "device": "M2874",
+    "label": "remover conv stop2 before"
+  },
+  "coil:44": {
+    "device": "M2875",
+    "label": "remover conv stop2 after"
+  },
+  "coil:45": {
+    "device": "M2876",
+    "label": "remover conv stop1 after"
+  }
+}

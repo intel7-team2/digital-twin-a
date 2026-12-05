@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cellect 2A · Factory I/O 3라인 입출력 매핑</title>
+<style>
+:root{color-scheme:light;font:16px/1.55 "Malgun Gothic",sans-serif;color:#182837;background:#eef3f7}
+body{max-width:1090px;margin:auto;padding:24px 16px 52px}
+h1,h2,p{margin:0 0 .65rem}header,section{padding:20px;margin-bottom:16px;border-radius:10px}
+header{background:#12334a;color:#fff}section{background:white;overflow-x:auto}
+nav{display:flex;flex-wrap:wrap;gap:12px;margin:12px 0}nav a{color:#075a7a}
+table{width:100%;border-collapse:collapse;text-align:left;font-size:.94rem}
+th,td{padding:8px 10px;border-bottom:1px solid #d9e2ea;vertical-align:top}
+th{background:#e5edf4}td:first-child{white-space:nowrap}tr:nth-child(even){background:#f7f9fc}
+code{font-family:Consolas,monospace}@media print{body{padding:0;background:white}tr,h2{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header><h1>Cellect 2A · Factory I/O 3라인 입출력 매핑</h1>
+<p>2026-12-06 갱신 · <code>pil2ya_packout_3line.factoryio</code> · <code>MAIN.csv</code></p>
+<p>Modbus TCP/IP Client · Coil 46개 · Input 49개 · Holding Reg 10개 · Input Reg 12개 · Scale Factor 100</p>
+</header>
+<nav aria-label="입출력 분류"><a href="#coil">Coil</a>
+<a href="#input">Input</a>
+<a href="#holding">Holding Reg</a>
+<a href="#register">Input Reg</a></nav>
+<main>
+<section><h2>턴테이블 합류 신호</h2>
+<p><code>M2875</code>는 2번 턴테이블 뒤, <code>M2876</code>은 1번 턴테이블 뒤의 감지 신호다.</p>
+<table><thead><tr><th scope="col">F4 포트</th><th scope="col">씬 태그</th><th scope="col">PLC 주소</th><th scope="col">위치와 용도</th></tr></thead><tbody>
+<tr><td>Input 10</td><td>turntable before stop 1</td><td>M2870</td><td>1번 라인 진입 스토퍼</td></tr>
+<tr><td>Input 11</td><td>turntable before stop 2</td><td>M2871</td><td>2번 라인 진입 스토퍼</td></tr>
+<tr><td>Input 12</td><td>turntable before stop 3</td><td>M2872</td><td>3번 라인 진입 스토퍼 예비 출력</td></tr>
+<tr><td>Coil 42</td><td>remover conv stop1 before</td><td>M2873</td><td>1번 합류부 공용 롤러 도착</td></tr>
+<tr><td>Coil 43</td><td>remover conv stop2 before</td><td>M2874</td><td>2번 합류부 공용 롤러 도착</td></tr>
+<tr><td>Coil 44</td><td>remover conv stop2 after</td><td>M2875</td><td>2번 턴테이블 뒤 감지</td></tr>
+<tr><td>Coil 45</td><td>remover conv stop1 after</td><td>M2876</td><td>1번 턴테이블 뒤 감지</td></tr>
+</tbody></table>
+</section>
+<section><h2>GX Works2에서 찾을 스텝</h2>
+<p>현재 래더에서 공용 롤러 스토퍼는 각 라인의 운전 출력 분기에 있다. L1·L2는 90도 리미트 b접점과 각 라인의 턴테이블 진입 상태를 병렬로 연결해 공용 스토퍼를 제어한다. L3의 공용 입구 스토퍼는 제거했다.</p>
+<table><thead><tr><th scope="col">라인</th><th scope="col">기존 공용 스토퍼</th><th scope="col">OUT 스텝</th><th scope="col">90도 입력 / 진입 상태</th><th scope="col">기존 Before 센서</th><th scope="col">진입 요청 스텝</th><th scope="col">새 진입 스토퍼</th><th scope="col">공용 도착 센서</th></tr></thead><tbody>
+<tr><td>1번</td><td>M2769</td><td>73</td><td>M2716 / M2531</td><td>M2722</td><td>366–369</td><td>M2870</td><td>M2873</td></tr>
+<tr><td>2번</td><td>M2807</td><td>441</td><td>M2736 / M2839</td><td>M2732</td><td>732–735</td><td>M2871</td><td>M2874</td></tr>
+<tr><td>3번</td><td>—</td><td>—</td><td>M2796</td><td>M2792</td><td>1080–1082</td><td>M2872</td><td>—</td></tr>
+</tbody></table>
+<h3>저장된 합류 상태 회로</h3>
+<table><thead><tr><th>라인</th><th>스텝</th><th>PLC 내부 비트</th><th>통과 시작과 종료 조건</th></tr></thead>
+<tbody><tr><td>L1</td><td>357–365</td><td>M2534</td><td>M2873 LOW(b접점)와 M2531 OFF에서 SET · M2876 하강엣지에서 RST</td></tr>
+<tr><td>L2</td><td>723–731</td><td>M2880</td><td>M2874 LOW(b접점)와 M2839 OFF에서 SET · M2875 하강엣지에서 RST</td></tr></tbody></table>
+<p><code>M2870</code>과 <code>M2871</code>은 각 라인의 진입 스토퍼 출력이다. <code>M2872</code>는 씬과 브리지에 매핑된 L3 진입 스토퍼 예비 출력이다. <code>Input 40</code>은 비워 두었다.</p>
+</section>
+<section id="coil"><h2>센서 · Factory I/O → PLC</h2><table><thead><tr><th scope="col">F4 포트</th><th scope="col">Factory I/O 태그</th><th scope="col">PLC 주소</th><th scope="col">상태</th></tr></thead><tbody>
+<tr><td>Coil 0</td><td>FACTORY I/O (Running)</td><td>M2501</td><td>연결</td></tr>
+<tr><td>Coil 1</td><td>FACTORY I/O (Paused)</td><td>M2502</td><td>연결</td></tr>
+<tr><td>Coil 2</td><td>FACTORY I/O (Reset)</td><td>M2503</td><td>연결</td></tr>
+<tr><td>Coil 3</td><td>Diffuse Sensor 4</td><td>M2510</td><td>연결</td></tr>
+<tr><td>Coil 4</td><td>Pusher 1 (Front Limit)</td><td>M2511</td><td>연결</td></tr>
+<tr><td>Coil 5</td><td>Pusher 1 (Back Limit)</td><td>M2512</td><td>연결</td></tr>
+<tr><td>Coil 6</td><td>cell ref sensor1</td><td>M2710</td><td>연결</td></tr>
+<tr><td>Coil 7</td><td>pallet ref sensor 1</td><td>M2711</td><td>연결</td></tr>
+<tr><td>Coil 8</td><td>Before Turntable1 Sensor</td><td>M2722</td><td>연결</td></tr>
+<tr><td>Coil 9</td><td>cell ref sensor2</td><td>M2723</td><td>연결</td></tr>
+<tr><td>Coil 10</td><td>Pick &amp; Place 2 (Box Detected)</td><td>M2714</td><td>연결</td></tr>
+<tr><td>Coil 11</td><td>Turntable 2 (Limit 0)</td><td>M2715</td><td>연결</td></tr>
+<tr><td>Coil 12</td><td>Turntable 2 (Limit 90)</td><td>M2716</td><td>연결</td></tr>
+<tr><td>Coil 13</td><td>Turntable 2 (Front Limit)</td><td>M2717</td><td>연결</td></tr>
+<tr><td>Coil 14</td><td>Turntable 2 (Back Limit)</td><td>M2718</td><td>연결</td></tr>
+<tr><td>Coil 15</td><td>Right Positioner 0 (Limit)</td><td>M2719</td><td>연결</td></tr>
+<tr><td>Coil 16</td><td>Right Positioner 0 (Clamped)</td><td>M2720</td><td>연결</td></tr>
+<tr><td>Coil 17</td><td>pallet ref sensor 2</td><td>M2712</td><td>연결</td></tr>
+<tr><td>Coil 18</td><td>L2 cell pickup sensor</td><td>M2730</td><td>연결</td></tr>
+<tr><td>Coil 19</td><td>L2 pallet work sensor</td><td>M2731</td><td>연결</td></tr>
+<tr><td>Coil 20</td><td>L2 before turntable sensor</td><td>M2732</td><td>연결</td></tr>
+<tr><td>Coil 21</td><td>L2 cell mid sensor</td><td>M2733</td><td>연결</td></tr>
+<tr><td>Coil 22</td><td>L2 Pick &amp; Place (Box Detected)</td><td>M2734</td><td>연결</td></tr>
+<tr><td>Coil 23</td><td>L2 Turntable (Limit 0)</td><td>M2735</td><td>연결</td></tr>
+<tr><td>Coil 24</td><td>L2 Turntable (Limit 90)</td><td>M2736</td><td>연결</td></tr>
+<tr><td>Coil 25</td><td>L2 Turntable (Front Limit)</td><td>M2737</td><td>연결</td></tr>
+<tr><td>Coil 26</td><td>L2 Turntable (Back Limit)</td><td>M2738</td><td>연결</td></tr>
+<tr><td>Coil 27</td><td>L2 Positioner (Limit)</td><td>M2739</td><td>연결</td></tr>
+<tr><td>Coil 28</td><td>L2 Positioner (Clamped)</td><td>M2740</td><td>연결</td></tr>
+<tr><td>Coil 29</td><td>L2 pallet reserve sensor</td><td>M2741</td><td>연결</td></tr>
+<tr><td>Coil 30</td><td>L3 cell pickup sensor</td><td>M2790</td><td>연결</td></tr>
+<tr><td>Coil 31</td><td>L3 pallet work sensor</td><td>M2791</td><td>연결</td></tr>
+<tr><td>Coil 32</td><td>L3 before turntable sensor</td><td>M2792</td><td>연결</td></tr>
+<tr><td>Coil 33</td><td>L3 cell mid sensor</td><td>M2793</td><td>연결</td></tr>
+<tr><td>Coil 34</td><td>L3 Pick &amp; Place (Box Detected)</td><td>M2794</td><td>연결</td></tr>
+<tr><td>Coil 35</td><td>L3 Turntable (Limit 0)</td><td>M2795</td><td>연결</td></tr>
+<tr><td>Coil 36</td><td>L3 Turntable (Limit 90)</td><td>M2796</td><td>연결</td></tr>
+<tr><td>Coil 37</td><td>L3 Turntable (Front Limit)</td><td>M2797</td><td>연결</td></tr>
+<tr><td>Coil 38</td><td>L3 Turntable (Back Limit)</td><td>M2798</td><td>연결</td></tr>
+<tr><td>Coil 39</td><td>L3 Positioner (Limit)</td><td>M2799</td><td>연결</td></tr>
+<tr><td>Coil 40</td><td>L3 Positioner (Clamped)</td><td>M2800</td><td>연결</td></tr>
+<tr><td>Coil 41</td><td>L3 pallet reserve sensor</td><td>M2801</td><td>연결</td></tr>
+<tr><td>Coil 42</td><td>remover conv stop1 before</td><td>M2873</td><td>연결</td></tr>
+<tr><td>Coil 43</td><td>remover conv stop2 before</td><td>M2874</td><td>연결</td></tr>
+<tr><td>Coil 44</td><td>remover conv stop2 after</td><td>M2875</td><td>연결</td></tr>
+<tr><td>Coil 45</td><td>remover conv stop1 after</td><td>M2876</td><td>연결</td></tr>
+</tbody></table></section>
+<section id="input"><h2>구동 출력 · PLC → Factory I/O</h2><table><thead><tr><th scope="col">F4 포트</th><th scope="col">Factory I/O 태그</th><th scope="col">PLC 주소</th><th scope="col">상태</th></tr></thead><tbody>
+<tr><td>Input 0</td><td>cell emitter 1</td><td>M2550</td><td>연결</td></tr>
+<tr><td>Input 1</td><td>main conv 1</td><td>M2551</td><td>연결</td></tr>
+<tr><td>Input 2</td><td>Pusher 1</td><td>M2552</td><td>연결</td></tr>
+<tr><td>Input 3</td><td>—</td><td>—</td><td>미사용</td></tr>
+<tr><td>Input 4</td><td>pallet emitter 1</td><td>M2751</td><td>연결</td></tr>
+<tr><td>Input 5</td><td>pallet conv1</td><td>M2752</td><td>연결</td></tr>
+<tr><td>Input 6</td><td>pallete conv2</td><td>M2753</td><td>연결</td></tr>
+<tr><td>Input 7</td><td>pallet conv1 stop</td><td>M2768</td><td>연결</td></tr>
+<tr><td>Input 8</td><td>remover conv stop1</td><td>M2769</td><td>연결</td></tr>
+<tr><td>Input 9</td><td>pallet conv2 stop</td><td>M2770</td><td>연결</td></tr>
+<tr><td>Input 10</td><td>turntable before stop 1</td><td>M2870</td><td>연결</td></tr>
+<tr><td>Input 11</td><td>turntable before stop 2</td><td>M2871</td><td>연결</td></tr>
+<tr><td>Input 12</td><td>turntable before stop 3</td><td>M2872</td><td>연결</td></tr>
+<tr><td>Input 13</td><td>Pick &amp; Place 2 (Grab)</td><td>M2760</td><td>연결</td></tr>
+<tr><td>Input 14</td><td>Turntable 1</td><td>M2761</td><td>연결</td></tr>
+<tr><td>Input 15</td><td>Turntable 2 Roll (+)</td><td>M2762</td><td>연결</td></tr>
+<tr><td>Input 16</td><td>Turntable 2 Roll (-)</td><td>M2763</td><td>연결</td></tr>
+<tr><td>Input 17</td><td>Remover Cov 1</td><td>M2764</td><td>연결</td></tr>
+<tr><td>Input 18</td><td>Remover 0 (Remove)</td><td>M2765</td><td>연결</td></tr>
+<tr><td>Input 19</td><td>Right Positioner 0 (Raise)</td><td>M2766</td><td>연결</td></tr>
+<tr><td>Input 20</td><td>Right Positioner 0 (Clamp)</td><td>M2767</td><td>연결</td></tr>
+<tr><td>Input 21</td><td>L2 cell emitter</td><td>M2802</td><td>연결</td></tr>
+<tr><td>Input 22</td><td>L2 pallet emitter</td><td>M2803</td><td>연결</td></tr>
+<tr><td>Input 23</td><td>L2 pallet feed conv</td><td>M2804</td><td>연결</td></tr>
+<tr><td>Input 24</td><td>L2 pallet exit conv</td><td>M2805</td><td>연결</td></tr>
+<tr><td>Input 25</td><td>L2 pallet work stop</td><td>M2806</td><td>연결</td></tr>
+<tr><td>Input 26</td><td>L2 turntable transfer stop</td><td>M2807</td><td>연결</td></tr>
+<tr><td>Input 27</td><td>L2 pallet reserve stop</td><td>M2808</td><td>연결</td></tr>
+<tr><td>Input 28</td><td>L2 Pick &amp; Place (Grab)</td><td>M2809</td><td>연결</td></tr>
+<tr><td>Input 29</td><td>L2 Turntable Turn</td><td>M2810</td><td>연결</td></tr>
+<tr><td>Input 30</td><td>L2 Turntable Roll (+)</td><td>M2811</td><td>연결</td></tr>
+<tr><td>Input 31</td><td>L2 Turntable Roll (-)</td><td>M2812</td><td>연결</td></tr>
+<tr><td>Input 32</td><td>Roller Conveyor (4m) 1</td><td>M2813</td><td>연결</td></tr>
+<tr><td>Input 33</td><td>L2 Positioner (Raise)</td><td>M2814</td><td>연결</td></tr>
+<tr><td>Input 34</td><td>L2 Positioner (Clamp)</td><td>M2815</td><td>연결</td></tr>
+<tr><td>Input 35</td><td>L3 cell emitter</td><td>M2816</td><td>연결</td></tr>
+<tr><td>Input 36</td><td>L3 pallet emitter</td><td>M2817</td><td>연결</td></tr>
+<tr><td>Input 37</td><td>L3 pallet feed conv</td><td>M2818</td><td>연결</td></tr>
+<tr><td>Input 38</td><td>L3 pallet exit conv</td><td>M2819</td><td>연결</td></tr>
+<tr><td>Input 39</td><td>L3 pallet work stop</td><td>M2820</td><td>연결</td></tr>
+<tr><td>Input 40</td><td>—</td><td>—</td><td>미사용</td></tr>
+<tr><td>Input 41</td><td>L3 pallet reserve stop</td><td>M2822</td><td>연결</td></tr>
+<tr><td>Input 42</td><td>L3 Pick &amp; Place (Grab)</td><td>M2823</td><td>연결</td></tr>
+<tr><td>Input 43</td><td>L3 Turntable Turn</td><td>M2824</td><td>연결</td></tr>
+<tr><td>Input 44</td><td>L3 Turntable Roll (+)</td><td>M2825</td><td>연결</td></tr>
+<tr><td>Input 45</td><td>L3 Turntable Roll (-)</td><td>M2826</td><td>연결</td></tr>
+<tr><td>Input 46</td><td>Roller Conveyor (4m) 0</td><td>M2827</td><td>연결</td></tr>
+<tr><td>Input 47</td><td>L3 Positioner (Raise)</td><td>M2828</td><td>연결</td></tr>
+<tr><td>Input 48</td><td>L3 Positioner (Clamp)</td><td>M2829</td><td>연결</td></tr>
+</tbody></table></section>
+<section id="holding"><h2>수치 입력 · Factory I/O → PLC</h2><table><thead><tr><th scope="col">F4 포트</th><th scope="col">Factory I/O 태그</th><th scope="col">PLC 주소</th><th scope="col">상태</th></tr></thead><tbody>
+<tr><td>Holding Reg 0</td><td>cell vision 1</td><td>D2030</td><td>연결</td></tr>
+<tr><td>Holding Reg 1</td><td>Pick &amp; Place 2 X Position (V)</td><td>D2060</td><td>연결</td></tr>
+<tr><td>Holding Reg 2</td><td>Pick &amp; Place 2 Y Position (V)</td><td>D2061</td><td>연결</td></tr>
+<tr><td>Holding Reg 3</td><td>Pick &amp; Place 2 Z Position (V)</td><td>D2062</td><td>연결</td></tr>
+<tr><td>Holding Reg 4</td><td>L2 Pick &amp; Place X Position (V)</td><td>D2067</td><td>연결</td></tr>
+<tr><td>Holding Reg 5</td><td>L2 Pick &amp; Place Y Position (V)</td><td>D2068</td><td>연결</td></tr>
+<tr><td>Holding Reg 6</td><td>L2 Pick &amp; Place Z Position (V)</td><td>D2069</td><td>연결</td></tr>
+<tr><td>Holding Reg 7</td><td>L3 Pick &amp; Place X Position (V)</td><td>D2074</td><td>연결</td></tr>
+<tr><td>Holding Reg 8</td><td>L3 Pick &amp; Place Y Position (V)</td><td>D2075</td><td>연결</td></tr>
+<tr><td>Holding Reg 9</td><td>L3 Pick &amp; Place Z Position (V)</td><td>D2076</td><td>연결</td></tr>
+</tbody></table></section>
+<section id="register"><h2>수치 출력 · PLC → Factory I/O</h2><table><thead><tr><th scope="col">F4 포트</th><th scope="col">Factory I/O 태그</th><th scope="col">PLC 주소</th><th scope="col">상태</th></tr></thead><tbody>
+<tr><td>Input Reg 0</td><td>Pick &amp; Place 2 X Set Point (V)</td><td>D2063</td><td>연결</td></tr>
+<tr><td>Input Reg 1</td><td>Pick &amp; Place 2 Y Set Point (V)</td><td>D2064</td><td>연결</td></tr>
+<tr><td>Input Reg 2</td><td>Pick &amp; Place 2 Z Set Point (V)</td><td>D2065</td><td>연결</td></tr>
+<tr><td>Input Reg 3</td><td>cell conv 1</td><td>D2066</td><td>연결</td></tr>
+<tr><td>Input Reg 4</td><td>L2 Pick &amp; Place X Set Point (V)</td><td>D2070</td><td>연결</td></tr>
+<tr><td>Input Reg 5</td><td>L2 Pick &amp; Place Y Set Point (V)</td><td>D2071</td><td>연결</td></tr>
+<tr><td>Input Reg 6</td><td>L2 Pick &amp; Place Z Set Point (V)</td><td>D2072</td><td>연결</td></tr>
+<tr><td>Input Reg 7</td><td>L2 cell conv</td><td>D2073</td><td>연결</td></tr>
+<tr><td>Input Reg 8</td><td>L3 Pick &amp; Place X Set Point (V)</td><td>D2077</td><td>연결</td></tr>
+<tr><td>Input Reg 9</td><td>L3 Pick &amp; Place Y Set Point (V)</td><td>D2078</td><td>연결</td></tr>
+<tr><td>Input Reg 10</td><td>L3 Pick &amp; Place Z Set Point (V)</td><td>D2079</td><td>연결</td></tr>
+<tr><td>Input Reg 11</td><td>L3 cell conv</td><td>D2080</td><td>연결</td></tr>
+</tbody></table></section>
+</main>
+</body>
+</html>

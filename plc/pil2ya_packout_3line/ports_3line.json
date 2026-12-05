@@ -1,0 +1,293 @@
+{
+  "scene": "pil2ya_packout_3line.factoryio",
+  "lanes": {
+    "2": {
+      "xyz_ready": "M2843",
+      "xyz_arm": "M2842",
+      "cell_count": "D2601",
+      "pallet_count": "C401",
+      "coil": {
+        "18": {
+          "device": "M2730",
+          "tag": "L2 cell pickup sensor"
+        },
+        "19": {
+          "device": "M2731",
+          "tag": "L2 pallet work sensor"
+        },
+        "20": {
+          "device": "M2732",
+          "tag": "L2 before turntable sensor"
+        },
+        "21": {
+          "device": "M2733",
+          "tag": "L2 cell mid sensor"
+        },
+        "22": {
+          "device": "M2734",
+          "tag": "L2 Pick & Place (Box Detected)"
+        },
+        "23": {
+          "device": "M2735",
+          "tag": "L2 Turntable (Limit 0)"
+        },
+        "24": {
+          "device": "M2736",
+          "tag": "L2 Turntable (Limit 90)"
+        },
+        "25": {
+          "device": "M2737",
+          "tag": "L2 Turntable (Front Limit)"
+        },
+        "26": {
+          "device": "M2738",
+          "tag": "L2 Turntable (Back Limit)"
+        },
+        "27": {
+          "device": "M2739",
+          "tag": "L2 Positioner (Limit)"
+        },
+        "28": {
+          "device": "M2740",
+          "tag": "L2 Positioner (Clamped)"
+        },
+        "29": {
+          "device": "M2741",
+          "tag": "L2 pallet reserve sensor"
+        }
+      },
+      "input": {
+        "21": {
+          "device": "M2802",
+          "tag": "L2 cell emitter"
+        },
+        "22": {
+          "device": "M2803",
+          "tag": "L2 pallet emitter"
+        },
+        "23": {
+          "device": "M2804",
+          "tag": "L2 pallet feed conv"
+        },
+        "24": {
+          "device": "M2805",
+          "tag": "L2 pallet exit conv"
+        },
+        "25": {
+          "device": "M2806",
+          "tag": "L2 pallet work stop"
+        },
+        "26": {
+          "device": "M2807",
+          "tag": "L2 turntable transfer stop"
+        },
+        "27": {
+          "device": "M2808",
+          "tag": "L2 pallet reserve stop"
+        },
+        "28": {
+          "device": "M2809",
+          "tag": "L2 Pick & Place (Grab)"
+        },
+        "29": {
+          "device": "M2810",
+          "tag": "L2 Turntable Turn"
+        },
+        "30": {
+          "device": "M2811",
+          "tag": "L2 Turntable Roll (+)"
+        },
+        "31": {
+          "device": "M2812",
+          "tag": "L2 Turntable Roll (-)"
+        },
+        "32": {
+          "device": "M2813",
+          "tag": "Roller Conveyor (4m) 1"
+        },
+        "33": {
+          "device": "M2814",
+          "tag": "L2 Positioner (Raise)"
+        },
+        "34": {
+          "device": "M2815",
+          "tag": "L2 Positioner (Clamp)"
+        }
+      },
+      "holding": {
+        "4": {
+          "device": "D2067",
+          "tag": "L2 Pick & Place X Position (V)"
+        },
+        "5": {
+          "device": "D2068",
+          "tag": "L2 Pick & Place Y Position (V)"
+        },
+        "6": {
+          "device": "D2069",
+          "tag": "L2 Pick & Place Z Position (V)"
+        }
+      },
+      "register": {
+        "4": {
+          "device": "D2070",
+          "tag": "L2 Pick & Place X Set Point (V)"
+        },
+        "5": {
+          "device": "D2071",
+          "tag": "L2 Pick & Place Y Set Point (V)"
+        },
+        "6": {
+          "device": "D2072",
+          "tag": "L2 Pick & Place Z Set Point (V)"
+        },
+        "7": {
+          "device": "D2073",
+          "tag": "L2 cell conv"
+        }
+      }
+    },
+    "3": {
+      "xyz_ready": "M2863",
+      "xyz_arm": "M2862",
+      "cell_count": "D2602",
+      "pallet_count": "C402",
+      "coil": {
+        "30": {
+          "device": "M2790",
+          "tag": "L3 cell pickup sensor"
+        },
+        "31": {
+          "device": "M2791",
+          "tag": "L3 pallet work sensor"
+        },
+        "32": {
+          "device": "M2792",
+          "tag": "L3 before turntable sensor"
+        },
+        "33": {
+          "device": "M2793",
+          "tag": "L3 cell mid sensor"
+        },
+        "34": {
+          "device": "M2794",
+          "tag": "L3 Pick & Place (Box Detected)"
+        },
+        "35": {
+          "device": "M2795",
+          "tag": "L3 Turntable (Limit 0)"
+        },
+        "36": {
+          "device": "M2796",
+          "tag": "L3 Turntable (Limit 90)"
+        },
+        "37": {
+          "device": "M2797",
+          "tag": "L3 Turntable (Front Limit)"
+        },
+        "38": {
+          "device": "M2798",
+          "tag": "L3 Turntable (Back Limit)"
+        },
+        "39": {
+          "device": "M2799",
+          "tag": "L3 Positioner (Limit)"
+        },
+        "40": {
+          "device": "M2800",
+          "tag": "L3 Positioner (Clamped)"
+        },
+        "41": {
+          "device": "M2801",
+          "tag": "L3 pallet reserve sensor"
+        }
+      },
+      "input": {
+        "35": {
+          "device": "M2816",
+          "tag": "L3 cell emitter"
+        },
+        "36": {
+          "device": "M2817",
+          "tag": "L3 pallet emitter"
+        },
+        "37": {
+          "device": "M2818",
+          "tag": "L3 pallet feed conv"
+        },
+        "38": {
+          "device": "M2819",
+          "tag": "L3 pallet exit conv"
+        },
+        "39": {
+          "device": "M2820",
+          "tag": "L3 pallet work stop"
+        },
+        "41": {
+          "device": "M2822",
+          "tag": "L3 pallet reserve stop"
+        },
+        "42": {
+          "device": "M2823",
+          "tag": "L3 Pick & Place (Grab)"
+        },
+        "43": {
+          "device": "M2824",
+          "tag": "L3 Turntable Turn"
+        },
+        "44": {
+          "device": "M2825",
+          "tag": "L3 Turntable Roll (+)"
+        },
+        "45": {
+          "device": "M2826",
+          "tag": "L3 Turntable Roll (-)"
+        },
+        "46": {
+          "device": "M2827",
+          "tag": "Roller Conveyor (4m) 0"
+        },
+        "47": {
+          "device": "M2828",
+          "tag": "L3 Positioner (Raise)"
+        },
+        "48": {
+          "device": "M2829",
+          "tag": "L3 Positioner (Clamp)"
+        }
+      },
+      "holding": {
+        "7": {
+          "device": "D2074",
+          "tag": "L3 Pick & Place X Position (V)"
+        },
+        "8": {
+          "device": "D2075",
+          "tag": "L3 Pick & Place Y Position (V)"
+        },
+        "9": {
+          "device": "D2076",
+          "tag": "L3 Pick & Place Z Position (V)"
+        }
+      },
+      "register": {
+        "8": {
+          "device": "D2077",
+          "tag": "L3 Pick & Place X Set Point (V)"
+        },
+        "9": {
+          "device": "D2078",
+          "tag": "L3 Pick & Place Y Set Point (V)"
+        },
+        "10": {
+          "device": "D2079",
+          "tag": "L3 Pick & Place Z Set Point (V)"
+        },
+        "11": {
+          "device": "D2080",
+          "tag": "L3 cell conv"
+        }
+      }
+    }
+  }
+}
