@@ -95,6 +95,8 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--scene", type=Path, default=SCENES / "line_2a_fixed_candidate.factoryio")
     ap.add_argument("--config", type=Path, default=ROOT / "bridge/config/line_2a_fixed_candidate.toml")
+    ap.add_argument("--wired", type=Path, default=SCENES / "line_2a_packout_candidate.factoryio",
+                    help="scene with the same ①② ports, used to refill ports the --scene file lost")
     ap.add_argument("--packout", type=Path, default=SCENES / "pil2ya_packout_3line.factoryio")
     ap.add_argument("--output", type=Path, default=SCENES / "line_2a_packout3.factoryio")
     ap.add_argument("--output-config", type=Path, default=ROOT / "bridge/config/line_2a_packout3.toml")
@@ -112,6 +114,15 @@ def main() -> None:
     for k in KINDS:
         if len(keys[k]) != len(devs[k]):
             raise SystemExit(f"{a.config.name}: {k} has {len(devs[k])} devices, scene driver has {len(keys[k])}")
+    # The hand-fixed scene lost nine ② belt ports (c16 under the ID vision, c2/c4/c12/c13/c18/c23/c24/c26 of the
+    # rework loop) while its config still lists their devices. Refill each hole from the candidate scene, which
+    # has the same ①② port layout with those belts wired.
+    line_points = {e.get("Key") for e in line.iter() if e.tag in IO_TAGS}
+    wired = driver_keys(ET.parse(a.wired).getroot())
+    for k in KINDS:
+        for i, key in enumerate(keys[k]):
+            if key is None and i < len(wired[k]) and wired[k][i] in line_points:
+                keys[k][i] = wired[k][i]
     if fio["control"]["first_coil"] != len(devs["BitInput"]) - 3:
         raise SystemExit("control coils are expected right after the sensors")
 
@@ -167,7 +178,8 @@ def main() -> None:
     ports = packout_ports()
     tkeys = driver_keys(three)
     added_points = {e.get("Key") for o in added for e in o.iter() if e.tag in IO_TAGS}
-    point_name = {e.get("Key"): e.get("Name") for root in (line, three) for e in root.iter() if e.tag in IO_TAGS}
+    # line names win: pil2ya's scene holds some ② points under ②'s keys with other names
+    point_name = {e.get("Key"): e.get("Name") for root in (three, line) for e in root.iter() if e.tag in IO_TAGS}
     # Run/Pause/Reset are driver keys (no scene object): keep them, last on the coils
     control = list(zip(keys["BitInput"][-3:], devs["BitInput"][-3:]))
     keys["BitInput"], devs["BitInput"] = keys["BitInput"][:-3], devs["BitInput"][:-3]

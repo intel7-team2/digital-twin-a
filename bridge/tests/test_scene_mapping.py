@@ -57,6 +57,9 @@ class ThreeLanePackoutTest(unittest.TestCase):
         self.assertEqual(port["M3009"], "L2 Pick & Place (Grab)")   # ladder M2809
         self.assertEqual(port["M3023"], "L3 Pick & Place (Grab)")   # ladder M2823
         self.assertEqual(port["Y1132"], "Pivot Arm Sorter 3 Belt (+)")  # ② untouched
+        # ② belts the hand-fixed scene had lost: c16 carries cells under the ID vision, the rest are the rework loop
+        for dev, name in {"Y1136": "c16", "Y1121": "c18", "Y1126": "c23", "Y1129": "c26"}.items():
+            self.assertEqual(port[dev], name)
 
     def test_role2_id_vision_survives_the_swap(self):
         root = ET.parse(ROOT / "factoryio/scenes/line_2a_packout3.factoryio").getroot()

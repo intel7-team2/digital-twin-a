@@ -19,9 +19,9 @@ BitInput,16,,Diffuse Sensor 4,X1041
 BitInput,17,,Diffuse Sensor 5,X1051
 BitInput,18,,Diffuse Sensor 6,X1061
 BitInput,19,,Diffuse Sensor 7,X1071
-BitInput,20,,Diffuse Sensor 4,X1100
-BitInput,21,,Diffuse Sensor 5,X1101
-BitInput,22,,Diffuse Sensor 6,X1102
+BitInput,20,,DS_A,X1100
+BitInput,21,,DS_B,X1101
+BitInput,22,,DS_C,X1102
 BitInput,23,,DS_1,X1103
 BitInput,24,,DS_2,X1104
 BitInput,25,,cell ref sensor1,M2710
@@ -107,79 +107,83 @@ BitOutput,36,,Pivot Arm Sorter 2 Belt (+),Y1028
 BitOutput,37,,Pivot Arm Sorter 3 Turn,Y1025
 BitOutput,38,,Pivot Arm Sorter 3 Belt (+),Y1029
 BitOutput,39,,c6,Y1115
-BitOutput,40,,Belt Conveyor (6m) 8,Y1120
-BitOutput,41,,Belt Conveyor (6m) 6,Y1135
-BitOutput,42,,c1,Y1110
-BitOutput,43,,Machining Center 5 (Produce Lids),Y110A
-BitOutput,44,,Machining Center 5 (Start),Y1109
-BitOutput,45,,Machining Center 5 (Reset),Y110B
-BitOutput,46,,c19,Y1122
-BitOutput,47,,c20,Y1123
-BitOutput,48,,c21,Y1124
-BitOutput,49,,c22,Y1125
-BitOutput,50,,c11,Y111A
-BitOutput,51,,c14,Y1134
-BitOutput,52,,Pivot Arm Sorter 0 Turn,Y1103
-BitOutput,53,,Pivot Arm Sorter 0 Belt (+),Y1104
-BitOutput,54,,c5,Y1114
-BitOutput,55,,c27,Y112A
-BitOutput,56,,c7,Y1116
-BitOutput,57,,c8,Y1117
-BitOutput,58,,R2,Y1108
-BitOutput,59,,c25,Y1128
-BitOutput,60,,c3,Y1112
-BitOutput,61,,c9,Y1118
-BitOutput,62,,c10,Y1119
-BitOutput,63,,R1,Y1107
-BitOutput,64,,E1,Y1106
-BitOutput,65,,Pivot Arm Sorter 1 Turn,Y1100
-BitOutput,66,,Pivot Arm Sorter 1 Belt (+),Y1130
-BitOutput,67,,Pivot Arm Sorter 2 Turn,Y1101
-BitOutput,68,,Pivot Arm Sorter 2 Belt (+),Y1131
-BitOutput,69,,Pivot Arm Sorter 3 Turn,Y1102
-BitOutput,70,,Pivot Arm Sorter 3 Belt (+),Y1132
-BitOutput,71,,pallet emitter 1,M2751
-BitOutput,72,,pallet conv1,M2752
-BitOutput,73,,pallete conv2,M2753
-BitOutput,74,,pallet conv1 stop,M2768
-BitOutput,75,,remover conv stop1,M2769
-BitOutput,76,,pallet conv2 stop,M2770
-BitOutput,77,,turntable before stop 1,M3070
-BitOutput,78,,turntable before stop 2,M3071
-BitOutput,79,,turntable before stop 3,M3072
-BitOutput,80,,Pick & Place 2 (Grab),M2760
-BitOutput,81,,Turntable 1,M2761
-BitOutput,82,,Turntable 2 Roll (+),M2762
-BitOutput,83,,Turntable 2 Roll (-),M2763
-BitOutput,84,,Remover Cov 1,M2764
-BitOutput,85,,Remover 0 (Remove),M2765
-BitOutput,86,,Right Positioner 0 (Raise),M2766
-BitOutput,87,,Right Positioner 0 (Clamp),M2767
-BitOutput,88,,L2 pallet emitter,M3003
-BitOutput,89,,L2 pallet feed conv,M3004
-BitOutput,90,,L2 pallet exit conv,M3005
-BitOutput,91,,L2 pallet work stop,M3006
-BitOutput,92,,L2 turntable transfer stop,M3007
-BitOutput,93,,L2 pallet reserve stop,M3008
-BitOutput,94,,L2 Pick & Place (Grab),M3009
-BitOutput,95,,L2 Turntable Turn,M3010
-BitOutput,96,,L2 Turntable Roll (+),M3011
-BitOutput,97,,L2 Turntable Roll (-),M3012
-BitOutput,98,,Roller Conveyor (4m) 1,M3013
-BitOutput,99,,L2 Positioner (Raise),M3014
-BitOutput,100,,L2 Positioner (Clamp),M3015
-BitOutput,101,,L3 pallet emitter,M3017
-BitOutput,102,,L3 pallet feed conv,M3018
-BitOutput,103,,L3 pallet exit conv,M3019
-BitOutput,104,,L3 pallet work stop,M3020
-BitOutput,105,,L3 pallet reserve stop,M3022
-BitOutput,106,,L3 Pick & Place (Grab),M3023
-BitOutput,107,,L3 Turntable Turn,M3024
-BitOutput,108,,L3 Turntable Roll (+),M3025
-BitOutput,109,,L3 Turntable Roll (-),M3026
-BitOutput,110,,Roller Conveyor (4m) 0,M3027
-BitOutput,111,,L3 Positioner (Raise),M3028
-BitOutput,112,,L3 Positioner (Clamp),M3029
+BitOutput,40,,c16,Y1136
+BitOutput,41,,c17,Y1120
+BitOutput,42,,c15,Y1135
+BitOutput,43,,c1,Y1110
+BitOutput,44,,c18,Y1121
+BitOutput,45,,Machining Center 5 (Produce Lids),Y110A
+BitOutput,46,,Machining Center 5 (Start),Y1109
+BitOutput,47,,Machining Center 5 (Reset),Y110B
+BitOutput,48,,c19,Y1122
+BitOutput,49,,c20,Y1123
+BitOutput,50,,c21,Y1124
+BitOutput,51,,c22,Y1125
+BitOutput,52,,c11,Y111A
+BitOutput,53,,c14,Y1134
+BitOutput,54,,Pivot Arm Sorter 0 Turn,Y1103
+BitOutput,55,,Pivot Arm Sorter 0 Belt (+),Y1104
+BitOutput,56,,c5,Y1114
+BitOutput,57,,c27,Y112A
+BitOutput,58,,c7,Y1116
+BitOutput,59,,c8,Y1117
+BitOutput,60,,R2,Y1108
+BitOutput,61,,c25,Y1128
+BitOutput,62,,c3,Y1112
+BitOutput,63,,c9,Y1118
+BitOutput,64,,c10,Y1119
+BitOutput,65,,R1,Y1107
+BitOutput,66,,E1,Y1106
+BitOutput,67,,Pivot Arm Sorter 1 Turn,Y1100
+BitOutput,68,,Pivot Arm Sorter 1 Belt (+),Y1130
+BitOutput,69,,Pivot Arm Sorter 2 Turn,Y1101
+BitOutput,70,,Pivot Arm Sorter 2 Belt (+),Y1131
+BitOutput,71,,Pivot Arm Sorter 3 Turn,Y1102
+BitOutput,72,,Pivot Arm Sorter 3 Belt (+),Y1132
+BitOutput,73,,c23,Y1126
+BitOutput,74,,c26,Y1129
+BitOutput,75,,pallet emitter 1,M2751
+BitOutput,76,,pallet conv1,M2752
+BitOutput,77,,pallete conv2,M2753
+BitOutput,78,,pallet conv1 stop,M2768
+BitOutput,79,,remover conv stop1,M2769
+BitOutput,80,,pallet conv2 stop,M2770
+BitOutput,81,,turntable before stop 1,M3070
+BitOutput,82,,turntable before stop 2,M3071
+BitOutput,83,,turntable before stop 3,M3072
+BitOutput,84,,Pick & Place 2 (Grab),M2760
+BitOutput,85,,Turntable 1,M2761
+BitOutput,86,,Turntable 2 Roll (+),M2762
+BitOutput,87,,Turntable 2 Roll (-),M2763
+BitOutput,88,,Remover Cov 1,M2764
+BitOutput,89,,Remover 0 (Remove),M2765
+BitOutput,90,,Right Positioner 0 (Raise),M2766
+BitOutput,91,,Right Positioner 0 (Clamp),M2767
+BitOutput,92,,L2 pallet emitter,M3003
+BitOutput,93,,L2 pallet feed conv,M3004
+BitOutput,94,,L2 pallet exit conv,M3005
+BitOutput,95,,L2 pallet work stop,M3006
+BitOutput,96,,L2 turntable transfer stop,M3007
+BitOutput,97,,L2 pallet reserve stop,M3008
+BitOutput,98,,L2 Pick & Place (Grab),M3009
+BitOutput,99,,L2 Turntable Turn,M3010
+BitOutput,100,,L2 Turntable Roll (+),M3011
+BitOutput,101,,L2 Turntable Roll (-),M3012
+BitOutput,102,,Roller Conveyor (4m) 1,M3013
+BitOutput,103,,L2 Positioner (Raise),M3014
+BitOutput,104,,L2 Positioner (Clamp),M3015
+BitOutput,105,,L3 pallet emitter,M3017
+BitOutput,106,,L3 pallet feed conv,M3018
+BitOutput,107,,L3 pallet exit conv,M3019
+BitOutput,108,,L3 pallet work stop,M3020
+BitOutput,109,,L3 pallet reserve stop,M3022
+BitOutput,110,,L3 Pick & Place (Grab),M3023
+BitOutput,111,,L3 Turntable Turn,M3024
+BitOutput,112,,L3 Turntable Roll (+),M3025
+BitOutput,113,,L3 Turntable Roll (-),M3026
+BitOutput,114,,Roller Conveyor (4m) 0,M3027
+BitOutput,115,,L3 Positioner (Raise),M3028
+BitOutput,116,,L3 Positioner (Clamp),M3029
 NumericInput,0,,MC5-Vision Sensor,D2031
 NumericInput,1,,Vision Sensor 11 (ID),D2030
 NumericInput,2,,MC5--Vision Sensor,D2032
