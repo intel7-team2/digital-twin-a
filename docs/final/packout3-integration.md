@@ -24,7 +24,7 @@ pil2ya 3라인 포장(`1db4ba6`)을 팀 라인에 붙인 판. 브랜치 `feat/pa
    ```
    DB에 쓸 때 (공용 battery DB에 `purpose=demo` run이 생김. 저장소 설정은 `enabled = false` 그대로 두고 사본으로):
    ```powershell
-   (Get-Content bridge/config/line_2a_packout3.toml) -replace '^enabled = false(\s+# Integration)', 'enabled = true$1' | Set-Content $env:TEMP\packout3-db.toml
+   py -3 -c "import re,sys,pathlib as p; s=p.Path('bridge/config/line_2a_packout3.toml').read_text('utf-8'); p.Path(sys.argv[1]).write_text(re.sub(r'(?m)^enabled = false(\s+# Integration)', r'enabled = true\1', s), 'utf-8')" $env:TEMP\packout3-db.toml
    py -3 -m bridge --config $env:TEMP\packout3-db.toml
    ```
    키는 사용자 환경 변수 `BATTERY_API_URL`·`BATTERY_API_KEY` (write:2a). 시작 로그에 `DB run N started (demo)`가 떠야 함.
@@ -61,6 +61,8 @@ pil2ya 3라인 포장(`1db4ba6`)을 팀 라인에 붙인 판. 브랜치 `feat/pa
 - ② ID 비전 밑 벨트 c16과 재작업 벨트 c18·c23·c26이 `line_2a_fixed_candidate` 씬에서 포트가 빠져 있었다
   (af2b542부터, 설정에는 Y1136·Y1121·Y1126·Y1129가 있음). 셀이 ② 비전까지 못 가서 포장도 멈췄음.
   생성기가 `line_2a_packout_candidate`의 같은 포트로 채운다. `line_2a_fixed_candidate` 자체는 아직 그대로.
+  **재작업 루프 벨트 c2·c4·c12·c13·c24는 아직 없다.** `line_2a_fixed_candidate` 씬에 벨트 객체 자체가 없어서 생성기가 채울 수 없음.
+  설정의 Y1111·Y1113·Y111B·Y1127·Y1133은 `line_2a_packout3`에서 아무것도 안 돌린다 (의도적으로 뺀 것인지 모름).
 - GX Simulator2 창(왼쪽 위)을 닫으면 시뮬레이터 3대가 모두 꺼진다. 최소화만.
 
 12/6 밤 DB까지 (집 PC, DB run 7 `demo`, 13:14~13:29 UTC, 약 10분):
@@ -72,7 +74,7 @@ pil2ya 3라인 포장(`1db4ba6`)을 팀 라인에 붙인 판. 브랜치 `feat/pa
 **12/6 밤에 찾은 문제 (다음에 볼 것):**
 - [ ] **재측정 셀이 측정기를 다시 안 거침.** 재측정(5) 16건, rework 들어감 11·나옴 5 (22:28 기준), 그런데 `attempt = 2` 측정이 하나도 없음.
   rework에서 나온 셀은 새 ID로 ②에 도착 (856←833, 870←838, 904←864, 914←869), 브리지가 원래 ID로 되돌리지만 새 등급이 없어 ②가 NG(9)로 보냄.
-  씬에서 rework 벨트가 측정기 입구로 돌아가는지, 아니면 ②로 바로 가는지부터.
+  씬에서 rework 벨트가 측정기 입구로 돌아가는지, 아니면 ②로 바로 가는지부터. 위의 빠진 재작업 루프 벨트 5개가 후보 (확인 안 함).
 - [ ] **T1 출구 ID 놓침.** 운전 중 T1 배출에서 `id=0`이 2번 (22:21:13 등급 5, 22:23:54 등급 2). 그 셀은 DB에 셀로 안 남고 ②에서 NG로. T2~T4는 없음.
 - [ ] 재측정 비율이 높음 (56건 중 16건), 재측정 셀은 모두 IR 0. 씬 측정값 설정인지 측정 타이밍인지 모름.
 - [ ] 포장 컨베이어 하나가 멈춤 (사용자 확인, 어느 것인지 미확인). 끝날 때 레인 벨트 속도 D2066/D2073/D2080 = 370, 미픽업 D2600~2602 = 0, 로봇 3대 ready.

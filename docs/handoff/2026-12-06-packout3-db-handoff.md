@@ -27,7 +27,7 @@ PLC 담당은 12/7부터 없음. 실행 절차·확인 결과는 [docs/final/pac
 ## 열린 문제
 
 - **재측정 셀이 측정기를 다시 안 거침.** rework 들어감 11·나옴 5인데 `attempt = 2` 측정 0건. 나온 셀이 새 ID로 ② 비전에 바로 도착 (856←833, 870←838, 904←864, 914←869) → 등급 없음 → NG(9).
-  추측: 씬의 rework 벨트가 측정기 입구가 아니라 ② 쪽으로 이어짐, 또는 래더가 재투입 셀을 측정기에 안 넣음. 씬부터 볼 것.
+  후보: `line_2a_fixed_candidate` 씬에 재작업 루프 벨트 c2·c4·c12·c13·c24가 객체째 없음 (Y1111·Y1113·Y111B·Y1127·Y1133이 아무것도 안 돌림). 또는 래더가 재투입 셀을 측정기에 안 넣음. 확인 안 함.
 - **T1 출구 ID 놓침.** 운전 중 2번 `discharge M2403 without id/grade (id=0 …)`. 셀 행 안 생기고 ②에서 NG. T2~T4는 없음. D2400(T1 출구 비전) 타이밍 의심.
 - **재측정 비율 높음** (56건 중 16건, 모두 IR 0). 씬 값인지 측정 타이밍인지 모름.
 - **브리지 시작 시 rework 막힘** `RESTART_RECONCILIATION_REQUIRED` (이전 실행의 `bridge/logs/rework-state.json`). 막힌 동안 측정은 셀 ID 없이 들어감. 라인 시작 전에 STOP → RESET → START 한 번이면 풀림.
@@ -37,7 +37,7 @@ PLC 담당은 12/7부터 없음. 실행 절차·확인 결과는 [docs/final/pac
 ## 다음 단계
 
 1. 학원 PC에서 `git pull` 후 [실행 절차](../final/packout3-integration.md#실행)대로 띄우고, 라인 시작 전에 rework 막힘이면 STOP → RESET → START.
-2. 재측정 경로: Factory I/O에서 rework 벨트(c18·c23·c26) 끝이 어디로 가는지 보고, 재투입 셀이 측정기로 들어가는지 확인.
+2. 재측정 경로: 빠진 재작업 루프 벨트 5개(c2·c4·c12·c13·c24)부터. `line_2a_packout_candidate` 등 옛 씬에 있던 것인지, 일부러 뺀 것인지 확인 → 있어야 하면 씬에 다시 놓고 생성기 재실행.
 3. 멈춘 포장 컨베이어 찾기: 레인마다 4셀 적재 → 팔레트 배출 → 공용 컨베이어 합류.
 4. SCADA: Grafana에서 run 7 (또는 새 run) 뷰 `v_run_yield`, `v_tester_stats`, `v_collector_status` 확인. HMI: 5010 MC 3E 서버 화면. 375px·데스크톱 둘 다.
 5. 병합(`feat/packout-3line` → `main`)은 Sean이 정하면. 그 전에 reviewer.
@@ -47,7 +47,7 @@ PLC 담당은 12/7부터 없음. 실행 절차·확인 결과는 [docs/final/pac
 절차 전체는 [docs/final/packout3-integration.md](../final/packout3-integration.md#실행). 요점:
 
 - GX Works2: A `plc/role1/pivot_arm_sorter.gxw` → B `plc/role2/zone2_sorter.gxw` → C `plc/pil2ya_packout_3line/packout_3line_q03ude.gxw`, 하나씩 Start Simulation → RUN.
-- 브리지 (DB 씀): 문서의 `Set-Content $env:TEMP\packout3-db.toml` 한 줄 후 `py -3 -m bridge --config $env:TEMP\packout3-db.toml`.
+- 브리지 (DB 씀): 문서의 설정 복사 한 줄(`py -3 -c …`, UTF-8 유지) 후 `py -3 -m bridge --config $env:TEMP\packout3-db.toml`.
   환경 변수 `BATTERY_API_URL`, `BATTERY_API_KEY` (사용자 범위). 값은 저장소에 쓰지 않음. 이 PC에서 새 변수를 넣은 뒤엔 새 터미널을 열어야 읽힘.
 - 포트: Factory I/O Modbus 502, HMI MC 3E 5010, 브리지 API 8765 (`/health`, `/commands`).
 - DB 직접 조회: SSH 터널 `localhost:5433` → DB `battery` (방법은 battery-db `docs/server.md`).
