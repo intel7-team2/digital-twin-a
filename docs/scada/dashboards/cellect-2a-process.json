@@ -129,11 +129,11 @@
       "id": 67,
       "type": "stat",
       "title": "현재 경보",
-      "description": "선택 회차와 2A 공통의 열린 경보입니다. 심각도, 미확인 여부, 최근 발생 순으로 대표 경보를 표시합니다. 경보가 확인되어도 해제 기록이 들어올 때까지 열린 상태로 표시됩니다. 수신 상태는 별도 패널에서 확인하세요.",
+      "description": "선택 회차와 2A 공통의 열린 경보입니다. 우선순위, 미확인 여부, 최근 발생 순으로 대표 경보를 표시합니다. 경보가 확인되어도 해제 기록이 들어올 때까지 열린 상태로 표시됩니다. 수신 상태는 별도 패널에서 확인하세요.",
       "gridPos": {
         "x": 0,
         "y": 0,
-        "w": 24,
+        "w": 16,
         "h": 3
       },
       "datasource": {
@@ -156,13 +156,13 @@
           "noValue": "미수집",
           "color": {
             "mode": "fixed",
-            "fixedColor": "#273850"
+            "fixedColor": "#30363D"
           },
           "mappings": [
             {
               "type": "regex",
               "options": {
-                "pattern": "^열린 경보 [0-9]+건",
+                "pattern": "^비상 ·.*$",
                 "result": {
                   "color": "#A32939",
                   "index": 0
@@ -172,10 +172,40 @@
             {
               "type": "regex",
               "options": {
-                "pattern": "^미수집",
+                "pattern": "^상 ·.*$",
                 "result": {
-                  "color": "#435370",
+                  "color": "#832E38",
                   "index": 1
+                }
+              }
+            },
+            {
+              "type": "regex",
+              "options": {
+                "pattern": "^중 ·.*$",
+                "result": {
+                  "color": "#845416",
+                  "index": 2
+                }
+              }
+            },
+            {
+              "type": "regex",
+              "options": {
+                "pattern": "^하 ·.*$",
+                "result": {
+                  "color": "#66551C",
+                  "index": 3
+                }
+              }
+            },
+            {
+              "type": "regex",
+              "options": {
+                "pattern": "^미수집.*$",
+                "result": {
+                  "color": "#414951",
+                  "index": 4
                 }
               }
             }
@@ -237,9 +267,164 @@
         {
           "title": "열린 경보 상세 보기",
           "targetBlank": false,
-          "url": "/d/cellect-2a-process?viewPanel=panel-28&from=${__from}&to=${__to}&${run_id:queryparam}"
+          "url": "/d/cellect-2a-process?viewPanel=panel-28&from=${__from}&to=${__to}&${run_id:queryparam}&${cell_id:queryparam}&${trace_step:queryparam}"
         }
       ]
+    },
+    {
+      "id": 48,
+      "type": "stat",
+      "title": "수신 상태",
+      "description": "최근 수신 30초 기준은 이벤트 지연 참고값입니다. 유휴 상태도 표시될 수 있습니다. 수집 통신 장애는 열린 COMM_LOST 알람으로만 표시합니다. Grafana 조회 실패는 패널 오류로 표시됩니다.",
+      "gridPos": {
+        "x": 16,
+        "y": 0,
+        "w": 8,
+        "h": 3
+      },
+      "datasource": {
+        "type": "dashboard",
+        "uid": "-- Dashboard --"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "dashboard",
+            "uid": "-- Dashboard --"
+          },
+          "panelId": 1,
+          "withTransforms": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "미수집",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#EFF5FF"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "수신 상태"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "최근 수신 있음": {
+                        "text": "최근 수신 있음",
+                        "color": "#30363D"
+                      },
+                      "이벤트 유입 지연 · 연결 미확인": {
+                        "text": "이벤트 유입 지연 · 연결 미확인",
+                        "color": "#845416"
+                      },
+                      "수집 통신 장애 · 열린 알람": {
+                        "text": "수집 통신 장애 · 열린 알람",
+                        "color": "#A32939"
+                      },
+                      "시계 확인 필요": {
+                        "text": "시계 확인 필요",
+                        "color": "#845416"
+                      },
+                      "회차 종료": {
+                        "text": "회차 종료",
+                        "color": "#414951"
+                      },
+                      "미수집 · 회차 없음": {
+                        "text": "미수집 · 회차 없음",
+                        "color": "#414951"
+                      },
+                      "미수집 · 이벤트 없음": {
+                        "text": "미수집 · 이벤트 없음",
+                        "color": "#414951"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/.*/",
+          "values": true,
+          "limit": 1
+        },
+        "orientation": "horizontal",
+        "textMode": "value",
+        "justifyMode": "center",
+        "colorMode": "background_solid",
+        "graphMode": "none",
+        "wideLayout": false,
+        "text": {
+          "valueSize": 17
+        }
+      },
+      "transformations": [
+        {
+          "id": "filterByValue",
+          "options": {
+            "type": "include",
+            "match": "all",
+            "filters": [
+              {
+                "fieldName": "영역",
+                "config": {
+                  "id": "equal",
+                  "options": {
+                    "value": "freshness"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "영역": true,
+              "종료·확인 시각": true,
+              "값": true,
+              "상세": true
+            },
+            "indexByName": {
+              "항목": 0,
+              "상태": 1,
+              "시각": 2
+            },
+            "renameByName": {
+              "항목": "선택 회차",
+              "상태": "수신 상태",
+              "시각": "마지막 DB 수신"
+            }
+          }
+        },
+        {
+          "id": "filterFieldsByName",
+          "options": {
+            "include": {
+              "names": [
+                "수신 상태"
+              ]
+            }
+          }
+        }
+      ],
+      "transparent": false
     },
     {
       "id": 1,
@@ -266,7 +451,7 @@
           "editorMode": "code",
           "format": "table",
           "rawQuery": true,
-          "rawSql": "WITH selected_run AS (\n  SELECT r.run_id, r.purpose, r.started_at, r.ended_at\n  FROM sim_run r\n  WHERE r.line = '2A'\n    AND (NULLIF(btrim(${run_id:sqlstring}), '') IS NULL OR r.run_id::text = btrim(${run_id:sqlstring}))\n  ORDER BY r.started_at DESC, r.run_id DESC\n  LIMIT 1\n),\nstation_state AS (\n  SELECT s.station_code, s.name, s.kind, s.sort_order, e.state, e.started_at, e.ended_at, t.seconds\n  FROM station s\n  LEFT JOIN selected_run r ON true\n  LEFT JOIN LATERAL (\n    SELECT es.state, es.started_at, es.ended_at\n    FROM equipment_state es\n    WHERE es.station_code = s.station_code AND es.run_id = r.run_id\n    ORDER BY es.started_at DESC, es.id DESC\n    LIMIT 1\n  ) e ON true\n  LEFT JOIN v_equipment_time t\n    ON t.station_code = s.station_code AND t.run_id = r.run_id AND t.state = e.state\n  WHERE s.line = '2A'\n), run_lots AS (\n  SELECT c.lot_code, count(*) AS cells\n  FROM cell c JOIN selected_run r ON r.run_id = c.run_id\n  GROUP BY c.lot_code\n), visible_alarms AS (\n  SELECT a.id, a.station_code, a.code, a.severity, a.raised_at, a.acked_at, a.message\n  FROM v_alarm_open a\n  LEFT JOIN station s ON s.station_code = a.station_code\n  LEFT JOIN selected_run r ON true\n  WHERE a.run_id = r.run_id OR (a.run_id IS NULL AND s.line = '2A')\n), latest_event AS (\n  SELECT e.occurred_at, e.received_at, e.station_code, e.event_type\n  FROM selected_run r JOIN event_log e ON e.run_id = r.run_id\n  WHERE e.source = '2A'\n  ORDER BY e.received_at DESC, e.event_id DESC LIMIT 1\n), recent_events AS (\n  SELECT e.event_id, e.occurred_at, e.received_at, e.station_code, e.event_type, e.entity_id\n  FROM selected_run r JOIN event_log e ON e.run_id = r.run_id\n  WHERE e.source = '2A'\n    AND e.occurred_at >= $__timeFrom() AND e.occurred_at < $__timeTo()\n  ORDER BY e.occurred_at DESC, e.event_id DESC LIMIT 100\n), state_history AS (\n  SELECT e.id, e.station_code, e.state, e.started_at, e.ended_at\n  FROM selected_run r JOIN equipment_state e ON e.run_id = r.run_id\n  JOIN station s ON s.station_code = e.station_code AND s.line = '2A'\n  WHERE e.started_at < $__timeTo()\n    AND COALESCE(e.ended_at, CURRENT_TIMESTAMP) > $__timeFrom()\n  ORDER BY e.started_at DESC, e.id DESC LIMIT 100\n), rows AS (\n  SELECT 'overview' AS section, -1 AS position, '선택 실행'::text AS item,\n         COALESCE(r.run_id::text, '미수집 / 회차 없음') AS state,\n         r.started_at AS started, r.ended_at AS ended,\n         NULL::numeric AS amount, r.purpose AS detail\n  FROM (VALUES (1)) AS anchor(n) LEFT JOIN selected_run r ON true\n  UNION ALL\n  SELECT 'overview', s.sort_order, s.station_code || ' · ' || s.name,\n         CASE WHEN s.state IS NULL THEN '미수집'\n              WHEN s.ended_at IS NOT NULL THEN s.state || ' · 종료'\n              ELSE s.state END,\n         s.started_at, s.ended_at, s.seconds, s.kind\n  FROM station_state s\n  UNION ALL\n  SELECT 'lot', 0, l.lot_code, CASE WHEN l.is_held THEN '보류' ELSE '보류 아님' END,\n         l.last_held_at, NULL, x.cells,\n         format('공용 DB 셀 %s · 최신 전기 NG %s', l.cells, l.confirmed_ng)\n  FROM v_lot_status l LEFT JOIN run_lots x USING (lot_code)\n  UNION ALL\n  SELECT 'alarm', -a.severity, COALESCE(a.station_code, '회차 공통') || ' · ' || a.code,\n         CASE WHEN a.acked_at IS NULL THEN '미확인' ELSE '확인됨' END,\n         a.raised_at, a.acked_at, a.severity,\n         '#' || a.id::text || COALESCE(' · ' || a.message, '')\n  FROM visible_alarms a\n  UNION ALL\n  SELECT 'alarm_banner', 0, '경보 배너',\n         CASE WHEN a.id IS NOT NULL THEN\n                format('열린 경보 %s건  |  %s · %s  |  심각도 %s · %s', a.open_count,\n                       COALESCE(a.station_code, '회차 공통'), a.code, a.severity,\n                       CASE WHEN a.acked_at IS NULL THEN '미확인' ELSE '확인됨' END)\n              WHEN r.run_id IS NULL THEN '미수집 · 회차 없음'\n              WHEN e.received_at IS NULL THEN '미수집 · 이벤트 없음'\n              ELSE '열린 경보 기록 없음' END,\n         a.raised_at, a.acked_at, a.severity, NULL\n  FROM (VALUES (1)) AS anchor(n)\n  LEFT JOIN selected_run r ON true\n  LEFT JOIN latest_event e ON true\n  LEFT JOIN LATERAL (\n    SELECT id, count(*) OVER () AS open_count, severity, acked_at, station_code, code, raised_at\n    FROM visible_alarms\n    ORDER BY severity DESC, (acked_at IS NULL) DESC, raised_at DESC NULLS LAST, id DESC\n    LIMIT 1\n  ) a ON true\n  UNION ALL\n  SELECT 'freshness', 0, COALESCE('회차 ' || r.run_id::text, '선택 실행 없음'),\n         CASE WHEN r.run_id IS NULL THEN '미수집 · 회차 없음'\n              WHEN r.ended_at IS NOT NULL THEN '회차 종료'\n              WHEN EXISTS (SELECT 1 FROM visible_alarms a WHERE a.code = 'COMM_LOST')\n                THEN '수집 통신 장애 · 열린 알람'\n              WHEN e.received_at IS NULL THEN '미수집 · 이벤트 없음'\n              WHEN e.received_at > CURRENT_TIMESTAMP OR e.occurred_at > e.received_at\n                THEN '시계 확인 필요'\n              WHEN CURRENT_TIMESTAMP - e.received_at > interval '30 seconds'\n                THEN '이벤트 유입 지연 · 연결 미확인'\n              ELSE '최근 수신 있음' END,\n         e.received_at, e.occurred_at,\n         CASE WHEN r.ended_at IS NULL AND e.received_at <= CURRENT_TIMESTAMP\n              THEN floor(extract(epoch FROM CURRENT_TIMESTAMP - e.received_at)) END,\n         CASE WHEN e.received_at IS NOT NULL THEN\n           concat_ws(' · ', e.station_code, e.event_type,\n             CASE WHEN e.occurred_at <= e.received_at\n                  THEN '발생→DB ' || round(extract(epoch FROM e.received_at - e.occurred_at), 1)::text || '초' END)\n         END\n  FROM (VALUES (1)) AS anchor(n)\n  LEFT JOIN selected_run r ON true\n  LEFT JOIN latest_event e ON true\n  UNION ALL\n  SELECT 'events', 0, e.station_code, e.event_type, e.occurred_at, e.received_at,\n         CASE WHEN e.occurred_at <= e.received_at\n              THEN round(extract(epoch FROM e.received_at - e.occurred_at), 1) END,\n         concat_ws(' · ', e.entity_id, e.event_id::text)\n  FROM recent_events e\n  UNION ALL\n  SELECT 'state_history', 0, e.station_code, e.state, e.started_at, e.ended_at,\n         floor(extract(epoch FROM COALESCE(e.ended_at, CURRENT_TIMESTAMP) - e.started_at)),\n         e.id::text\n  FROM state_history e\n)\nSELECT section AS \"영역\", item AS \"항목\", state AS \"상태\", started AS \"시각\",\n       ended AS \"종료·확인 시각\", amount AS \"값\", detail AS \"상세\"\nFROM rows\nORDER BY section, position, CASE WHEN section IN ('alarm','events','state_history') THEN started END DESC NULLS LAST, item, detail"
+          "rawSql": "WITH selected_run AS (\n  SELECT r.run_id, r.purpose, r.started_at, r.ended_at\n  FROM sim_run r\n  WHERE r.line = '2A'\n    AND (NULLIF(btrim(${run_id:sqlstring}), '') IS NULL OR r.run_id::text = btrim(${run_id:sqlstring}))\n  ORDER BY r.started_at DESC, r.run_id DESC\n  LIMIT 1\n),\nstation_state AS (\n  SELECT s.station_code, s.name, s.kind, s.sort_order, e.state, e.started_at, e.ended_at, t.seconds\n  FROM station s\n  LEFT JOIN selected_run r ON true\n  LEFT JOIN LATERAL (\n    SELECT es.state, es.started_at, es.ended_at\n    FROM equipment_state es\n    WHERE es.station_code = s.station_code AND es.run_id = r.run_id\n    ORDER BY es.started_at DESC, es.id DESC\n    LIMIT 1\n  ) e ON true\n  LEFT JOIN v_equipment_time t\n    ON t.station_code = s.station_code AND t.run_id = r.run_id AND t.state = e.state\n  WHERE s.line = '2A'\n), run_lots AS (\n  SELECT c.lot_code, count(*) AS cells\n  FROM cell c JOIN selected_run r ON r.run_id = c.run_id\n  GROUP BY c.lot_code\n), visible_alarms AS (\n  SELECT a.id, a.station_code, a.code, a.severity, a.raised_at, a.acked_at, a.message\n  FROM v_alarm_open a\n  LEFT JOIN station s ON s.station_code = a.station_code\n  LEFT JOIN selected_run r ON true\n  WHERE a.run_id = r.run_id OR (a.run_id IS NULL AND s.line = '2A')\n), latest_event AS (\n  SELECT e.occurred_at, e.received_at, e.station_code, e.event_type\n  FROM selected_run r JOIN event_log e ON e.run_id = r.run_id\n  WHERE e.source = '2A'\n  ORDER BY e.received_at DESC, e.event_id DESC LIMIT 1\n), recent_events AS (\n  SELECT e.event_id, e.occurred_at, e.received_at, e.station_code, e.event_type, e.entity_id\n  FROM selected_run r JOIN event_log e ON e.run_id = r.run_id\n  WHERE e.source = '2A'\n    AND e.occurred_at >= $__timeFrom() AND e.occurred_at < $__timeTo()\n  ORDER BY e.occurred_at DESC, e.event_id DESC LIMIT 100\n), state_history AS (\n  SELECT e.id, e.station_code, e.state, e.started_at, e.ended_at\n  FROM selected_run r JOIN equipment_state e ON e.run_id = r.run_id\n  JOIN station s ON s.station_code = e.station_code AND s.line = '2A'\n  WHERE e.started_at < $__timeTo()\n    AND COALESCE(e.ended_at, CURRENT_TIMESTAMP) > $__timeFrom()\n  ORDER BY e.started_at DESC, e.id DESC LIMIT 100\n), rows AS (\n  SELECT 'overview' AS section, -1 AS position, '선택 실행'::text AS item,\n         COALESCE(r.run_id::text, '미수집 / 회차 없음') AS state,\n         r.started_at AS started, r.ended_at AS ended,\n         NULL::numeric AS amount, r.purpose AS detail\n  FROM (VALUES (1)) AS anchor(n) LEFT JOIN selected_run r ON true\n  UNION ALL\n  SELECT 'overview', s.sort_order, s.station_code || ' · ' || s.name,\n         CASE WHEN s.state IS NULL THEN '미수집'\n              WHEN s.ended_at IS NOT NULL THEN s.state || ' · 종료'\n              ELSE s.state END,\n         s.started_at, s.ended_at, s.seconds, s.kind\n  FROM station_state s\n  UNION ALL\n  SELECT 'lot', 0, l.lot_code, CASE WHEN l.is_held THEN '보류' ELSE '보류 아님' END,\n         l.last_held_at, NULL, x.cells,\n         format('공용 DB 셀 %s · 최신 전기 NG %s', l.cells, l.confirmed_ng)\n  FROM v_lot_status l LEFT JOIN run_lots x USING (lot_code)\n  UNION ALL\n  SELECT 'alarm', (CASE WHEN a.code IN ('ESTOP', 'E_STOP', '1') THEN 0\n       WHEN a.severity = 3 THEN 1 WHEN a.severity = 2 THEN 2 ELSE 3 END) * 2 + (a.acked_at IS NOT NULL)::int, COALESCE(a.station_code, '회차 공통') || ' · ' || a.code,\n         CASE WHEN a.acked_at IS NULL THEN '미확인' ELSE '확인됨' END,\n         a.raised_at, a.acked_at, CASE WHEN a.code IN ('ESTOP', 'E_STOP', '1') THEN 0\n       WHEN a.severity = 3 THEN 1 WHEN a.severity = 2 THEN 2 ELSE 3 END,\n         '#' || a.id::text || COALESCE(' · ' || a.message, '')\n  FROM visible_alarms a\n  UNION ALL\n  SELECT 'alarm_banner', 0, '경보 배너',\n         CASE WHEN a.id IS NOT NULL THEN\n                format('%s · %s · %s  |  열린 %s건 / 미확인 %s건',\n                       (ARRAY['비상','상','중','하'])[a.priority + 1],\n                       COALESCE(a.station_code, '회차 공통'), a.code, a.open_count, a.unacked_count)\n                || CASE WHEN a.acked_at IS NULL THEN '  |  대표 경보 미확인' ELSE '  |  대표 경보 확인됨' END\n              WHEN r.run_id IS NULL THEN '미수집 · 회차 없음'\n              WHEN e.received_at IS NULL THEN '미수집 · 이벤트 없음'\n              ELSE '열린 경보 기록 없음' END,\n         a.raised_at, a.acked_at, a.severity, NULL\n  FROM (VALUES (1)) AS anchor(n)\n  LEFT JOIN selected_run r ON true\n  LEFT JOIN latest_event e ON true\n  LEFT JOIN LATERAL (\n    SELECT id, count(*) OVER () AS open_count,\n           count(*) FILTER (WHERE acked_at IS NULL) OVER () AS unacked_count,\n           severity, acked_at, station_code, code, raised_at, priority\n    FROM (SELECT a.*, CASE WHEN a.code IN ('ESTOP', 'E_STOP', '1') THEN 0\n       WHEN a.severity = 3 THEN 1 WHEN a.severity = 2 THEN 2 ELSE 3 END AS priority FROM visible_alarms a) ranked\n    ORDER BY priority, (acked_at IS NULL) DESC, raised_at DESC NULLS LAST, id DESC\n    LIMIT 1\n  ) a ON true\n  UNION ALL\n  SELECT 'freshness', 0, COALESCE('회차 ' || r.run_id::text, '선택 실행 없음'),\n         CASE WHEN r.run_id IS NULL THEN '미수집 · 회차 없음'\n              WHEN r.ended_at IS NOT NULL THEN '회차 종료'\n              WHEN EXISTS (SELECT 1 FROM visible_alarms a WHERE a.code = 'COMM_LOST')\n                THEN '수집 통신 장애 · 열린 알람'\n              WHEN e.received_at IS NULL THEN '미수집 · 이벤트 없음'\n              WHEN e.received_at > CURRENT_TIMESTAMP OR e.occurred_at > e.received_at\n                THEN '시계 확인 필요'\n              WHEN CURRENT_TIMESTAMP - e.received_at > interval '30 seconds'\n                THEN '이벤트 유입 지연 · 연결 미확인'\n              ELSE '최근 수신 있음' END,\n         e.received_at, e.occurred_at,\n         CASE WHEN r.ended_at IS NULL AND e.received_at <= CURRENT_TIMESTAMP\n              THEN floor(extract(epoch FROM CURRENT_TIMESTAMP - e.received_at)) END,\n         CASE WHEN e.received_at IS NOT NULL THEN\n           concat_ws(' · ', e.station_code, e.event_type,\n             CASE WHEN e.occurred_at <= e.received_at\n                  THEN '발생→DB ' || round(extract(epoch FROM e.received_at - e.occurred_at), 1)::text || '초' END)\n         END\n  FROM (VALUES (1)) AS anchor(n)\n  LEFT JOIN selected_run r ON true\n  LEFT JOIN latest_event e ON true\n  UNION ALL\n  SELECT 'events', 0, e.station_code, e.event_type, e.occurred_at, e.received_at,\n         CASE WHEN e.occurred_at <= e.received_at\n              THEN round(extract(epoch FROM e.received_at - e.occurred_at), 1) END,\n         concat_ws(' · ', e.entity_id, e.event_id::text)\n  FROM recent_events e\n  UNION ALL\n  SELECT 'state_history', 0, e.station_code, e.state, e.started_at, e.ended_at,\n         floor(extract(epoch FROM COALESCE(e.ended_at, CURRENT_TIMESTAMP) - e.started_at)),\n         e.id::text\n  FROM state_history e\n)\nSELECT section AS \"영역\", item AS \"항목\", state AS \"상태\", started AS \"시각\",\n       ended AS \"종료·확인 시각\", amount AS \"값\", detail AS \"상세\"\nFROM rows\nORDER BY section, position, CASE WHEN section IN ('alarm','events','state_history') THEN started END DESC NULLS LAST, item, detail"
         }
       ],
       "fieldConfig": {
@@ -352,169 +537,14 @@
       "transparent": false
     },
     {
-      "id": 48,
-      "type": "stat",
-      "title": "수신 상태",
-      "description": "최근 수신 30초 기준은 이벤트 지연 참고값입니다. 유휴 상태도 표시될 수 있습니다. 수집 통신 장애는 열린 COMM_LOST 알람으로만 표시합니다. Grafana 조회 실패는 패널 오류로 표시됩니다.",
-      "gridPos": {
-        "x": 5,
-        "y": 3,
-        "w": 10,
-        "h": 3
-      },
-      "datasource": {
-        "type": "dashboard",
-        "uid": "-- Dashboard --"
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "datasource": {
-            "type": "dashboard",
-            "uid": "-- Dashboard --"
-          },
-          "panelId": 1,
-          "withTransforms": false
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "noValue": "미수집",
-          "color": {
-            "mode": "fixed",
-            "fixedColor": "#EFF5FF"
-          }
-        },
-        "overrides": [
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "수신 상태"
-            },
-            "properties": [
-              {
-                "id": "mappings",
-                "value": [
-                  {
-                    "type": "value",
-                    "options": {
-                      "최근 수신 있음": {
-                        "text": "최근 수신 있음",
-                        "color": "#8DE0B4"
-                      },
-                      "이벤트 유입 지연 · 연결 미확인": {
-                        "text": "이벤트 유입 지연 · 연결 미확인",
-                        "color": "#F7C875"
-                      },
-                      "수집 통신 장애 · 열린 알람": {
-                        "text": "수집 통신 장애 · 열린 알람",
-                        "color": "#C8ADFF"
-                      },
-                      "시계 확인 필요": {
-                        "text": "시계 확인 필요",
-                        "color": "#F7C875"
-                      },
-                      "회차 종료": {
-                        "text": "회차 종료",
-                        "color": "#A6B7CE"
-                      },
-                      "미수집 · 회차 없음": {
-                        "text": "미수집 · 회차 없음",
-                        "color": "#A6B7CE"
-                      },
-                      "미수집 · 이벤트 없음": {
-                        "text": "미수집 · 이벤트 없음",
-                        "color": "#A6B7CE"
-                      }
-                    }
-                  }
-                ]
-              }
-            ]
-          }
-        ]
-      },
-      "options": {
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "/.*/",
-          "values": true,
-          "limit": 1
-        },
-        "orientation": "horizontal",
-        "textMode": "value",
-        "justifyMode": "center",
-        "colorMode": "value",
-        "graphMode": "none",
-        "wideLayout": false,
-        "text": {
-          "valueSize": 21
-        }
-      },
-      "transformations": [
-        {
-          "id": "filterByValue",
-          "options": {
-            "type": "include",
-            "match": "all",
-            "filters": [
-              {
-                "fieldName": "영역",
-                "config": {
-                  "id": "equal",
-                  "options": {
-                    "value": "freshness"
-                  }
-                }
-              }
-            ]
-          }
-        },
-        {
-          "id": "organize",
-          "options": {
-            "excludeByName": {
-              "영역": true,
-              "종료·확인 시각": true,
-              "값": true,
-              "상세": true
-            },
-            "indexByName": {
-              "항목": 0,
-              "상태": 1,
-              "시각": 2
-            },
-            "renameByName": {
-              "항목": "선택 회차",
-              "상태": "수신 상태",
-              "시각": "마지막 DB 수신"
-            }
-          }
-        },
-        {
-          "id": "filterFieldsByName",
-          "options": {
-            "include": {
-              "names": [
-                "수신 상태"
-              ]
-            }
-          }
-        }
-      ],
-      "transparent": false
-    },
-    {
       "id": 49,
       "type": "stat",
       "title": "마지막 DB 수신 · KST",
       "description": "최근 수신 30초 기준은 이벤트 지연 참고값입니다. 유휴 상태도 표시될 수 있습니다. 수집 통신 장애는 열린 COMM_LOST 알람으로만 표시합니다. Grafana 조회 실패는 패널 오류로 표시됩니다.",
       "gridPos": {
-        "x": 15,
+        "x": 5,
         "y": 3,
-        "w": 9,
+        "w": 19,
         "h": 3
       },
       "datasource": {
@@ -4798,12 +4828,34 @@
           {
             "matcher": {
               "id": "byName",
-              "options": "심각도"
+              "options": "우선순위"
             },
             "properties": [
               {
                 "id": "custom.width",
                 "value": 83
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "0": {
+                        "text": "비상"
+                      },
+                      "1": {
+                        "text": "상"
+                      },
+                      "2": {
+                        "text": "중"
+                      },
+                      "3": {
+                        "text": "하"
+                      }
+                    }
+                  }
+                ]
               }
             ]
           },
@@ -4828,6 +4880,30 @@
               {
                 "id": "custom.width",
                 "value": 177
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "발생"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "time:YYYY-MM-DD HH:mm:ss"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "확인"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "time:YYYY-MM-DD HH:mm:ss"
               }
             ]
           }
@@ -4889,7 +4965,7 @@
               "항목": "스테이션 / 코드",
               "시각": "발생",
               "종료·확인 시각": "확인",
-              "값": "심각도"
+              "값": "우선순위"
             }
           }
         }
