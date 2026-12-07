@@ -64,9 +64,10 @@ BitInput,61,,remover conv stop1 before,M3073
 BitInput,62,,remover conv stop2 before,M3074
 BitInput,63,,remover conv stop2 after,M3075
 BitInput,64,,remover conv stop1 after,M3076
-BitInput,65,,Running,M2253
-BitInput,66,,,M2254
-BitInput,67,,,M2255
+BitInput,65,role1,Diffuse Sensor 13,X1030
+BitInput,66,,Running,M2253
+BitInput,67,,,M2254
+BitInput,68,,,M2255
 BitOutput,0,,Belt Conveyor (6m) 0,Y1010
 BitOutput,1,,Machining Center 0 (Produce Lids),Y1046
 BitOutput,2,,Machining Center 0 (Start),Y1042
@@ -229,3 +230,4 @@ BitOutput,127,role1,Belt Conveyor (2m) 13,M2000
 BitOutput,128,role1,Belt Conveyor (2m) 14,M2000
 BitOutput,129,role1,Belt Conveyor (2m) 15,M2000
 BitOutput,130,role1,Belt Conveyor (2m) 16,M2000
+BitOutput,131,role1,Roller Stop 12,Y1030

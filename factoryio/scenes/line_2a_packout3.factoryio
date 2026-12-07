@@ -4647,7 +4647,7 @@
       <PointIOOffset BitInputOffset="0" BitOutputOffset="0" FloatInputOffset="0" FloatOutputOffset="0" IntInputOffset="0" IntOutputOffset="0" NumericInputOffset="100" NumericOutputOffset="100" />
     </MHJ>
     <ModbusTCPClient>
-      <PointIOCount BitInputCount="68" BitOutputCount="131" FloatInputCount="0" FloatOutputCount="0" IntInputCount="0" IntOutputCount="0" NumericInputCount="19" NumericOutputCount="12" />
+      <PointIOCount BitInputCount="69" BitOutputCount="132" FloatInputCount="0" FloatOutputCount="0" IntInputCount="0" IntOutputCount="0" NumericInputCount="19" NumericOutputCount="12" />
       <PointIOOffset BitInputOffset="0" BitOutputOffset="0" FloatInputOffset="0" FloatOutputOffset="0" IntInputOffset="0" IntOutputOffset="0" NumericInputOffset="0" NumericOutputOffset="0" />
       <BitInput0 PointIOKey="0441bf09-128c-4b54-b796-2e3c00f2971c" />
       <BitInput1 PointIOKey="e29bbbdc-a085-404b-a0f1-07d6aa122da6" />
@@ -4714,9 +4714,10 @@
       <BitInput62 PointIOKey="6c961299-fcc2-4a23-86bd-c34e575f6059" />
       <BitInput63 PointIOKey="efc5d4ac-c0e3-4ade-a4d6-156346735fdd" />
       <BitInput64 PointIOKey="bcc60b13-4e11-407b-b487-c3a23cc30e12" />
-      <BitInput65 PointIOKey="abb4e290-2cda-4427-860b-a33209436848" />
-      <BitInput66 PointIOKey="55d1cbd4-952b-4415-b41c-fc11d4f269c0" />
-      <BitInput67 PointIOKey="6ff473a1-fd22-444e-b329-d4fa00db43c1" />
+      <BitInput65 PointIOKey="dea68c76-3679-438e-bd9e-ba7fd5ee911c" />
+      <BitInput66 PointIOKey="abb4e290-2cda-4427-860b-a33209436848" />
+      <BitInput67 PointIOKey="55d1cbd4-952b-4415-b41c-fc11d4f269c0" />
+      <BitInput68 PointIOKey="6ff473a1-fd22-444e-b329-d4fa00db43c1" />
       <BitOutput0 PointIOKey="874ebe60-c049-466a-8d15-6ca0c39eb415" />
       <BitOutput1 PointIOKey="93a18698-c21c-4ee3-b62c-fc816d68b594" />
       <BitOutput2 PointIOKey="5577647c-6855-4413-9332-a67848f1cba8" />
@@ -4848,6 +4849,7 @@
       <BitOutput128 PointIOKey="ffdc90f2-d2c9-4821-9aec-3b5091e099a2" />
       <BitOutput129 PointIOKey="c8e17e97-15a9-4c50-8e79-ab66dad1e14c" />
       <BitOutput130 PointIOKey="8d1d70cf-054d-450c-8a11-40c90cb8aa59" />
+      <BitOutput131 PointIOKey="a9a2d5b5-a233-4da9-bf85-aa79928de51f" />
       <NumericInput0 PointIOKey="709b202c-e8ff-4216-9905-feee4799f59d" />
       <NumericInput1 PointIOKey="15b8d3dd-0ba2-49b5-8c26-944512175d80" />
       <NumericInput2 PointIOKey="f52be890-d213-490b-b335-9beb381c7795" />
@@ -5036,5 +5038,40 @@
       </GroupIO>
     </OperatingMode>
     <Sensor Range="2" />
+  </Object>
+  <Object Locked="False" GroupKey="00000000-0000-0000-0000-000000000000">
+    <Proxy PrefabName="RollerStop" Key="97365909-a0c6-47ae-b888-c2ef270517ef">
+      <Position X="149" Y="6" Z="42" />
+      <Rotation X="0" Y="-0.7071068" Z="0" W="0.7071068" />
+      <FineRotation>0</FineRotation>
+      <FinePosition>0</FinePosition>
+      <Forward X="-1" Y="0" Z="0" />
+      <Up X="0" Y="1" Z="0" />
+      <Right X="0" Y="0" Z="1" />
+    </Proxy>
+    <ComponentIO Index="12" CurrentOperatingMode="0" />
+    <OperatingMode Description="$C_OM_Default_NAME">
+      <GroupIO Description="Default">
+        <BinaryOutput Name="Roller Stop 12" Address="46" Key="a9a2d5b5-a233-4da9-bf85-aa79928de51f" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
+      </GroupIO>
+    </OperatingMode>
+  </Object>
+  <Object Locked="False" GroupKey="00000000-0000-0000-0000-000000000000">
+    <Proxy PrefabName="DiffusePhotoelectricSensor" Key="6265104b-7595-4adc-86a0-78e621cd5bab">
+      <Position X="150" Y="8" Z="46" />
+      <Rotation X="0" Y="-0.7071068" Z="0" W="-0.7071068" />
+      <FineRotation>0</FineRotation>
+      <FinePosition>0</FinePosition>
+      <Forward X="1" Y="0" Z="0" />
+      <Up X="0" Y="1" Z="0" />
+      <Right X="0" Y="0" Z="-1" />
+    </Proxy>
+    <ComponentIO Index="13" CurrentOperatingMode="0" />
+    <OperatingMode Description="$C_DefaultSensor_OM_Binary_NAME">
+      <GroupIO Description="Default">
+        <BinaryInput Name="Diffuse Sensor 13" Address="76" Key="dea68c76-3679-438e-bd9e-ba7fd5ee911c" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="False" />
+      </GroupIO>
+    </OperatingMode>
+    <Sensor Range="0.8" />
   </Object>
 </FactoryIO>

@@ -51,7 +51,7 @@ class ThreeLanePackoutTest(unittest.TestCase):
         scene = ET.parse(ROOT / "factoryio/scenes/line_2a_packout3.factoryio")
         keys = driver_keys(scene.getroot())
         points = {p.get("Key"): p for p in scene.iter() if p.get("Name")}
-        self.assertEqual(len(keys["BitOutput"]), 131)
+        self.assertEqual(len(keys["BitOutput"]), 132)   # 131 = rework stopper (12/7)
         self.assertEqual(len(keys["NumericInput"]), 19)
         for key in keys["BitOutput"][117:]:
             self.assertEqual(points[key].get("UseForcedValue"), "False")
@@ -59,7 +59,8 @@ class ThreeLanePackoutTest(unittest.TestCase):
             with self.subTest(profile=profile):
                 cfg = tomllib.loads((ROOT / f"bridge/config/{profile}.toml").read_text("utf-8"))
                 fio = cfg["fio"]
-                self.assertEqual(fio["actuators"]["devices"][117:], ["M2000"] * 14)
+                self.assertEqual(fio["actuators"]["devices"][117:131], ["M2000"] * 14)
+                self.assertEqual(fio["actuators"]["devices"][131], "Y1030")   # rework return roller stop (12/7)
                 engine = FakeEngine()
                 engine.snapshot.age_s = lambda: 0
                 model = FioModel(engine, fio["sensors"], fio["control"], fio["actuators"], fio["registers"])
@@ -68,7 +69,7 @@ class ThreeLanePackoutTest(unittest.TestCase):
                     response = dispatch(model, bytes.fromhex("02 0000 0083"))
                     self.assertEqual(response[:2], bytes([2, 17]))
                     self.assertEqual(unpack_bits(response[2:], 131)[117:], [run] * 14)
-                self.assertEqual(dispatch(model, bytes.fromhex("02 0083 0001")), bytes([0x82, 2]))
+                self.assertEqual(dispatch(model, bytes.fromhex("02 0084 0001")), bytes([0x82, 2]))
                 model.write_registers(16, [101, 102, 103])
                 for lane, setting in enumerate(cfg["lanes"]["lanes"], 1):
                     self.assertEqual(points[keys["NumericInput"][15 + lane]].get("Name"), f"L{lane} Pick Vision (ID)")
