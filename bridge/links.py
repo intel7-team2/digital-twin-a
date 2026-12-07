@@ -58,7 +58,7 @@ class Rule:
 
 class LinkRunner:
     def __init__(self, engine: Engine, rules: list[dict], rework: dict | None = None,
-                 grade_id: dict | None = None):
+                 grade_id: dict | None = None, lanes: dict | None = None):
         self.engine = engine
         self.rules = [Rule(r) for r in rules]
         from .rework import ReworkTracker
@@ -66,6 +66,9 @@ class LinkRunner:
         from .grade_id import GradeRouter
         self.grade_id = (GradeRouter(grade_id, self.rework)
                          if grade_id and grade_id.get("enabled") else None)
+        from .lanes import LaneTracker
+        self.lanes = (LaneTracker(lanes, self.grade_id, self.rework)
+                      if lanes and lanes.get("enabled") and self.grade_id else None)
         self._stop = threading.Event()
 
     def devices(self) -> set[Device]:
@@ -76,6 +79,8 @@ class LinkRunner:
             out |= self.rework.devices()
         if self.grade_id:
             out |= self.grade_id.devices()
+        if self.lanes:
+            out |= self.lanes.devices()
         return out
 
     def step(self) -> None:
@@ -83,6 +88,8 @@ class LinkRunner:
             self.rework.step(self.engine)
         if self.grade_id:
             self.grade_id.step(self.engine)
+        if self.lanes:
+            self.lanes.step(self.engine)
         snap = self.engine.snapshot
         if snap.link is not Link.ONLINE:
             return
@@ -124,7 +131,8 @@ class LinkRunner:
                 {"when": ("!" if r.falling else "") + str(r.when), "fired": r.fired, "skipped": r.skipped}
                 for r in self.rules]
         return (rules + ([self.rework.status()] if self.rework else [])
-                + ([self.grade_id.status()] if self.grade_id else []))
+                + ([self.grade_id.status()] if self.grade_id else [])
+                + ([self.lanes.status()] if self.lanes else []))
 
     def start(self) -> None:
         def loop():

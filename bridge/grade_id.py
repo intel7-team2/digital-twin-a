@@ -70,6 +70,9 @@ class GradeRouter:
         self.rm_resets = getattr(rework, "resets", 0)
         self.rm_measured = self.rm_paired = self.rm_missing = self.rm_dropped = 0
         self.events: deque[dict] = deque(maxlen=256)     # re-measurements for the collector (cell.test_end)
+        # every hand-in to role2: (n, original ID, grade, grade was known, at) for the lane tracker
+        self.route_total = 0
+        self.routes: deque[tuple[int, int, int, bool, float]] = deque(maxlen=256)
         self._lock = threading.Lock()   # pulses run in threads; keep D2561/M2544 pairs apart
 
     def devices(self) -> set[Device]:
@@ -148,12 +151,15 @@ class GradeRouter:
             return
         original = self._original(seen)
         grade = self.grades.pop(original, None)
-        if grade is None:
+        known = grade is not None
+        if not known:
             self.unknown += 1
             grade = self.unknown_grade
             log.warning("vision id %s (original %s) has no grade -> %s", seen, original, grade)
         else:
             self.routed += 1
+        self.route_total += 1
+        self.routes.append((self.route_total, original, grade, known, snap.at))
         self.last = {"id": seen, "original": original, "grade": grade}
         threading.Thread(target=self._fire, args=(engine, grade), daemon=True).start()
 

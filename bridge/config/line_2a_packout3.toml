@@ -115,6 +115,20 @@ exits = [
 # cell.test_end(2A-RT, attempt 2+)를 보낸다. 래더가 아직 D2588을 안 올리면 지금처럼 NG.
 remeasure = { seq = "D2588", voltage = "D2590", ir = "D2591", grade = "D2592" }
 
+# 레인 진입·팔레트 적재 (bridge/lanes.py, 12/7): ②에 등급을 넘길 때(D2030) 셀 ID를 레인 대기 줄에 넣고
+# cell.sorted, 그 레인 로봇이 셀을 놓을 때(포장 래더 "적재 Z 도착 흡착 해제" ↑) 맨 앞 셀로 cell.packed.
+# 팔레트 = "<레인>-<n>", 4칸씩 레인별로 센다. 레인 안은 순서 기준 (셀 ID 비전 없음).
+# 확인 필요 (PLC 담당): 등급 1/2/3 → L1/L2/L3 대응, 놓음 비트 (래더 M2528/M2836/M2856 = 팀 M2828/M3036/M3056)
+[lanes]
+enabled = true
+ng_station = "2A-RJ2"
+slots = 4
+lanes = [
+  { name = "A", grade = 1, station = "2A-LA", placed = "M2828" },
+  { name = "B", grade = 2, station = "2A-LB", placed = "M3036" },
+  { name = "C", grade = 3, station = "2A-LC", placed = "M3056" },
+]
+
 [heartbeat]
 device = "M2252"            # role1 ladder does not watch it yet; plc_tag left out (no PLC heartbeat bit)
 period_s = 1.0

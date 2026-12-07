@@ -15,7 +15,7 @@ from bridge.tags import TagTable
 from bridge.tests.test_e2e import wait_until
 
 KEY = "test-key-not-secret"
-STATIONS = {"2A-IN", "2A-T1", "2A-T2", "2A-RT"}
+STATIONS = {"2A-IN", "2A-T1", "2A-T2", "2A-RT", "2A-LA", "2A-RJ2", "2A-BOX"}
 
 
 class FakeApi:
@@ -105,11 +105,11 @@ class CollectorTest(unittest.TestCase):
         self.api.stop()
         self.tmp.cleanup()
 
-    def make(self, key=KEY, rules=RULES, station="2A-IN", rework=None, outbox="o.sqlite3", remeasure=None):
+    def make(self, key=KEY, rules=RULES, station="2A-IN", rework=None, outbox="o.sqlite3", remeasure=None, lanes=None):
         cfg = {"enabled": True, "rule": rules, "outbox_path": str(Path(self.tmp.name) / outbox),
                "flush_ms": 50, "event_station": station, "end_run_on_stop": True}
         with mock.patch.dict("os.environ", {"BATTERY_API_URL": self.api.url, "BATTERY_API_KEY": key}):
-            return Collector(self.engine, cfg, rework=rework, remeasure=remeasure)
+            return Collector(self.engine, cfg, rework=rework, remeasure=remeasure, lanes=lanes)
 
     def pulse(self, device, level=1):
         self.plc.poke(device, level)
@@ -236,6 +236,30 @@ class CollectorTest(unittest.TestCase):
                           "physical_id": 812, "source_ladder": "role2"})
         col.stop()
 
+    def test_lane_events_use_the_same_cell_id(self):
+        from collections import deque
+        from types import SimpleNamespace
+
+        class Rework:
+            identities, attempts, blocked, resets = {}, {}, None, 0
+
+        lanes = SimpleNamespace(events=deque())
+        col = self.make(rules=[dict(RULES[0], cell_id="t1_cell")], rework=Rework(), lanes=lanes)
+        col.start()
+        time.sleep(0.1)
+        now = time.time()
+        lanes.events.extend([
+            {"event": "cell.sorted", "station": "2A-LA", "original": 101, "payload": {"lane": "A", "grade": 1}, "at": now},
+            {"event": "cell.packed", "station": "2A-BOX", "original": 101,
+             "payload": {"lane": "A", "pallet": "A-1", "slot": 1}, "at": now},
+            {"event": "cell.sorted", "station": "2A-RJ2", "original": 102, "payload": {"grade": 9}, "at": now}])
+        evs = self.sent(3)
+        self.assertEqual([(e["event_type"], e["station_code"], e["entity_id"]) for e in evs],
+                         [("cell.sorted", "2A-LA", "R0001-000101"), ("cell.packed", "2A-BOX", "R0001-000101"),
+                          ("cell.sorted", "2A-RJ2", "R0001-000102")])
+        self.assertEqual((evs[1]["payload"]["pallet"], evs[1]["payload"]["slot"]), ("A-1", 1))
+        col.stop()
+
     def test_values_latched_at_measure_end_go_with_the_discharged_cell(self):
         # cell 101 waits at the exit for the merge flag while 102 is measured; the tester has overwritten
         # its registers by the time 101 is discharged
@@ -326,6 +350,23 @@ if __name__ == "__main__":
 
 
 class ConfigLoadTest(unittest.TestCase):
+    def test_packout3_wires_remeasure_and_lanes_into_the_collector(self):
+        import tomllib
+        from bridge.app import Bridge
+        root = Path(__file__).resolve().parents[2]
+        cfg = tomllib.loads((root / "bridge/config/line_2a_packout3.toml").read_text(encoding="utf-8"))
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
+            cfg["collector"] |= {"enabled": True, "outbox_path": str(Path(tmp) / "o.sqlite3")}
+            cfg["rework"]["state_path"] = str(Path(tmp) / "rework.json")
+            cfg.pop("sim", None)
+            with mock.patch.dict("os.environ", {"BATTERY_API_URL": "", "BATTERY_API_KEY": ""}):
+                bridge = Bridge(cfg, driver_factory=MemoryDriver)
+            col = bridge.collector
+            self.assertIs(col.remeasure, bridge.links.grade_id)
+            self.assertIs(col.lanes, bridge.links.lanes)
+            self.assertIs(bridge.links.lanes.grades, bridge.links.grade_id)
+            col.outbox.db.close()
+
     def test_fixed_candidate_collector_builds(self):
         import tomllib
         from bridge.app import Bridge

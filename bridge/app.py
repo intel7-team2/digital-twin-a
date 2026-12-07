@@ -40,9 +40,9 @@ class Bridge:
             from .motion import motion_devices
             extra |= motion_devices(fio.get("motion", {}))
         from .links import LinkRunner
-        self.links = (LinkRunner(None, cfg.get("link", []), cfg.get("rework"), cfg.get("grade_id"))
+        self.links = (LinkRunner(None, cfg.get("link", []), cfg.get("rework"), cfg.get("grade_id"), cfg.get("lanes"))
                       if cfg.get("link") or cfg.get("rework", {}).get("enabled")
-                      or cfg.get("grade_id", {}).get("enabled") else None)
+                      or cfg.get("grade_id", {}).get("enabled") else None)  # [lanes] needs [grade_id]
         if self.links:
             extra |= self.links.devices()
         self.engine = Engine(driver_factory or (lambda: make_driver(plc)), self.tags, int(plc.get("scan_ms", 50)),
@@ -65,7 +65,8 @@ class Bridge:
         self.collector = (Collector(self.engine, col, self.line, self.alarms, self.desk,
                                     rework=self.links.rework if self.links else None,
                                     remeasure=(self.links.grade_id if self.links and self.links.grade_id
-                                               and self.links.grade_id.rm else None))
+                                               and self.links.grade_id.rm else None),
+                                    lanes=self.links.lanes if self.links else None)
                           if col.get("enabled") else None)
         live = cfg.get("live")
         self.live = LiveApi(self.engine, live, self.line, self.fio, self.heartbeat, cfg.get("compat"),

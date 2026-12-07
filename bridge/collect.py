@@ -153,10 +153,11 @@ class Rule:
 
 class Collector:
     def __init__(self, engine: Engine, cfg: dict, line: str = "2A", alarms=None, desk=None, rework=None,
-                 remeasure=None):
+                 remeasure=None, lanes=None):
         self.engine, self.cfg, self.line, self.alarms, self.desk = engine, cfg, line, alarms, desk
         self.rework = rework  # ReworkTracker: new physical ID after MC5 -> original ID and attempt count
         self.remeasure = remeasure  # GradeRouter with a remeasure contract: role2 MC5 measurements
+        self.lanes = lanes  # LaneTracker: cell.sorted / cell.packed by original cell ID
         self.remeasure_station = cfg.get("remeasure_station", "2A-RT")  # battery-db 재검 스테이션
         self.rules = [Rule(r) for r in cfg.get("rule", [])]
         for r in self.rules:
@@ -296,6 +297,13 @@ class Collector:
                            "physical_id": m["physical"], "attempt": m["attempt"]}
                 entity = self._logical(m["original"], payload)
                 self._add("cell.test_end", self.remeasure_station, entity, payload, m["at"])
+        if self.lanes is not None:
+            events = self.lanes.events
+            while events:
+                ev = events.popleft()
+                payload = dict(ev["payload"]) | {"cell_no_source": "fio_part_id", "source": "bridge_lane_queue"}
+                entity = self._logical(ev["original"], payload)
+                self._add(ev["event"], ev["station"], entity, payload, ev["at"])
         if self.alarms is not None:
             evs = list(self.alarms.events)
             for e in evs:

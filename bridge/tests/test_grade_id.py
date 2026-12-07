@@ -13,7 +13,7 @@ EXITS = [{"discharge": f"M24{n}3", "id": f"D24{n}0", "grade": f"D24{n}5"} for n 
 
 class FakeEngine:
     def __init__(self):
-        self.snapshot = SimpleNamespace(link=Link.ONLINE, raw={})
+        self.snapshot = SimpleNamespace(link=Link.ONLINE, raw={}, at=0.0)
         self.grades = []          # (D2561 value at the moment M2544 rises)
 
     def write(self, device, values, priority, source):
