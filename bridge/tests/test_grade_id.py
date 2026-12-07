@@ -122,6 +122,38 @@ class GradeIdTest(unittest.TestCase):
 
 
 @patch("bridge.grade_id.threading.Thread", SyncThread)
+class MeasureLatchTest(unittest.TestCase):
+    """Grade taken at measurement end, not at discharge (next measurement overwrites D24n5)."""
+
+    def setUp(self):
+        self.e = FakeEngine()
+        exits = [dict(EXITS[0], measured="!X1042")]
+        self.r = GradeRouter({"exits": exits, "pulse_ms": 0})
+        raw = self.e.snapshot.raw
+        raw.update({Device.parse(d): 0 for d in ("M2403", "D2400", "D2405", "D2030")})
+        raw[Device.parse("X1042")] = 0
+        self.r.step(self.e)
+
+    def set(self, **kv):
+        for k, v in kv.items():
+            self.e.snapshot.raw[Device.parse(k)] = v
+        self.r.step(self.e)
+
+    def test_next_measurement_does_not_change_the_waiting_cells_grade(self):
+        self.set(X1042=1, D2405=2)          # cell 662 measured: B
+        self.set(X1042=0)                   # measurement end -> latch 2
+        self.set(D2400=662)                 # waits at the exit
+        self.set(X1042=1, D2405=3)          # next cell's measurement starts, D2405 = 3
+        self.set(M2403=1)                   # 662 discharged now
+        self.set(M2403=0)
+        self.set(D2030=662)
+        self.assertEqual(self.e.grades, [2])
+
+    def test_discharge_without_a_measurement_end_is_not_guessed(self):
+        self.set(D2400=700, D2405=1, M2403=1)
+        self.assertEqual((self.r.latch_missing, self.r.no_id, self.r.registered), (1, 1, 0))
+
+@patch("bridge.grade_id.threading.Thread", SyncThread)
 class RemeasureTest(unittest.TestCase):
     """role2 ladder measures at MC5 entry (D2588 seq), the bridge pairs it with the MC5 exit."""
 

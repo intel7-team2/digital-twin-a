@@ -243,7 +243,7 @@ class CollectorTest(unittest.TestCase):
         class Rework:
             identities, attempts, blocked, resets = {}, {}, None, 0
 
-        lanes = SimpleNamespace(events=deque())
+        lanes = SimpleNamespace(events=deque(), placed={"A": 0})
         col = self.make(rules=[dict(RULES[0], cell_id="t1_cell")], rework=Rework(), lanes=lanes)
         col.start()
         time.sleep(0.1)
@@ -273,6 +273,25 @@ class CollectorTest(unittest.TestCase):
         self.assertEqual([e["entity_id"] for e in evs], ["R0001-000422", None])
         self.assertTrue(evs[0]["payload"]["cell_id_held"])
         self.assertTrue(evs[1]["payload"]["cell_id_missing"])
+        col.stop()
+
+    def test_pallet_numbers_continue_after_a_bridge_restart_in_the_same_run(self):
+        from collections import deque
+        from types import SimpleNamespace
+        lanes = SimpleNamespace(events=deque(), placed={"A": 0})
+        col = self.make(lanes=lanes)
+        col.start()
+        time.sleep(0.1)
+        self.measure(372, 16, 1)            # opens the run
+        self.sent(1)
+        lanes.placed["A"] = 3
+        lanes.events.append({"event": "cell.packed", "station": "2A-BOX", "original": 5,
+                             "payload": {"lane": "A", "pallet": "A-1", "slot": 3}, "at": time.time()})
+        self.sent(2)
+        lanes2 = SimpleNamespace(events=deque(), placed={"A": 0})   # restarted bridge, run still open
+        col2 = self.make(lanes=lanes2)
+        self.assertEqual(lanes2.placed, {"A": 3})   # next pallet is A-1 slot 4, then A-2, never A-1 again
+        col2.outbox.db.close()
         col.stop()
 
     def test_values_latched_at_measure_end_go_with_the_discharged_cell(self):

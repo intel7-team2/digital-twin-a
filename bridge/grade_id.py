@@ -55,6 +55,18 @@ class GradeRouter:
         self.capacity = int(cfg.get("capacity", 256))
         self.exits = [(Device.parse(e["discharge"]), Device.parse(e["id"]), Device.parse(e["grade"]))
                       for e in cfg["exits"]]
+        # measured = "!X1042": take D24n5 at measurement end (tester Is Busy falling) and use it at the
+        # discharge, first in first out. The tester overwrites D24n5 when the next measurement starts,
+        # which can happen while the cell still waits at the exit; reading it at the discharge then
+        # hands role2 the NEXT cell's grade (12/7 run 9: NG and re-measure cells packed as A/B/C).
+        self.measured: dict[Device, tuple[Device, bool]] = {}
+        for e in cfg["exits"]:
+            if e.get("measured"):
+                self.measured[Device.parse(e["discharge"])] = (Device.parse(e["measured"].lstrip("!")),
+                                                               e["measured"].startswith("!"))
+        self.latched: dict[Device, deque[int]] = {d: deque(maxlen=4) for d in self.measured}
+        self.latch_prev: dict[Device, bool] = {}
+        self.latch_missing = 0
         self.rework = rework
         self.grades: OrderedDict[int, int] = OrderedDict()   # original cell ID -> grade, oldest first
         self.prev: dict[Device, int] = {}
@@ -84,6 +96,7 @@ class GradeRouter:
         out = {self.vision, self.grade_to, self.strobe} | set((self.rm or {}).values())
         for d, i, g in self.exits:
             out |= {d, i, g}
+        out |= {m for m, _ in self.measured.values()}
         return out
 
     def _remember(self, cell: int, grade: int) -> None:
@@ -137,12 +150,25 @@ class GradeRouter:
         for discharge, id_dev, grade_dev in self.exits:
             if discharge not in raw:
                 continue
+            if discharge in self.measured:
+                mdev, falling = self.measured[discharge]
+                if mdev in raw:
+                    held_now = bool(raw[mdev]) != falling
+                    if self.latch_prev.get(discharge) is False and held_now:
+                        self.latched[discharge].append(raw.get(grade_dev, 0))
+                    self.latch_prev[discharge] = held_now
             seen_id = raw.get(id_dev, 0)
             if seen_id and self.held.get(id_dev, (0, True))[0] != seen_id:
                 self.held[id_dev] = (seen_id, False)
             now = int(bool(raw[discharge]))
             if self.prev.get(discharge) == 0 and now:
                 cell, grade = seen_id, raw.get(grade_dev, 0)
+                if discharge in self.measured:
+                    if self.latched[discharge]:
+                        grade = self.latched[discharge].popleft()
+                    else:   # no measurement end seen (bridge started mid-cycle): not guessed
+                        grade = 0
+                        self.latch_missing += 1
                 held, used = self.held.get(id_dev, (0, True))
                 if not cell and held and not used:
                     cell = held
@@ -187,7 +213,7 @@ class GradeRouter:
 
     def status(self) -> dict:
         return {"grade_id": True, "pending": len(self.grades), "registered": self.registered,
-                "routed": self.routed, "unknown": self.unknown, "no_id": self.no_id, "id_held": self.id_held,
+                "routed": self.routed, "unknown": self.unknown, "no_id": self.no_id, "id_held": self.id_held, "latch_missing": self.latch_missing,
                 "evicted": self.evicted, "last": self.last,
                 **({"remeasure": {"measured": self.rm_measured, "paired": self.rm_paired,
                                   "waiting": len(self.rm_waiting), "missing": self.rm_missing,

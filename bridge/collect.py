@@ -192,6 +192,12 @@ class Collector:
         if self.resets_seen is None and rework is not None:
             self.resets_seen = rework.resets
             self.outbox.set_meta("rework_resets", self.resets_seen)
+        # Pallet numbers must not repeat inside a run (battery-db boxes are R<run>-P<pallet>). A bridge
+        # restart that keeps the open run continues each lane's count instead of starting at <lane>-1.
+        if lanes is not None and self.run_id is not None:
+            for name, n in (self.outbox.meta("lane_placed", {}) or {}).items():
+                if name in lanes.placed:
+                    lanes.placed[name] = max(lanes.placed[name], int(n))
         self.latch_overflow = 0
         self.last_error: str | None = None
         self.blocked: str | None = None   # 401/403: stop sending until the key is fixed
@@ -245,6 +251,7 @@ class Collector:
             self.outbox.set_meta("run_id", None)
             self.outbox.set_meta("cell_no", 0)
             self.outbox.set_meta("id_epoch", 0)
+            self.outbox.set_meta("lane_placed", {})
             self.outbox.set_meta("rework_resets", self.rework.resets if self.rework is not None else None)
             self.id_epoch = 0
             self.resets_seen = self.rework.resets if self.rework is not None else None
@@ -309,6 +316,8 @@ class Collector:
                 payload = dict(ev["payload"]) | {"cell_no_source": "fio_part_id", "source": "bridge_lane_queue"}
                 entity = self._logical(ev["original"], payload)
                 self._add(ev["event"], ev["station"], entity, payload, ev["at"])
+                if ev["event"] == "cell.packed":
+                    self.outbox.set_meta("lane_placed", dict(self.lanes.placed))
         if self.alarms is not None:
             evs = list(self.alarms.events)
             for e in evs:
