@@ -5,7 +5,7 @@
 1. Windows에 GX Works2, GX Simulator2, MX Component, Factory I/O, Python 3.11 이상이 필요하다. 기존 브리지가 실행 중이면 해당 시연을 정상 종료한 뒤 전환한다. DB 기록 중이면 STOP 후 outbox 대기 0을 확인하고 기존 브리지를 종료해 회차를 닫는다.
 2. [공통 브리지](../../공통%20브리지.pyw)의 **GX 프로젝트 열기**로 [Team_2A.gxw](../../plc/team_single_cpu/Team_2A.gxw)를 연다. Debug → Start/Stop Simulation에서 **Simulator A 한 대**를 RUN으로 올린다. MAIN·SORTER·PACKOUT을 이 프로젝트가 함께 실행한다.
 3. **ON → 통합 씬 열기**로 [팀 씬](../../factoryio/scenes/line_2a_packout3.factoryio)을 연다. F4에서 Modbus TCP/IP Client, 127.0.0.1:502, Slave ID 1, Scale 100을 확인한다. Connect → Play → 초록 Start 순서로 시작한다.
-4. 공통 브리지 창에서 GX와 Factory I/O 연결, 세 로봇의 READY를 확인한다. 상태와 추적 카운터는 [로컬 상태 화면](http://127.0.0.1:8765/health)에서 볼 수 있다. CLI 실행은 `START_TEAM_FINAL.cmd`, 파일·포트 점검은 `START_TEAM_FINAL.cmd --check`, 기존 3 CPU 구성은 `START_TEAM_FINAL.cmd --split`을 사용한다. 팀 DB 기록은 CLI의 `--db`를 명시할 때 켜진다.
+4. 공통 브리지 창에서 GX와 Factory I/O 연결, 세 로봇의 READY를 확인한다. 상태와 추적 카운터는 [로컬 상태 화면](http://127.0.0.1:8765/health)에서 볼 수 있다. CLI 실행은 `START_TEAM_FINAL.cmd`, 파일·포트 점검은 `START_TEAM_FINAL.cmd --check`, 기존 3 CPU 구성은 `START_TEAM_FINAL.cmd --split`을 사용한다. 팀 DB 기록은 CLI의 `--db`를 명시할 때 켜진다. **기록·촬영 run은 `START_TEAM_FINAL.cmd --bridge-only --fresh --db`로 시작한다.** `--fresh`는 GX Simulator2를 STOP→RUN 해 래더 첫 스캔 초기화(포장 로봇 단계·팔레트 카운터)를 다시 실행하고 이전 재측정 추적 상태를 지운다. 이 옵션 없이 이전 상태를 복원하면 측정 기록에 셀 ID가 빠진다(run 13). 이어서 Factory I/O 씬을 다시 연다.
 
 GXW를 더블클릭할 때 GX Works2가 종료되면 이미 열린 GX Works2에서 Project → Open으로 통합 프로젝트를 연다. `.factoryio` 파일 연결이 없는 PC에서는 `\` 키로 Factory I/O 콘솔을 열고 `scene.load_from_path(r"D:\se4nchoi\digital-twin-a\factoryio\scenes\line_2a_packout3.factoryio")`를 실행한다. F4 → Configuration에서 디지털 출력 **131**, 숫자 입력 **19**를 확인하면 이전 씬과 구별할 수 있다. [Factory I/O 콘솔 문서](https://docs.factoryio.com/manual/console/)
 
