@@ -4,6 +4,18 @@ Grafana OSS 13.3.1 / Windows에서 시작용 대시보드를 실행한다. SCADA
 
 시간에 따라 진행되는 공정과 개별 셀 이력을 확인하려면 [라이브 시뮬레이션 실행 안내](simulation/README.md)를 참고한다. 아래의 고정 TestData 화면도 같은 개발 인스턴스에서 열 수 있다.
 
+## DB 연결 전 모의 회차 시연
+
+저장소 루트의 PowerShell에서 실행한다. Grafana와 Python 3가 필요하다.
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\docs\scada\Start-Grafana.ps1 -Preview
+```
+
+[모의 SCADA 메인](http://127.0.0.1:3398/d/cellect-2a-main)을 열고 **시연 회차**에서 QA-001(T3 검사 지연), QA-002(정상 생산), QA-003(수집 통신 장애)를 바꿔 본다. 업무별 5개 화면에 같은 회차가 적용된다. [공정 관제](http://127.0.0.1:3398/d/cellect-2a-process)의 **이력 단계**는 QA-C033의 투입부터 수신까지 12개 기록을 보여 준다. 상단 메뉴에서 다른 화면으로 이동할 수 있다.
+
+미리보기는 로컬 주소에만 열리고 Grafana TestData를 사용한다. 시연을 시작할 때 `docs/scada/.local/preview/`에 대시보드와 실행 설정을 생성한다. 포트가 사용 중이면 실행 명령에 `-Port 3399`처럼 사용할 포트를 지정한다.
+
 ## 업무별 SCADA
 
 Grafana 3300의 [01 메인 · 회차 총괄](http://127.0.0.1:3300/d/cellect-2a-main)에서 시작한다. 상단 메뉴를 사용하면 선택 회차·기간과 입력한 조회 필터가 이어진다. 팀 LAN에서 접속할 때는 로컬 주소 대신 Grafana가 열려 있는 개발 PC의 LAN 주소를 사용한다.

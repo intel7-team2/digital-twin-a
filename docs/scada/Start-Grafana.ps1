@@ -1,7 +1,8 @@
 param(
     [string]$GrafanaHome = (Join-Path $env:ProgramFiles 'GrafanaLabs\grafana'),
     [ValidateRange(1024, 65535)]
-    [int]$Port = 3300
+    [int]$Port = 3300,
+    [switch]$Preview
 )
 
 $ErrorActionPreference = 'Stop'
@@ -11,6 +12,21 @@ if (-not (Test-Path -LiteralPath $grafanaExe -PathType Leaf)) {
 }
 $GrafanaHome = (Resolve-Path -LiteralPath $GrafanaHome).Path
 $runtimePath = Join-Path $PSScriptRoot '.local'
+if ($Preview) {
+    if (-not $PSBoundParameters.ContainsKey('Port')) {
+        $Port = 3398
+    }
+    & python -X utf8 -B (Join-Path $PSScriptRoot 'build_preview_dashboards.py') --port $Port
+    if ($LASTEXITCODE -ne 0) {
+        throw "Could not build the Grafana preview dashboards (exit code $LASTEXITCODE)."
+    }
+    Write-Host "Cellect SCADA preview: http://127.0.0.1:$Port/d/cellect-2a-main"
+    & $grafanaExe server --homepath $GrafanaHome --config (Join-Path $runtimePath 'preview\preview.ini')
+    if ($LASTEXITCODE -ne 0) {
+        throw "Grafana preview exited with code $LASTEXITCODE."
+    }
+    return
+}
 $logPath = Join-Path $runtimePath 'logs'
 $settings = @{
     GF_PATHS_DATA = $runtimePath
