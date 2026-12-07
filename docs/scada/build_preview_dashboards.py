@@ -1,11 +1,14 @@
-"""Provision a local Grafana instance with the five offline 2A dashboards."""
+"""Provision a local Grafana instance with the offline 2A dashboards."""
 
 import argparse
 import csv
 import io
 import json
 from pathlib import Path
+from shutil import copytree
 from time import time
+
+from plant_floor_canvas import STEP_FIELDS, STEP_PLUGIN
 
 scada_dir = Path(__file__).resolve().parent
 run = scada_dir / ".local" / "preview"
@@ -13,6 +16,7 @@ source = scada_dir / "dashboards"
 datasource = {"type": "grafana-testdata-datasource", "uid": "local-preview"}
 roles = {
     "main": "01 메인 관제",
+    "line-layout": "전체 공정도",
     "process": "02 공정 관제",
     "production-flow": "03 생산·인계",
     "quality-equipment": "04 품질·설비",
@@ -47,7 +51,7 @@ fixtures = {
         [
             ("freshness", "회차 QA-001", "이벤트 유입 지연 · 연결 미확인", now-43000, "", 43, ""),
             ("overview", "선택 실행", "", "", "", "", "demo"),
-            ("alarm_banner", "경보 배너", "상 · 2A-T3 · TEST_TIMEOUT  |  열린 2건 / 미확인 1건  |  대표 경보 미확인", now-205000, "", 3, ""),
+            ("alarm_banner", "경보 배너", "상 · 2A-T3 · TEST_TIMEOUT (미확인) | 미확인 1/2건", now-205000, "", 3, ""),
             ("alarm", "2A-T3 · TEST_TIMEOUT", "미확인", now-205000, "", 1, "검사 시간 초과"),
             ("alarm", "2A-RT · RETEST_WAIT", "확인됨", now-120000, now-60000, 2, "재검사 대기"),
             ("events", "2A-T3", "alarm.raised", now-205000, now-203000, 2, "QA-C033 / E-1033"),
@@ -62,6 +66,7 @@ cursor_fields = [
     "slot 1", "slot 2", "slot 3", "slot 4",
 ]
 BLANK_CANVAS_MARKER = "\u200b"
+packing_markers = [f"이력 {group} slot {slot}" for group in "ABC" for slot in range(1, 5)]
 demo_cell = "QA-C033"
 demo_kit = "KIT-QA-007"
 trace_journey = [
@@ -91,6 +96,8 @@ summary_rows = [
     ("role_rate", "최종 전기 NG율", 11.8), ("role_rate", "재검 회복률", 60),
     ("paired_spread", "투입 순서 평균 편차", 10, "mV"),
     ("paired_spread", "실제 Kit 평균 편차", 6, "mV"),
+    ("paired_spread", "평균 편차 감소율", 40, "%"),
+    ("paired_spread", "비교 대상 세트", 7, "Kit"),
     ("retest", "재검 결과 확정", 5, "셀"),
     ("groups_v2", "A", 14, "셀", "", "", "", "", 3, 0.006),
     ("groups_v2", "B", 8, "셀", "", "", "", "", 2, 0.005),
@@ -104,7 +111,7 @@ summary_rows = [
 summary_columns = [
     "영역", "항목", "수량", "단위", "상세", "상태", "NG율 (%)", "평균 검사 (초)",
     "Kit 수", "평균 Kit 편차 (V)", "기록 시각", *(f"이력 {field}" for field in cursor_fields),
-    "Cell 필터", "단계 필터",
+    "Cell 필터", "단계 필터", *packing_markers, *STEP_FIELDS,
 ]
 for step, (label, station, marker, detail, seconds_ago) in enumerate(trace_journey, 1):
     filter_fields = (demo_cell, f"S{step}")
@@ -128,7 +135,7 @@ inspection = csv_data(
 role_fixtures = {
     "production-flow": {
         63: csv_data(["time", "DB 등록 셀", "완료 Kit"],
-                     [(now-(8-i)*60000, count, kits) for i, (count, kits) in enumerate(
+                     [(now-(8-i)*180000, count, kits) for i, (count, kits) in enumerate(
                          [(3, 0), (5, 1), (4, 1), (6, 1), (4, 1), (5, 1), (4, 1), (5, 1)])]),
         64: csv_data(["Kit ID", "인계 상태", "포장", "요청", "출구", "수신 확인", "요청 기록 수"], [
             ("KIT-QA-005", "요청 접수 · 출구 기록 없음", "09:27:01", "09:27:20", "", "", 1),
@@ -170,6 +177,13 @@ def fixture_for_runs(fixture):
     result = []
     for run_id, state in demo_runs.items():
         offset = state["minutes"] * 60000
+        grade = {"QA-001": "A", "QA-002": "B", "QA-003": "C"}[run_id]
+        spread = {"QA-001": 6.0, "QA-002": 5.0, "QA-003": 7.5}[run_id]
+        kits_by_interval = {
+            "QA-001": (0, 1, 1, 1, 1, 1, 1, 1),
+            "QA-002": (0, 1, 1, 2, 1, 2, 2, 2),
+            "QA-003": (0, 0, 1, 0, 1, 1, 0, 1),
+        }[run_id]
         metrics = {
             "DB 등록 셀": state["cells"], "외관 PASS": state["cells"],
             "최종 전기 PASS": state["pass"], "최종 전기 NG": state["ng"], "재검 대기": state["retest"],
@@ -185,9 +199,13 @@ def fixture_for_runs(fixture):
             section = row.get("영역")
             label = row.get("항목")
             if section == "alarm" and run_id != "QA-001":
-                if state["alarms"] == 0 or label != "2A-T3 · TEST_TIMEOUT":
+                if label != "2A-T3 · TEST_TIMEOUT":
                     continue
-                row.update(항목="회차 공통 · COMM_LOST", 값="1", 상세="수집 통신 단절 · 마지막 기록 기준")
+                if state["alarms"] == 0:
+                    row.update({"항목": "열린 경보 기록 없음", "값": "", "상태": "", "시각": "",
+                                "종료·확인 시각": "", "상세": ""})
+                else:
+                    row.update(항목="회차 공통 · COMM_LOST", 값="1", 상세="수집 통신 단절 · 마지막 기록 기준")
             if section == "freshness":
                 row["항목"] = f"회차 {run_id}"
                 if run_id == "QA-002":
@@ -197,10 +215,15 @@ def fixture_for_runs(fixture):
             if section == "alarm_banner" and run_id != "QA-001":
                 row["상태"] = (
                     "열린 경보 기록 없음" if state["alarms"] == 0
-                    else "상 · 회차 공통 · COMM_LOST  |  열린 1건 / 미확인 1건  |  대표 경보 미확인"
+                    else "상 · 회차 공통 · COMM_LOST (미확인) | 미확인 1/1건"
                 )
             if section in ("kpi", "handoff", "role_rate") and label in metrics:
                 row["수량"] = metrics[label]
+            if section == "paired_spread":
+                comparisons = {"실제 Kit 평균 편차": spread, "평균 편차 감소율": 100 - spread * 10,
+                               "비교 대상 세트": state["kits"]}
+                if label in comparisons:
+                    row["수량"] = comparisons[label]
             if section == "testers_v2" and label != "2A-RT":
                 row["수량"] = state["cells"] // 4
                 if run_id == "QA-002":
@@ -227,6 +250,21 @@ def fixture_for_runs(fixture):
                     if section == "cursor":
                         row["이력 2A-T3"] = BLANK_CANVAS_MARKER
                         row[f'이력 {state["station"]}'] = "●"
+            if section in ("trace", "cursor") and row.get("단계 필터") in ("S7", "S8", "S9"):
+                row["상세"] = row["상세"].replace("특성군 A", f"특성군 {grade}").replace("A 레인", f"{grade} 레인")
+                row["상세"] = row["상세"].replace(f"{demo_kit} · A 특성군", f"{demo_kit} · {grade} 특성군")
+                if row["단계 필터"] == "S8":
+                    row["상태"] = f"2A-L{grade}"
+                    if section == "trace":
+                        row["항목"] = f"{grade} 레인 진입"
+                    else:
+                        row["이력 그룹 A"] = BLANK_CANVAS_MARKER
+                        row[f"이력 그룹 {grade}"] = "●"
+            if section == "cursor":
+                for field in packing_markers:
+                    row[field] = "●" if field == f"이력 {grade} slot 2" and row["단계 필터"] == "S9" else BLANK_CANVAS_MARKER
+                row[STEP_FIELDS[0]] = int(row["단계 필터"][1:])
+                row[STEP_FIELDS[1]] = len(trace_journey)
             if section in ("events", "state_history", "lot") and run_id != "QA-001":
                 if run_id == "QA-002" and section == "lot":
                     continue
@@ -243,7 +281,8 @@ def fixture_for_runs(fixture):
                 row["검사기"] = state["station"]
             if "time" in row and "DB 등록 셀" in row:
                 row["DB 등록 셀"] = max(1, round(int(row["DB 등록 셀"]) * state["cells"] / 36))
-                row["완료 Kit"] = max(0, round(int(row["완료 Kit"]) * state["kits"] / 7))
+                interval = 8 - (now - int(row["time"])) // 180000
+                row["완료 Kit"] = kits_by_interval[interval]
             for timestamp in ("time", "시각", "종료·확인 시각", "기록 시각"):
                 value = row.get(timestamp, "")
                 if value.isdigit() and len(value) == 13:
@@ -272,8 +311,9 @@ def variables(role, definitions):
     cells = [(f"QA-C{i:03d}", f"QA-C{i:03d}") for i in range(1, 9)]
     examples = {
         "run_id": [(f"{run_id} · {state['name']}", run_id) for run_id, state in demo_runs.items()],
-        "cell_id": [(demo_cell, demo_cell)] if role == "process" else all_rows + cells,
-        "trace_step": [(f"{i} · {step[0]}", str(i)) for i, step in enumerate(trace_journey, 1)],
+        "cell_id": [(demo_cell, demo_cell)] if role in ("process", "line-layout") else all_rows + cells,
+        "trace_step": [(f"{i} · {'특성군 레인 진입' if i == 8 else step[0]}", str(i))
+                       for i, step in enumerate(trace_journey, 1)],
         "kit_id": all_rows + [("KIT-QA-001", "KIT-QA-001")],
         "lot_code": all_rows + [("LOT-QA-01", "LOT-QA-01")],
     }
@@ -295,14 +335,21 @@ def preview(role, label):
     dashboard = json.loads((source / f"cellect-2a-{role}.json").read_text(encoding="utf-8-sig"))
     dashboard.update(title=f"Cellect 2A · {label} · 모의 데이터", refresh="", links=[])
     dashboard["templating"]["list"] = variables(role, dashboard["templating"]["list"])
-    navigation = "　｜　".join(
-        f"**{name}**" if target == role else f"[{name}](/d/cellect-2a-{target}?var-run_id=${{run_id:raw}})"
-        for target, name in roles.items()
-    )
+    navigation = []
+    cell_views = {"process", "line-layout"}
+    for target, name in roles.items():
+        if target == role:
+            navigation.append(f"**{name}**")
+            continue
+        query = "theme=light&var-run_id=${run_id:raw}"
+        if role in cell_views and target in cell_views:
+            query += "&${cell_id:queryparam}&${trace_step:queryparam}"
+        navigation.append(f"[{name}](/d/cellect-2a-{target}?{query})")
     for panel in dashboard["panels"]:
-        panel["gridPos"]["y"] += 2
+        if role != "line-layout":
+            panel["gridPos"]["y"] += 2
         pid = panel["id"]
-        if role == "process" and pid == 20:
+        if (role, pid) in (("process", 20), ("line-layout", 70)) or panel["type"] == STEP_PLUGIN:
             filter_panel(panel, {"Cell 필터": r"^${cell_id:raw}$", "단계 필터": r"^S${trace_step:raw}$"})
         if role == "process" and pid == 58:
             filter_panel(panel, {"Cell 필터": r"^${cell_id:raw}$"})
@@ -327,6 +374,10 @@ def preview(role, label):
             })
             filter_panel(panel, {run_column: r"^${run_id:raw}$"})
         fixture = role_fixtures.get(role, {}).get(panel["id"], fixtures.get(panel["id"]))
+        if role == "line-layout" and pid == 70:
+            fixture = fixtures[3]
+        if role == "main" and pid == 63:
+            fixture = role_fixtures["production-flow"][63]
         if panel.get("datasource", {}).get("type") != "grafana-postgresql-datasource" and not (
             role == "quality-equipment" and panel["id"] == 23
         ):
@@ -342,8 +393,10 @@ def preview(role, label):
                 "id": "convertFieldType", "options": {"conversions": [{"targetField": "time", "destinationType": "time"}]},
             })
     dashboard["panels"].insert(0, {
-        "id": 1000, "type": "text", "transparent": True, "gridPos": {"x": 0, "y": 0, "w": 24, "h": 2},
-        "options": {"mode": "markdown", "content": f"[대시보드 목록](/dashboards)　｜　{navigation}　｜　모의 데이터"},
+        "id": 1000, "type": "text", "transparent": True,
+        "gridPos": {"x": 0, "y": 0, "w": 17 if role == "line-layout" else 24, "h": 2},
+        "options": {"mode": "markdown", "content":
+                    "[대시보드 목록](/dashboards?theme=light)　｜　" + "　｜　".join(navigation) + "　｜　모의 데이터"},
     })
     return dashboard
 
@@ -355,6 +408,7 @@ def main():
         parser.error("--port must be between 1024 and 65535")
     for relative in ("provisioning/dashboards", "provisioning/datasources", "dashboards", "data", "logs", "plugins"):
         (run / relative).mkdir(parents=True, exist_ok=True)
+    copytree(scada_dir / "plugins" / STEP_PLUGIN, run / "plugins" / STEP_PLUGIN, dirs_exist_ok=True)
     for role, label in roles.items():
         (run / f"dashboards/{role}.json").write_text(
             json.dumps(preview(role, label), ensure_ascii=False), encoding="utf-8",
@@ -374,6 +428,8 @@ def main():
                       for name in ("data", "logs", "plugins", "provisioning"))
     (run / "preview.ini").write_text(
         f"[paths]\n{paths}\n[server]\nhttp_addr = 127.0.0.1\nhttp_port = {args.port}\n"
+        "[users]\ndefault_theme = light\n"
+        f"[plugins]\nallow_loading_unsigned_plugins = {STEP_PLUGIN}\n"
         "[auth.anonymous]\nenabled = true\norg_role = Viewer\n"
         "[analytics]\nreporting_enabled = false\ncheck_for_updates = false\ncheck_for_plugin_updates = false\n"
         "[news]\nnews_feed_enabled = false\n",

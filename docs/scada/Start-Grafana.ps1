@@ -28,6 +28,10 @@ if ($Preview) {
     return
 }
 $logPath = Join-Path $runtimePath 'logs'
+$stepper = 'cellect-stepper-panel'
+$stepperPath = Join-Path $runtimePath "plugins\$stepper"
+New-Item -ItemType Directory -Force -Path $stepperPath | Out-Null
+Copy-Item -Path (Join-Path $PSScriptRoot "plugins\$stepper\*") -Destination $stepperPath -Force
 $settings = @{
     GF_PATHS_DATA = $runtimePath
     GF_PATHS_LOGS = $logPath

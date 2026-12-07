@@ -451,7 +451,7 @@
           "editorMode": "code",
           "format": "table",
           "rawQuery": true,
-          "rawSql": "WITH selected_run AS (\n  SELECT r.run_id, r.purpose, r.started_at, r.ended_at\n  FROM sim_run r\n  WHERE r.line = '2A'\n    AND (NULLIF(btrim(${run_id:sqlstring}), '') IS NULL OR r.run_id::text = btrim(${run_id:sqlstring}))\n  ORDER BY r.started_at DESC, r.run_id DESC\n  LIMIT 1\n),\nstation_state AS (\n  SELECT s.station_code, s.name, s.kind, s.sort_order, e.state, e.started_at, e.ended_at, t.seconds\n  FROM station s\n  LEFT JOIN selected_run r ON true\n  LEFT JOIN LATERAL (\n    SELECT es.state, es.started_at, es.ended_at\n    FROM equipment_state es\n    WHERE es.station_code = s.station_code AND es.run_id = r.run_id\n    ORDER BY es.started_at DESC, es.id DESC\n    LIMIT 1\n  ) e ON true\n  LEFT JOIN v_equipment_time t\n    ON t.station_code = s.station_code AND t.run_id = r.run_id AND t.state = e.state\n  WHERE s.line = '2A'\n), run_lots AS (\n  SELECT c.lot_code, count(*) AS cells\n  FROM cell c JOIN selected_run r ON r.run_id = c.run_id\n  GROUP BY c.lot_code\n), visible_alarms AS (\n  SELECT a.id, a.station_code, a.code, a.severity, a.raised_at, a.acked_at, a.message\n  FROM v_alarm_open a\n  LEFT JOIN station s ON s.station_code = a.station_code\n  LEFT JOIN selected_run r ON true\n  WHERE a.run_id = r.run_id OR (a.run_id IS NULL AND s.line = '2A')\n), latest_event AS (\n  SELECT e.occurred_at, e.received_at, e.station_code, e.event_type\n  FROM selected_run r JOIN event_log e ON e.run_id = r.run_id\n  WHERE e.source = '2A'\n  ORDER BY e.received_at DESC, e.event_id DESC LIMIT 1\n), recent_events AS (\n  SELECT e.event_id, e.occurred_at, e.received_at, e.station_code, e.event_type, e.entity_id\n  FROM selected_run r JOIN event_log e ON e.run_id = r.run_id\n  WHERE e.source = '2A'\n    AND e.occurred_at >= $__timeFrom() AND e.occurred_at < $__timeTo()\n  ORDER BY e.occurred_at DESC, e.event_id DESC LIMIT 100\n), state_history AS (\n  SELECT e.id, e.station_code, e.state, e.started_at, e.ended_at\n  FROM selected_run r JOIN equipment_state e ON e.run_id = r.run_id\n  JOIN station s ON s.station_code = e.station_code AND s.line = '2A'\n  WHERE e.started_at < $__timeTo()\n    AND COALESCE(e.ended_at, CURRENT_TIMESTAMP) > $__timeFrom()\n  ORDER BY e.started_at DESC, e.id DESC LIMIT 100\n), rows AS (\n  SELECT 'overview' AS section, -1 AS position, '선택 실행'::text AS item,\n         COALESCE(r.run_id::text, '미수집 / 회차 없음') AS state,\n         r.started_at AS started, r.ended_at AS ended,\n         NULL::numeric AS amount, r.purpose AS detail\n  FROM (VALUES (1)) AS anchor(n) LEFT JOIN selected_run r ON true\n  UNION ALL\n  SELECT 'overview', s.sort_order, s.station_code || ' · ' || s.name,\n         CASE WHEN s.state IS NULL THEN '미수집'\n              WHEN s.ended_at IS NOT NULL THEN s.state || ' · 종료'\n              ELSE s.state END,\n         s.started_at, s.ended_at, s.seconds, s.kind\n  FROM station_state s\n  UNION ALL\n  SELECT 'lot', 0, l.lot_code, CASE WHEN l.is_held THEN '보류' ELSE '보류 아님' END,\n         l.last_held_at, NULL, x.cells,\n         format('공용 DB 셀 %s · 최신 전기 NG %s', l.cells, l.confirmed_ng)\n  FROM v_lot_status l LEFT JOIN run_lots x USING (lot_code)\n  UNION ALL\n  SELECT 'alarm', (CASE WHEN a.code IN ('ESTOP', 'E_STOP', '1') THEN 0\n       WHEN a.severity = 3 THEN 1 WHEN a.severity = 2 THEN 2 ELSE 3 END) * 2 + (a.acked_at IS NOT NULL)::int, COALESCE(a.station_code, '회차 공통') || ' · ' || a.code,\n         CASE WHEN a.acked_at IS NULL THEN '미확인' ELSE '확인됨' END,\n         a.raised_at, a.acked_at, CASE WHEN a.code IN ('ESTOP', 'E_STOP', '1') THEN 0\n       WHEN a.severity = 3 THEN 1 WHEN a.severity = 2 THEN 2 ELSE 3 END,\n         '#' || a.id::text || COALESCE(' · ' || a.message, '')\n  FROM visible_alarms a\n  UNION ALL\n  SELECT 'alarm_banner', 0, '경보 배너',\n         CASE WHEN a.id IS NOT NULL THEN\n                format('%s · %s · %s  |  열린 %s건 / 미확인 %s건',\n                       (ARRAY['비상','상','중','하'])[a.priority + 1],\n                       COALESCE(a.station_code, '회차 공통'), a.code, a.open_count, a.unacked_count)\n                || CASE WHEN a.acked_at IS NULL THEN '  |  대표 경보 미확인' ELSE '  |  대표 경보 확인됨' END\n              WHEN r.run_id IS NULL THEN '미수집 · 회차 없음'\n              WHEN e.received_at IS NULL THEN '미수집 · 이벤트 없음'\n              ELSE '열린 경보 기록 없음' END,\n         a.raised_at, a.acked_at, a.severity, NULL\n  FROM (VALUES (1)) AS anchor(n)\n  LEFT JOIN selected_run r ON true\n  LEFT JOIN latest_event e ON true\n  LEFT JOIN LATERAL (\n    SELECT id, count(*) OVER () AS open_count,\n           count(*) FILTER (WHERE acked_at IS NULL) OVER () AS unacked_count,\n           severity, acked_at, station_code, code, raised_at, priority\n    FROM (SELECT a.*, CASE WHEN a.code IN ('ESTOP', 'E_STOP', '1') THEN 0\n       WHEN a.severity = 3 THEN 1 WHEN a.severity = 2 THEN 2 ELSE 3 END AS priority FROM visible_alarms a) ranked\n    ORDER BY priority, (acked_at IS NULL) DESC, raised_at DESC NULLS LAST, id DESC\n    LIMIT 1\n  ) a ON true\n  UNION ALL\n  SELECT 'freshness', 0, COALESCE('회차 ' || r.run_id::text, '선택 실행 없음'),\n         CASE WHEN r.run_id IS NULL THEN '미수집 · 회차 없음'\n              WHEN r.ended_at IS NOT NULL THEN '회차 종료'\n              WHEN EXISTS (SELECT 1 FROM visible_alarms a WHERE a.code = 'COMM_LOST')\n                THEN '수집 통신 장애 · 열린 알람'\n              WHEN e.received_at IS NULL THEN '미수집 · 이벤트 없음'\n              WHEN e.received_at > CURRENT_TIMESTAMP OR e.occurred_at > e.received_at\n                THEN '시계 확인 필요'\n              WHEN CURRENT_TIMESTAMP - e.received_at > interval '30 seconds'\n                THEN '이벤트 유입 지연 · 연결 미확인'\n              ELSE '최근 수신 있음' END,\n         e.received_at, e.occurred_at,\n         CASE WHEN r.ended_at IS NULL AND e.received_at <= CURRENT_TIMESTAMP\n              THEN floor(extract(epoch FROM CURRENT_TIMESTAMP - e.received_at)) END,\n         CASE WHEN e.received_at IS NOT NULL THEN\n           concat_ws(' · ', e.station_code, e.event_type,\n             CASE WHEN e.occurred_at <= e.received_at\n                  THEN '발생→DB ' || round(extract(epoch FROM e.received_at - e.occurred_at), 1)::text || '초' END)\n         END\n  FROM (VALUES (1)) AS anchor(n)\n  LEFT JOIN selected_run r ON true\n  LEFT JOIN latest_event e ON true\n  UNION ALL\n  SELECT 'events', 0, e.station_code, e.event_type, e.occurred_at, e.received_at,\n         CASE WHEN e.occurred_at <= e.received_at\n              THEN round(extract(epoch FROM e.received_at - e.occurred_at), 1) END,\n         concat_ws(' · ', e.entity_id, e.event_id::text)\n  FROM recent_events e\n  UNION ALL\n  SELECT 'state_history', 0, e.station_code, e.state, e.started_at, e.ended_at,\n         floor(extract(epoch FROM COALESCE(e.ended_at, CURRENT_TIMESTAMP) - e.started_at)),\n         e.id::text\n  FROM state_history e\n)\nSELECT section AS \"영역\", item AS \"항목\", state AS \"상태\", started AS \"시각\",\n       ended AS \"종료·확인 시각\", amount AS \"값\", detail AS \"상세\"\nFROM rows\nORDER BY section, position, CASE WHEN section IN ('alarm','events','state_history') THEN started END DESC NULLS LAST, item, detail"
+          "rawSql": "WITH selected_run AS (\n  SELECT r.run_id, r.purpose, r.started_at, r.ended_at\n  FROM sim_run r\n  WHERE r.line = '2A'\n    AND (NULLIF(btrim(${run_id:sqlstring}), '') IS NULL OR r.run_id::text = btrim(${run_id:sqlstring}))\n  ORDER BY r.started_at DESC, r.run_id DESC\n  LIMIT 1\n),\nstation_state AS (\n  SELECT s.station_code, s.name, s.kind, s.sort_order, e.state, e.started_at, e.ended_at, t.seconds\n  FROM station s\n  LEFT JOIN selected_run r ON true\n  LEFT JOIN LATERAL (\n    SELECT es.state, es.started_at, es.ended_at\n    FROM equipment_state es\n    WHERE es.station_code = s.station_code AND es.run_id = r.run_id\n    ORDER BY es.started_at DESC, es.id DESC\n    LIMIT 1\n  ) e ON true\n  LEFT JOIN v_equipment_time t\n    ON t.station_code = s.station_code AND t.run_id = r.run_id AND t.state = e.state\n  WHERE s.line = '2A'\n), run_lots AS (\n  SELECT c.lot_code, count(*) AS cells\n  FROM cell c JOIN selected_run r ON r.run_id = c.run_id\n  GROUP BY c.lot_code\n), visible_alarms AS (\n  SELECT a.id, a.station_code, a.code, a.severity, a.raised_at, a.acked_at, a.message\n  FROM v_alarm_open a\n  LEFT JOIN station s ON s.station_code = a.station_code\n  LEFT JOIN selected_run r ON true\n  WHERE a.run_id = r.run_id OR (a.run_id IS NULL AND s.line = '2A')\n), latest_event AS (\n  SELECT e.occurred_at, e.received_at, e.station_code, e.event_type\n  FROM selected_run r JOIN event_log e ON e.run_id = r.run_id\n  WHERE e.source = '2A'\n  ORDER BY e.received_at DESC, e.event_id DESC LIMIT 1\n), recent_events AS (\n  SELECT e.event_id, e.occurred_at, e.received_at, e.station_code, e.event_type, e.entity_id\n  FROM selected_run r JOIN event_log e ON e.run_id = r.run_id\n  WHERE e.source = '2A'\n    AND e.occurred_at >= $__timeFrom() AND e.occurred_at < $__timeTo()\n  ORDER BY e.occurred_at DESC, e.event_id DESC LIMIT 100\n), state_history AS (\n  SELECT e.id, e.station_code, e.state, e.started_at, e.ended_at\n  FROM selected_run r JOIN equipment_state e ON e.run_id = r.run_id\n  JOIN station s ON s.station_code = e.station_code AND s.line = '2A'\n  WHERE e.started_at < $__timeTo()\n    AND COALESCE(e.ended_at, CURRENT_TIMESTAMP) > $__timeFrom()\n  ORDER BY e.started_at DESC, e.id DESC LIMIT 100\n), rows AS (\n  SELECT 'overview' AS section, -1 AS position, '선택 실행'::text AS item,\n         COALESCE(r.run_id::text, '미수집 / 회차 없음') AS state,\n         r.started_at AS started, r.ended_at AS ended,\n         NULL::numeric AS amount, r.purpose AS detail\n  FROM (VALUES (1)) AS anchor(n) LEFT JOIN selected_run r ON true\n  UNION ALL\n  SELECT 'overview', s.sort_order, s.station_code || ' · ' || s.name,\n         CASE WHEN s.state IS NULL THEN '미수집'\n              WHEN s.ended_at IS NOT NULL THEN s.state || ' · 종료'\n              ELSE s.state END,\n         s.started_at, s.ended_at, s.seconds, s.kind\n  FROM station_state s\n  UNION ALL\n  SELECT 'lot', 0, l.lot_code, CASE WHEN l.is_held THEN '보류' ELSE '보류 아님' END,\n         l.last_held_at, NULL, x.cells,\n         format('공용 DB 셀 %s · 최신 전기 NG %s', l.cells, l.confirmed_ng)\n  FROM v_lot_status l LEFT JOIN run_lots x USING (lot_code)\n  UNION ALL\n  SELECT 'alarm', (CASE WHEN a.code IN ('ESTOP', 'E_STOP', '1') THEN 0\n       WHEN a.severity = 3 THEN 1 WHEN a.severity = 2 THEN 2 ELSE 3 END) * 2 + (a.acked_at IS NOT NULL)::int, COALESCE(a.station_code, '회차 공통') || ' · ' || a.code,\n         CASE WHEN a.acked_at IS NULL THEN '미확인' ELSE '확인됨' END,\n         a.raised_at, a.acked_at, CASE WHEN a.code IN ('ESTOP', 'E_STOP', '1') THEN 0\n       WHEN a.severity = 3 THEN 1 WHEN a.severity = 2 THEN 2 ELSE 3 END,\n         '#' || a.id::text || COALESCE(' · ' || a.message, '')\n  FROM visible_alarms a\n  UNION ALL\n  SELECT 'alarm', 0, CASE WHEN r.run_id IS NULL THEN '미수집 · 회차 없음'\n              WHEN e.received_at IS NULL THEN '미수집 · 이벤트 없음'\n              ELSE '열린 경보 기록 없음' END,\n         NULL, NULL, NULL, NULL, NULL\n  FROM (VALUES (1)) AS anchor(n)\n  LEFT JOIN selected_run r ON true\n  LEFT JOIN latest_event e ON true\n  WHERE NOT EXISTS (SELECT 1 FROM visible_alarms)\n  UNION ALL\n  SELECT 'alarm_banner', 0, '경보 배너',\n         CASE WHEN a.id IS NOT NULL THEN\n                format('%s · %s · %s (%s) | 미확인 %s/%s건',\n                       (ARRAY['비상','상','중','하'])[a.priority + 1],\n                       COALESCE(a.station_code, '회차 공통'), a.code,\n                       CASE WHEN a.acked_at IS NULL THEN '미확인' ELSE '확인됨' END,\n                       a.unacked_count, a.open_count)\n              ELSE CASE WHEN r.run_id IS NULL THEN '미수집 · 회차 없음'\n              WHEN e.received_at IS NULL THEN '미수집 · 이벤트 없음'\n              ELSE '열린 경보 기록 없음' END END,\n         a.raised_at, a.acked_at, a.severity, NULL\n  FROM (VALUES (1)) AS anchor(n)\n  LEFT JOIN selected_run r ON true\n  LEFT JOIN latest_event e ON true\n  LEFT JOIN LATERAL (\n    SELECT id, count(*) OVER () AS open_count,\n           count(*) FILTER (WHERE acked_at IS NULL) OVER () AS unacked_count,\n           severity, acked_at, station_code, code, raised_at, priority\n    FROM (SELECT a.*, CASE WHEN a.code IN ('ESTOP', 'E_STOP', '1') THEN 0\n       WHEN a.severity = 3 THEN 1 WHEN a.severity = 2 THEN 2 ELSE 3 END AS priority FROM visible_alarms a) ranked\n    ORDER BY priority, (acked_at IS NULL) DESC, raised_at DESC NULLS LAST, id DESC\n    LIMIT 1\n  ) a ON true\n  UNION ALL\n  SELECT 'freshness', 0, COALESCE('회차 ' || r.run_id::text, '선택 실행 없음'),\n         CASE WHEN r.run_id IS NULL THEN '미수집 · 회차 없음'\n              WHEN r.ended_at IS NOT NULL THEN '회차 종료'\n              WHEN EXISTS (SELECT 1 FROM visible_alarms a WHERE a.code = 'COMM_LOST')\n                THEN '수집 통신 장애 · 열린 알람'\n              WHEN e.received_at IS NULL THEN '미수집 · 이벤트 없음'\n              WHEN e.received_at > CURRENT_TIMESTAMP OR e.occurred_at > e.received_at\n                THEN '시계 확인 필요'\n              WHEN CURRENT_TIMESTAMP - e.received_at > interval '30 seconds'\n                THEN '이벤트 유입 지연 · 연결 미확인'\n              ELSE '최근 수신 있음' END,\n         e.received_at, e.occurred_at,\n         CASE WHEN r.ended_at IS NULL AND e.received_at <= CURRENT_TIMESTAMP\n              THEN floor(extract(epoch FROM CURRENT_TIMESTAMP - e.received_at)) END,\n         CASE WHEN e.received_at IS NOT NULL THEN\n           concat_ws(' · ', e.station_code, e.event_type,\n             CASE WHEN e.occurred_at <= e.received_at\n                  THEN '발생→DB ' || round(extract(epoch FROM e.received_at - e.occurred_at), 1)::text || '초' END)\n         END\n  FROM (VALUES (1)) AS anchor(n)\n  LEFT JOIN selected_run r ON true\n  LEFT JOIN latest_event e ON true\n  UNION ALL\n  SELECT 'events', 0, e.station_code, e.event_type, e.occurred_at, e.received_at,\n         CASE WHEN e.occurred_at <= e.received_at\n              THEN round(extract(epoch FROM e.received_at - e.occurred_at), 1) END,\n         concat_ws(' · ', e.entity_id, e.event_id::text)\n  FROM recent_events e\n  UNION ALL\n  SELECT 'state_history', 0, e.station_code, e.state, e.started_at, e.ended_at,\n         floor(extract(epoch FROM COALESCE(e.ended_at, CURRENT_TIMESTAMP) - e.started_at)),\n         e.id::text\n  FROM state_history e\n)\nSELECT section AS \"영역\", item AS \"항목\", state AS \"상태\", started AS \"시각\",\n       ended AS \"종료·확인 시각\", amount AS \"값\", detail AS \"상세\"\nFROM rows\nORDER BY section, position, CASE WHEN section IN ('alarm','events','state_history') THEN started END DESC NULLS LAST, item, detail"
         }
       ],
       "fieldConfig": {
@@ -476,7 +476,7 @@
         "orientation": "horizontal",
         "textMode": "value",
         "justifyMode": "center",
-        "colorMode": "value",
+        "colorMode": "none",
         "graphMode": "none",
         "wideLayout": false,
         "text": {
@@ -544,7 +544,7 @@
       "gridPos": {
         "x": 5,
         "y": 3,
-        "w": 19,
+        "w": 18,
         "h": 3
       },
       "datasource": {
@@ -597,7 +597,7 @@
         "orientation": "horizontal",
         "textMode": "value",
         "justifyMode": "center",
-        "colorMode": "value",
+        "colorMode": "none",
         "graphMode": "none",
         "wideLayout": false,
         "text": {
@@ -658,6 +658,63 @@
       "transparent": false
     },
     {
+      "id": 72,
+      "type": "cellect-stepper-panel",
+      "transparent": true,
+      "gridPos": {
+        "x": 23,
+        "y": 3,
+        "w": 1,
+        "h": 3
+      },
+      "datasource": {
+        "type": "dashboard",
+        "uid": "-- Dashboard --"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "dashboard",
+            "uid": "-- Dashboard --"
+          },
+          "panelId": 3,
+          "withTransforms": false
+        }
+      ],
+      "transformations": [
+        {
+          "id": "filterByValue",
+          "options": {
+            "type": "include",
+            "match": "all",
+            "filters": [
+              {
+                "fieldName": "영역",
+                "config": {
+                  "id": "equal",
+                  "options": {
+                    "value": "cursor"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "filterFieldsByName",
+          "options": {
+            "include": {
+              "names": [
+                "현재 단계",
+                "전체 단계"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
       "id": 20,
       "type": "canvas",
       "title": "2A 공정 평면도 · 기록 기반",
@@ -694,7 +751,7 @@
                   "fixed": ""
                 },
                 "color": {
-                  "fixed": "#EFF5FF"
+                  "fixed": "#233844"
                 },
                 "align": "center",
                 "valign": "middle",
@@ -702,12 +759,12 @@
               },
               "background": {
                 "color": {
-                  "fixed": "#21384D"
+                  "fixed": "#C4D1D8"
                 }
               },
               "border": {
                 "color": {
-                  "fixed": "#47647C"
+                  "fixed": "#7E929E"
                 },
                 "width": 1,
                 "radius": 2
@@ -732,7 +789,7 @@
                   "fixed": ""
                 },
                 "color": {
-                  "fixed": "#EFF5FF"
+                  "fixed": "#233844"
                 },
                 "align": "center",
                 "valign": "middle",
@@ -740,12 +797,12 @@
               },
               "background": {
                 "color": {
-                  "fixed": "#21384D"
+                  "fixed": "#C4D1D8"
                 }
               },
               "border": {
                 "color": {
-                  "fixed": "#47647C"
+                  "fixed": "#7E929E"
                 },
                 "width": 1,
                 "radius": 2
@@ -770,7 +827,7 @@
                   "fixed": ""
                 },
                 "color": {
-                  "fixed": "#EFF5FF"
+                  "fixed": "#233844"
                 },
                 "align": "center",
                 "valign": "middle",
@@ -778,12 +835,12 @@
               },
               "background": {
                 "color": {
-                  "fixed": "#21384D"
+                  "fixed": "#C4D1D8"
                 }
               },
               "border": {
                 "color": {
-                  "fixed": "#47647C"
+                  "fixed": "#7E929E"
                 },
                 "width": 1,
                 "radius": 2
@@ -808,7 +865,7 @@
                   "fixed": ""
                 },
                 "color": {
-                  "fixed": "#EFF5FF"
+                  "fixed": "#233844"
                 },
                 "align": "center",
                 "valign": "middle",
@@ -816,12 +873,12 @@
               },
               "background": {
                 "color": {
-                  "fixed": "#21384D"
+                  "fixed": "#C4D1D8"
                 }
               },
               "border": {
                 "color": {
-                  "fixed": "#47647C"
+                  "fixed": "#7E929E"
                 },
                 "width": 1,
                 "radius": 2
@@ -846,7 +903,7 @@
                   "fixed": ""
                 },
                 "color": {
-                  "fixed": "#EFF5FF"
+                  "fixed": "#233844"
                 },
                 "align": "center",
                 "valign": "middle",
@@ -854,7 +911,7 @@
               },
               "background": {
                 "color": {
-                  "fixed": "#47647C"
+                  "fixed": "#7E929E"
                 }
               }
             },
@@ -877,7 +934,7 @@
                   "fixed": ""
                 },
                 "color": {
-                  "fixed": "#EFF5FF"
+                  "fixed": "#233844"
                 },
                 "align": "center",
                 "valign": "middle",
@@ -885,7 +942,7 @@
               },
               "background": {
                 "color": {
-                  "fixed": "#47647C"
+                  "fixed": "#7E929E"
                 }
               }
             },
@@ -908,7 +965,7 @@
                   "fixed": ""
                 },
                 "color": {
-                  "fixed": "#EFF5FF"
+                  "fixed": "#233844"
                 },
                 "align": "center",
                 "valign": "middle",
@@ -916,7 +973,7 @@
               },
               "background": {
                 "color": {
-                  "fixed": "#47647C"
+                  "fixed": "#7E929E"
                 }
               }
             },
@@ -939,7 +996,7 @@
                   "fixed": ""
                 },
                 "color": {
-                  "fixed": "#EFF5FF"
+                  "fixed": "#233844"
                 },
                 "align": "center",
                 "valign": "middle",
@@ -947,7 +1004,7 @@
               },
               "background": {
                 "color": {
-                  "fixed": "#47647C"
+                  "fixed": "#7E929E"
                 }
               }
             },
@@ -970,7 +1027,7 @@
                   "fixed": ""
                 },
                 "color": {
-                  "fixed": "#EFF5FF"
+                  "fixed": "#233844"
                 },
                 "align": "center",
                 "valign": "middle",
@@ -978,12 +1035,12 @@
               },
               "background": {
                 "color": {
-                  "fixed": "#21384D"
+                  "fixed": "#C4D1D8"
                 }
               },
               "border": {
                 "color": {
-                  "fixed": "#47647C"
+                  "fixed": "#7E929E"
                 },
                 "width": 1,
                 "radius": 2
@@ -1008,7 +1065,7 @@
                   "fixed": ""
                 },
                 "color": {
-                  "fixed": "#EFF5FF"
+                  "fixed": "#233844"
                 },
                 "align": "center",
                 "valign": "middle",
@@ -1016,7 +1073,7 @@
               },
               "background": {
                 "color": {
-                  "fixed": "#47647C"
+                  "fixed": "#7E929E"
                 }
               }
             },
@@ -1039,7 +1096,7 @@
                   "fixed": ""
                 },
                 "color": {
-                  "fixed": "#EFF5FF"
+                  "fixed": "#233844"
                 },
                 "align": "center",
                 "valign": "middle",
@@ -1047,7 +1104,7 @@
               },
               "background": {
                 "color": {
-                  "fixed": "#47647C"
+                  "fixed": "#7E929E"
                 }
               }
             },
@@ -1070,7 +1127,7 @@
                   "fixed": ""
                 },
                 "color": {
-                  "fixed": "#EFF5FF"
+                  "fixed": "#233844"
                 },
                 "align": "center",
                 "valign": "middle",
@@ -1078,7 +1135,7 @@
               },
               "background": {
                 "color": {
-                  "fixed": "#47647C"
+                  "fixed": "#7E929E"
                 }
               }
             },
@@ -1101,7 +1158,7 @@
                   "fixed": ""
                 },
                 "color": {
-                  "fixed": "#EFF5FF"
+                  "fixed": "#233844"
                 },
                 "align": "center",
                 "valign": "middle",
@@ -1109,7 +1166,7 @@
               },
               "background": {
                 "color": {
-                  "fixed": "#47647C"
+                  "fixed": "#7E929E"
                 }
               }
             },
@@ -1132,7 +1189,7 @@
                   "fixed": ""
                 },
                 "color": {
-                  "fixed": "#EFF5FF"
+                  "fixed": "#233844"
                 },
                 "align": "center",
                 "valign": "middle",
@@ -1140,12 +1197,12 @@
               },
               "background": {
                 "color": {
-                  "fixed": "#21384D"
+                  "fixed": "#C4D1D8"
                 }
               },
               "border": {
                 "color": {
-                  "fixed": "#47647C"
+                  "fixed": "#7E929E"
                 },
                 "width": 1,
                 "radius": 2
@@ -1170,7 +1227,7 @@
                   "fixed": ""
                 },
                 "color": {
-                  "fixed": "#EFF5FF"
+                  "fixed": "#233844"
                 },
                 "align": "center",
                 "valign": "middle",
@@ -1178,7 +1235,7 @@
               },
               "background": {
                 "color": {
-                  "fixed": "#47647C"
+                  "fixed": "#7E929E"
                 }
               }
             },
@@ -1201,7 +1258,7 @@
                   "fixed": ""
                 },
                 "color": {
-                  "fixed": "#EFF5FF"
+                  "fixed": "#233844"
                 },
                 "align": "center",
                 "valign": "middle",
@@ -1209,7 +1266,7 @@
               },
               "background": {
                 "color": {
-                  "fixed": "#47647C"
+                  "fixed": "#7E929E"
                 }
               }
             },
@@ -1232,7 +1289,7 @@
                   "fixed": ""
                 },
                 "color": {
-                  "fixed": "#EFF5FF"
+                  "fixed": "#233844"
                 },
                 "align": "center",
                 "valign": "middle",
@@ -1240,7 +1297,7 @@
               },
               "background": {
                 "color": {
-                  "fixed": "#47647C"
+                  "fixed": "#7E929E"
                 }
               }
             },
@@ -1263,7 +1320,7 @@
                   "fixed": ""
                 },
                 "color": {
-                  "fixed": "#EFF5FF"
+                  "fixed": "#233844"
                 },
                 "align": "center",
                 "valign": "middle",
@@ -1271,7 +1328,7 @@
               },
               "background": {
                 "color": {
-                  "fixed": "#47647C"
+                  "fixed": "#7E929E"
                 }
               }
             },
@@ -1294,7 +1351,7 @@
                   "fixed": ""
                 },
                 "color": {
-                  "fixed": "#EFF5FF"
+                  "fixed": "#233844"
                 },
                 "align": "center",
                 "valign": "middle",
@@ -1302,12 +1359,12 @@
               },
               "background": {
                 "color": {
-                  "fixed": "#21384D"
+                  "fixed": "#C4D1D8"
                 }
               },
               "border": {
                 "color": {
-                  "fixed": "#47647C"
+                  "fixed": "#7E929E"
                 },
                 "width": 1,
                 "radius": 2
@@ -1332,7 +1389,7 @@
                   "fixed": ""
                 },
                 "color": {
-                  "fixed": "#EFF5FF"
+                  "fixed": "#233844"
                 },
                 "align": "center",
                 "valign": "middle",
@@ -1340,7 +1397,7 @@
               },
               "background": {
                 "color": {
-                  "fixed": "#47647C"
+                  "fixed": "#7E929E"
                 }
               }
             },
@@ -1363,7 +1420,7 @@
                   "fixed": ""
                 },
                 "color": {
-                  "fixed": "#EFF5FF"
+                  "fixed": "#233844"
                 },
                 "align": "center",
                 "valign": "middle",
@@ -1371,7 +1428,7 @@
               },
               "background": {
                 "color": {
-                  "fixed": "#47647C"
+                  "fixed": "#7E929E"
                 }
               }
             },
@@ -1394,7 +1451,7 @@
                   "fixed": ""
                 },
                 "color": {
-                  "fixed": "#EFF5FF"
+                  "fixed": "#233844"
                 },
                 "align": "center",
                 "valign": "middle",
@@ -1402,7 +1459,7 @@
               },
               "background": {
                 "color": {
-                  "fixed": "#47647C"
+                  "fixed": "#7E929E"
                 }
               }
             },
@@ -1425,7 +1482,7 @@
                   "fixed": ""
                 },
                 "color": {
-                  "fixed": "#EFF5FF"
+                  "fixed": "#233844"
                 },
                 "align": "center",
                 "valign": "middle",
@@ -1433,7 +1490,7 @@
               },
               "background": {
                 "color": {
-                  "fixed": "#47647C"
+                  "fixed": "#7E929E"
                 }
               }
             },
@@ -1456,7 +1513,7 @@
                   "fixed": ""
                 },
                 "color": {
-                  "fixed": "#EFF5FF"
+                  "fixed": "#233844"
                 },
                 "align": "center",
                 "valign": "middle",
@@ -1464,12 +1521,12 @@
               },
               "background": {
                 "color": {
-                  "fixed": "#21384D"
+                  "fixed": "#C4D1D8"
                 }
               },
               "border": {
                 "color": {
-                  "fixed": "#47647C"
+                  "fixed": "#7E929E"
                 },
                 "width": 1,
                 "radius": 2
@@ -1494,7 +1551,7 @@
                   "fixed": ""
                 },
                 "color": {
-                  "fixed": "#EFF5FF"
+                  "fixed": "#233844"
                 },
                 "align": "center",
                 "valign": "middle",
@@ -1502,12 +1559,12 @@
               },
               "background": {
                 "color": {
-                  "fixed": "#21384D"
+                  "fixed": "#C4D1D8"
                 }
               },
               "border": {
                 "color": {
-                  "fixed": "#47647C"
+                  "fixed": "#7E929E"
                 },
                 "width": 1,
                 "radius": 2
@@ -1532,7 +1589,7 @@
                   "fixed": ""
                 },
                 "color": {
-                  "fixed": "#EFF5FF"
+                  "fixed": "#233844"
                 },
                 "align": "center",
                 "valign": "middle",
@@ -1540,12 +1597,12 @@
               },
               "background": {
                 "color": {
-                  "fixed": "#21384D"
+                  "fixed": "#C4D1D8"
                 }
               },
               "border": {
                 "color": {
-                  "fixed": "#47647C"
+                  "fixed": "#7E929E"
                 },
                 "width": 1,
                 "radius": 2
@@ -1570,7 +1627,7 @@
                   "fixed": ""
                 },
                 "color": {
-                  "fixed": "#EFF5FF"
+                  "fixed": "#233844"
                 },
                 "align": "center",
                 "valign": "middle",
@@ -1578,12 +1635,12 @@
               },
               "background": {
                 "color": {
-                  "fixed": "#223C51"
+                  "fixed": "#D3E0E4"
                 }
               },
               "border": {
                 "color": {
-                  "fixed": "#47647C"
+                  "fixed": "#7E929E"
                 },
                 "width": 1,
                 "radius": 2
@@ -1608,7 +1665,7 @@
                   "fixed": ""
                 },
                 "color": {
-                  "fixed": "#EFF5FF"
+                  "fixed": "#233844"
                 },
                 "align": "center",
                 "valign": "middle",
@@ -1616,7 +1673,7 @@
               },
               "background": {
                 "color": {
-                  "fixed": "#47647C"
+                  "fixed": "#7E929E"
                 }
               }
             },
@@ -1639,7 +1696,7 @@
                   "fixed": ""
                 },
                 "color": {
-                  "fixed": "#EFF5FF"
+                  "fixed": "#233844"
                 },
                 "align": "center",
                 "valign": "middle",
@@ -1647,7 +1704,7 @@
               },
               "background": {
                 "color": {
-                  "fixed": "#47647C"
+                  "fixed": "#7E929E"
                 }
               }
             },
@@ -1670,7 +1727,7 @@
                   "fixed": ""
                 },
                 "color": {
-                  "fixed": "#EFF5FF"
+                  "fixed": "#233844"
                 },
                 "align": "center",
                 "valign": "middle",
@@ -1678,7 +1735,7 @@
               },
               "background": {
                 "color": {
-                  "fixed": "#47647C"
+                  "fixed": "#7E929E"
                 }
               }
             },
@@ -1701,7 +1758,7 @@
                   "fixed": ""
                 },
                 "color": {
-                  "fixed": "#EFF5FF"
+                  "fixed": "#233844"
                 },
                 "align": "center",
                 "valign": "middle",
@@ -1709,7 +1766,7 @@
               },
               "background": {
                 "color": {
-                  "fixed": "#47647C"
+                  "fixed": "#7E929E"
                 }
               }
             },
@@ -1732,7 +1789,7 @@
                   "fixed": ""
                 },
                 "color": {
-                  "fixed": "#EFF5FF"
+                  "fixed": "#233844"
                 },
                 "align": "center",
                 "valign": "middle",
@@ -1740,7 +1797,7 @@
               },
               "background": {
                 "color": {
-                  "fixed": "#47647C"
+                  "fixed": "#7E929E"
                 }
               }
             },
@@ -1763,7 +1820,7 @@
                   "fixed": ""
                 },
                 "color": {
-                  "fixed": "#EFF5FF"
+                  "fixed": "#233844"
                 },
                 "align": "center",
                 "valign": "middle",
@@ -1771,7 +1828,7 @@
               },
               "background": {
                 "color": {
-                  "fixed": "#47647C"
+                  "fixed": "#7E929E"
                 }
               }
             },
@@ -1794,7 +1851,7 @@
                   "fixed": ""
                 },
                 "color": {
-                  "fixed": "#EFF5FF"
+                  "fixed": "#233844"
                 },
                 "align": "center",
                 "valign": "middle",
@@ -1802,7 +1859,7 @@
               },
               "background": {
                 "color": {
-                  "fixed": "#47647C"
+                  "fixed": "#7E929E"
                 }
               }
             },
@@ -1825,7 +1882,7 @@
                   "fixed": ""
                 },
                 "color": {
-                  "fixed": "#EFF5FF"
+                  "fixed": "#233844"
                 },
                 "align": "center",
                 "valign": "middle",
@@ -1833,12 +1890,12 @@
               },
               "background": {
                 "color": {
-                  "fixed": "#223C51"
+                  "fixed": "#D3E0E4"
                 }
               },
               "border": {
                 "color": {
-                  "fixed": "#47647C"
+                  "fixed": "#7E929E"
                 },
                 "width": 1,
                 "radius": 2
@@ -1863,7 +1920,7 @@
                   "fixed": ""
                 },
                 "color": {
-                  "fixed": "#EFF5FF"
+                  "fixed": "#233844"
                 },
                 "align": "center",
                 "valign": "middle",
@@ -1871,7 +1928,7 @@
               },
               "background": {
                 "color": {
-                  "fixed": "#47647C"
+                  "fixed": "#7E929E"
                 }
               }
             },
@@ -1894,7 +1951,7 @@
                   "fixed": ""
                 },
                 "color": {
-                  "fixed": "#EFF5FF"
+                  "fixed": "#233844"
                 },
                 "align": "center",
                 "valign": "middle",
@@ -1902,7 +1959,7 @@
               },
               "background": {
                 "color": {
-                  "fixed": "#47647C"
+                  "fixed": "#7E929E"
                 }
               }
             },
@@ -1925,7 +1982,7 @@
                   "fixed": ""
                 },
                 "color": {
-                  "fixed": "#EFF5FF"
+                  "fixed": "#233844"
                 },
                 "align": "center",
                 "valign": "middle",
@@ -1933,7 +1990,7 @@
               },
               "background": {
                 "color": {
-                  "fixed": "#47647C"
+                  "fixed": "#7E929E"
                 }
               }
             },
@@ -1956,7 +2013,7 @@
                   "fixed": ""
                 },
                 "color": {
-                  "fixed": "#EFF5FF"
+                  "fixed": "#233844"
                 },
                 "align": "center",
                 "valign": "middle",
@@ -1964,7 +2021,7 @@
               },
               "background": {
                 "color": {
-                  "fixed": "#47647C"
+                  "fixed": "#7E929E"
                 }
               }
             },
@@ -1987,7 +2044,7 @@
                   "fixed": ""
                 },
                 "color": {
-                  "fixed": "#EFF5FF"
+                  "fixed": "#233844"
                 },
                 "align": "center",
                 "valign": "middle",
@@ -1995,7 +2052,7 @@
               },
               "background": {
                 "color": {
-                  "fixed": "#47647C"
+                  "fixed": "#7E929E"
                 }
               }
             },
@@ -2018,7 +2075,7 @@
                   "fixed": ""
                 },
                 "color": {
-                  "fixed": "#EFF5FF"
+                  "fixed": "#233844"
                 },
                 "align": "center",
                 "valign": "middle",
@@ -2026,7 +2083,7 @@
               },
               "background": {
                 "color": {
-                  "fixed": "#47647C"
+                  "fixed": "#7E929E"
                 }
               }
             },
@@ -2049,7 +2106,7 @@
                   "fixed": ""
                 },
                 "color": {
-                  "fixed": "#EFF5FF"
+                  "fixed": "#233844"
                 },
                 "align": "center",
                 "valign": "middle",
@@ -2057,7 +2114,7 @@
               },
               "background": {
                 "color": {
-                  "fixed": "#47647C"
+                  "fixed": "#7E929E"
                 }
               }
             },
@@ -2080,7 +2137,7 @@
                   "fixed": ""
                 },
                 "color": {
-                  "fixed": "#EFF5FF"
+                  "fixed": "#233844"
                 },
                 "align": "center",
                 "valign": "middle",
@@ -2088,12 +2145,12 @@
               },
               "background": {
                 "color": {
-                  "fixed": "#223C51"
+                  "fixed": "#D3E0E4"
                 }
               },
               "border": {
                 "color": {
-                  "fixed": "#47647C"
+                  "fixed": "#7E929E"
                 },
                 "width": 1,
                 "radius": 2
@@ -2118,7 +2175,7 @@
                   "fixed": ""
                 },
                 "color": {
-                  "fixed": "#EFF5FF"
+                  "fixed": "#233844"
                 },
                 "align": "center",
                 "valign": "middle",
@@ -2126,7 +2183,7 @@
               },
               "background": {
                 "color": {
-                  "fixed": "#47647C"
+                  "fixed": "#7E929E"
                 }
               }
             },
@@ -2149,7 +2206,7 @@
                   "fixed": ""
                 },
                 "color": {
-                  "fixed": "#EFF5FF"
+                  "fixed": "#233844"
                 },
                 "align": "center",
                 "valign": "middle",
@@ -2157,7 +2214,7 @@
               },
               "background": {
                 "color": {
-                  "fixed": "#47647C"
+                  "fixed": "#7E929E"
                 }
               }
             },
@@ -2180,7 +2237,7 @@
                   "fixed": ""
                 },
                 "color": {
-                  "fixed": "#EFF5FF"
+                  "fixed": "#233844"
                 },
                 "align": "center",
                 "valign": "middle",
@@ -2188,7 +2245,7 @@
               },
               "background": {
                 "color": {
-                  "fixed": "#47647C"
+                  "fixed": "#7E929E"
                 }
               }
             },
@@ -2211,7 +2268,7 @@
                   "fixed": ""
                 },
                 "color": {
-                  "fixed": "#EFF5FF"
+                  "fixed": "#233844"
                 },
                 "align": "center",
                 "valign": "middle",
@@ -2219,7 +2276,7 @@
               },
               "background": {
                 "color": {
-                  "fixed": "#47647C"
+                  "fixed": "#7E929E"
                 }
               }
             },
@@ -2242,7 +2299,7 @@
                   "fixed": ""
                 },
                 "color": {
-                  "fixed": "#EFF5FF"
+                  "fixed": "#233844"
                 },
                 "align": "center",
                 "valign": "middle",
@@ -2250,7 +2307,7 @@
               },
               "background": {
                 "color": {
-                  "fixed": "#47647C"
+                  "fixed": "#7E929E"
                 }
               }
             },
@@ -2273,7 +2330,7 @@
                   "fixed": ""
                 },
                 "color": {
-                  "fixed": "#EFF5FF"
+                  "fixed": "#233844"
                 },
                 "align": "center",
                 "valign": "middle",
@@ -2281,7 +2338,7 @@
               },
               "background": {
                 "color": {
-                  "fixed": "#47647C"
+                  "fixed": "#7E929E"
                 }
               }
             },
@@ -2304,7 +2361,7 @@
                   "fixed": ""
                 },
                 "color": {
-                  "fixed": "#EFF5FF"
+                  "fixed": "#233844"
                 },
                 "align": "center",
                 "valign": "middle",
@@ -2312,7 +2369,7 @@
               },
               "background": {
                 "color": {
-                  "fixed": "#47647C"
+                  "fixed": "#7E929E"
                 }
               }
             },
@@ -2335,7 +2392,7 @@
                   "fixed": ""
                 },
                 "color": {
-                  "fixed": "#EFF5FF"
+                  "fixed": "#233844"
                 },
                 "align": "center",
                 "valign": "middle",
@@ -2343,12 +2400,12 @@
               },
               "background": {
                 "color": {
-                  "fixed": "#21384D"
+                  "fixed": "#C4D1D8"
                 }
               },
               "border": {
                 "color": {
-                  "fixed": "#47647C"
+                  "fixed": "#7E929E"
                 },
                 "width": 1,
                 "radius": 2
@@ -2373,7 +2430,7 @@
                   "fixed": ""
                 },
                 "color": {
-                  "fixed": "#EFF5FF"
+                  "fixed": "#233844"
                 },
                 "align": "center",
                 "valign": "middle",
@@ -2381,12 +2438,12 @@
               },
               "background": {
                 "color": {
-                  "fixed": "#492C37"
+                  "fixed": "#F6E3E5"
                 }
               },
               "border": {
                 "color": {
-                  "fixed": "#86505A"
+                  "fixed": "#B16B73"
                 },
                 "width": 1,
                 "radius": 2
@@ -2411,7 +2468,7 @@
                   "fixed": ""
                 },
                 "color": {
-                  "fixed": "#EFF5FF"
+                  "fixed": "#233844"
                 },
                 "align": "center",
                 "valign": "middle",
@@ -2419,12 +2476,12 @@
               },
               "background": {
                 "color": {
-                  "fixed": "#492C37"
+                  "fixed": "#F6E3E5"
                 }
               },
               "border": {
                 "color": {
-                  "fixed": "#86505A"
+                  "fixed": "#B16B73"
                 },
                 "width": 1,
                 "radius": 2
@@ -2449,7 +2506,7 @@
                   "fixed": ""
                 },
                 "color": {
-                  "fixed": "#EFF5FF"
+                  "fixed": "#233844"
                 },
                 "align": "center",
                 "valign": "middle",
@@ -2457,12 +2514,12 @@
               },
               "background": {
                 "color": {
-                  "fixed": "#3D362A"
+                  "fixed": "#EEE5D3"
                 }
               },
               "border": {
                 "color": {
-                  "fixed": "#806643"
+                  "fixed": "#A18860"
                 },
                 "width": 1,
                 "radius": 2
@@ -2487,7 +2544,7 @@
                   "fixed": ""
                 },
                 "color": {
-                  "fixed": "#EFF5FF"
+                  "fixed": "#233844"
                 },
                 "align": "center",
                 "valign": "middle",
@@ -2495,12 +2552,12 @@
               },
               "background": {
                 "color": {
-                  "fixed": "#3D362A"
+                  "fixed": "#EEE5D3"
                 }
               },
               "border": {
                 "color": {
-                  "fixed": "#806643"
+                  "fixed": "#A18860"
                 },
                 "width": 1,
                 "radius": 2
@@ -2525,7 +2582,7 @@
                   "fixed": ""
                 },
                 "color": {
-                  "fixed": "#EFF5FF"
+                  "fixed": "#233844"
                 },
                 "align": "center",
                 "valign": "middle",
@@ -2533,12 +2590,12 @@
               },
               "background": {
                 "color": {
-                  "fixed": "#492C37"
+                  "fixed": "#F6E3E5"
                 }
               },
               "border": {
                 "color": {
-                  "fixed": "#86505A"
+                  "fixed": "#B16B73"
                 },
                 "width": 1,
                 "radius": 2
@@ -2563,7 +2620,7 @@
                   "fixed": "IN"
                 },
                 "color": {
-                  "fixed": "#EFF5FF"
+                  "fixed": "#233844"
                 },
                 "align": "center",
                 "valign": "middle",
@@ -2571,12 +2628,12 @@
               },
               "background": {
                 "color": {
-                  "fixed": "#14293D"
+                  "fixed": "#D5DFE5"
                 }
               },
               "border": {
                 "color": {
-                  "fixed": "#496981"
+                  "fixed": "#8095A1"
                 },
                 "width": 1,
                 "radius": 4
@@ -2601,7 +2658,7 @@
                   "fixed": "VIS1"
                 },
                 "color": {
-                  "fixed": "#EFF5FF"
+                  "fixed": "#233844"
                 },
                 "align": "center",
                 "valign": "middle",
@@ -2609,12 +2666,12 @@
               },
               "background": {
                 "color": {
-                  "fixed": "#14293D"
+                  "fixed": "#D5DFE5"
                 }
               },
               "border": {
                 "color": {
-                  "fixed": "#496981"
+                  "fixed": "#8095A1"
                 },
                 "width": 1,
                 "radius": 4
@@ -2639,7 +2696,7 @@
                   "fixed": "VIS2"
                 },
                 "color": {
-                  "fixed": "#EFF5FF"
+                  "fixed": "#233844"
                 },
                 "align": "center",
                 "valign": "middle",
@@ -2647,12 +2704,12 @@
               },
               "background": {
                 "color": {
-                  "fixed": "#14293D"
+                  "fixed": "#D5DFE5"
                 }
               },
               "border": {
                 "color": {
-                  "fixed": "#496981"
+                  "fixed": "#8095A1"
                 },
                 "width": 1,
                 "radius": 4
@@ -2677,7 +2734,7 @@
                   "fixed": "셀 투입"
                 },
                 "color": {
-                  "fixed": "#EFF5FF"
+                  "fixed": "#233844"
                 },
                 "align": "center",
                 "valign": "middle",
@@ -2703,7 +2760,7 @@
                   "fixed": "ID 부여"
                 },
                 "color": {
-                  "fixed": "#EFF5FF"
+                  "fixed": "#233844"
                 },
                 "align": "center",
                 "valign": "middle",
@@ -2729,7 +2786,7 @@
                   "fixed": "외관검사"
                 },
                 "color": {
-                  "fixed": "#EFF5FF"
+                  "fixed": "#233844"
                 },
                 "align": "center",
                 "valign": "middle",
@@ -2755,7 +2812,7 @@
                   "fixed": "OCV / IR 병렬 검사"
                 },
                 "color": {
-                  "fixed": "#66D8EE"
+                  "fixed": "#126A59"
                 },
                 "align": "center",
                 "valign": "middle",
@@ -2781,7 +2838,7 @@
                   "fixed": "T1"
                 },
                 "color": {
-                  "fixed": "#EFF5FF"
+                  "fixed": "#233844"
                 },
                 "align": "center",
                 "valign": "middle",
@@ -2789,12 +2846,12 @@
               },
               "background": {
                 "color": {
-                  "fixed": "#17334A"
+                  "fixed": "#D2E0E6"
                 }
               },
               "border": {
                 "color": {
-                  "fixed": "#507C9D"
+                  "fixed": "#7F96A4"
                 },
                 "width": 1,
                 "radius": 4
@@ -2819,7 +2876,7 @@
                   "fixed": "T2"
                 },
                 "color": {
-                  "fixed": "#EFF5FF"
+                  "fixed": "#233844"
                 },
                 "align": "center",
                 "valign": "middle",
@@ -2827,12 +2884,12 @@
               },
               "background": {
                 "color": {
-                  "fixed": "#17334A"
+                  "fixed": "#D2E0E6"
                 }
               },
               "border": {
                 "color": {
-                  "fixed": "#507C9D"
+                  "fixed": "#7F96A4"
                 },
                 "width": 1,
                 "radius": 4
@@ -2857,7 +2914,7 @@
                   "fixed": "T3"
                 },
                 "color": {
-                  "fixed": "#EFF5FF"
+                  "fixed": "#233844"
                 },
                 "align": "center",
                 "valign": "middle",
@@ -2865,12 +2922,12 @@
               },
               "background": {
                 "color": {
-                  "fixed": "#17334A"
+                  "fixed": "#D2E0E6"
                 }
               },
               "border": {
                 "color": {
-                  "fixed": "#507C9D"
+                  "fixed": "#7F96A4"
                 },
                 "width": 1,
                 "radius": 4
@@ -2895,7 +2952,7 @@
                   "fixed": "T4"
                 },
                 "color": {
-                  "fixed": "#EFF5FF"
+                  "fixed": "#233844"
                 },
                 "align": "center",
                 "valign": "middle",
@@ -2903,12 +2960,12 @@
               },
               "background": {
                 "color": {
-                  "fixed": "#17334A"
+                  "fixed": "#D2E0E6"
                 }
               },
               "border": {
                 "color": {
-                  "fixed": "#507C9D"
+                  "fixed": "#7F96A4"
                 },
                 "width": 1,
                 "radius": 4
@@ -2933,7 +2990,7 @@
                   "fixed": "IDC"
                 },
                 "color": {
-                  "fixed": "#EFF5FF"
+                  "fixed": "#233844"
                 },
                 "align": "center",
                 "valign": "middle",
@@ -2941,12 +2998,12 @@
               },
               "background": {
                 "color": {
-                  "fixed": "#14293D"
+                  "fixed": "#D5DFE5"
                 }
               },
               "border": {
                 "color": {
-                  "fixed": "#496981"
+                  "fixed": "#8095A1"
                 },
                 "width": 1,
                 "radius": 4
@@ -2971,7 +3028,7 @@
                   "fixed": "ID 재확인"
                 },
                 "color": {
-                  "fixed": "#EFF5FF"
+                  "fixed": "#233844"
                 },
                 "align": "center",
                 "valign": "middle",
@@ -2997,7 +3054,7 @@
                   "fixed": "SORT"
                 },
                 "color": {
-                  "fixed": "#EFF5FF"
+                  "fixed": "#233844"
                 },
                 "align": "center",
                 "valign": "middle",
@@ -3005,12 +3062,12 @@
               },
               "background": {
                 "color": {
-                  "fixed": "#14293D"
+                  "fixed": "#D5DFE5"
                 }
               },
               "border": {
                 "color": {
-                  "fixed": "#496981"
+                  "fixed": "#8095A1"
                 },
                 "width": 1,
                 "radius": 4
@@ -3035,7 +3092,7 @@
                   "fixed": "특성군 분류"
                 },
                 "color": {
-                  "fixed": "#EFF5FF"
+                  "fixed": "#233844"
                 },
                 "align": "center",
                 "valign": "middle",
@@ -3061,7 +3118,7 @@
                   "fixed": "A/B/C 전기적 특성군"
                 },
                 "color": {
-                  "fixed": "#66D8EE"
+                  "fixed": "#126A59"
                 },
                 "align": "center",
                 "valign": "middle",
@@ -3087,7 +3144,7 @@
                   "fixed": "A"
                 },
                 "color": {
-                  "fixed": "#EFF5FF"
+                  "fixed": "#233844"
                 },
                 "align": "center",
                 "valign": "middle",
@@ -3095,12 +3152,12 @@
               },
               "background": {
                 "color": {
-                  "fixed": "#20384F"
+                  "fixed": "#CAD8DE"
                 }
               },
               "border": {
                 "color": {
-                  "fixed": "#547891"
+                  "fixed": "#8095A1"
                 },
                 "width": 1,
                 "radius": 4
@@ -3125,7 +3182,7 @@
                   "fixed": "›"
                 },
                 "color": {
-                  "fixed": "#66D8EE"
+                  "fixed": "#126A59"
                 },
                 "align": "center",
                 "valign": "middle",
@@ -3151,7 +3208,7 @@
                   "fixed": "B"
                 },
                 "color": {
-                  "fixed": "#EFF5FF"
+                  "fixed": "#233844"
                 },
                 "align": "center",
                 "valign": "middle",
@@ -3159,12 +3216,12 @@
               },
               "background": {
                 "color": {
-                  "fixed": "#20384F"
+                  "fixed": "#CAD8DE"
                 }
               },
               "border": {
                 "color": {
-                  "fixed": "#547891"
+                  "fixed": "#8095A1"
                 },
                 "width": 1,
                 "radius": 4
@@ -3189,7 +3246,7 @@
                   "fixed": "›"
                 },
                 "color": {
-                  "fixed": "#66D8EE"
+                  "fixed": "#126A59"
                 },
                 "align": "center",
                 "valign": "middle",
@@ -3215,7 +3272,7 @@
                   "fixed": "C"
                 },
                 "color": {
-                  "fixed": "#EFF5FF"
+                  "fixed": "#233844"
                 },
                 "align": "center",
                 "valign": "middle",
@@ -3223,12 +3280,12 @@
               },
               "background": {
                 "color": {
-                  "fixed": "#20384F"
+                  "fixed": "#CAD8DE"
                 }
               },
               "border": {
                 "color": {
-                  "fixed": "#547891"
+                  "fixed": "#8095A1"
                 },
                 "width": 1,
                 "radius": 4
@@ -3253,7 +3310,7 @@
                   "fixed": "›"
                 },
                 "color": {
-                  "fixed": "#66D8EE"
+                  "fixed": "#126A59"
                 },
                 "align": "center",
                 "valign": "middle",
@@ -3279,7 +3336,7 @@
                   "fixed": "BOX · 동일군 4셀"
                 },
                 "color": {
-                  "fixed": "#EFF5FF"
+                  "fixed": "#233844"
                 },
                 "align": "center",
                 "valign": "middle",
@@ -3305,7 +3362,7 @@
                   "fixed": ""
                 },
                 "color": {
-                  "fixed": "#EFF5FF"
+                  "fixed": "#233844"
                 },
                 "align": "center",
                 "valign": "middle",
@@ -3313,12 +3370,12 @@
               },
               "background": {
                 "color": {
-                  "fixed": "#15283A"
+                  "fixed": "#E0E7EA"
                 }
               },
               "border": {
                 "color": {
-                  "fixed": "#50728E"
+                  "fixed": "#8095A1"
                 },
                 "width": 1,
                 "radius": 5
@@ -3343,7 +3400,7 @@
                   "fixed": "1"
                 },
                 "color": {
-                  "fixed": "#A6B7CE"
+                  "fixed": "#4C6371"
                 },
                 "align": "center",
                 "valign": "middle",
@@ -3351,12 +3408,12 @@
               },
               "background": {
                 "color": {
-                  "fixed": "#20354A"
+                  "fixed": "#C3D1D7"
                 }
               },
               "border": {
                 "color": {
-                  "fixed": "#57748D"
+                  "fixed": "#8095A1"
                 },
                 "width": 1,
                 "radius": 2
@@ -3381,7 +3438,7 @@
                   "fixed": "2"
                 },
                 "color": {
-                  "fixed": "#A6B7CE"
+                  "fixed": "#4C6371"
                 },
                 "align": "center",
                 "valign": "middle",
@@ -3389,12 +3446,12 @@
               },
               "background": {
                 "color": {
-                  "fixed": "#20354A"
+                  "fixed": "#C3D1D7"
                 }
               },
               "border": {
                 "color": {
-                  "fixed": "#57748D"
+                  "fixed": "#8095A1"
                 },
                 "width": 1,
                 "radius": 2
@@ -3419,7 +3476,7 @@
                   "fixed": "3"
                 },
                 "color": {
-                  "fixed": "#A6B7CE"
+                  "fixed": "#4C6371"
                 },
                 "align": "center",
                 "valign": "middle",
@@ -3427,12 +3484,12 @@
               },
               "background": {
                 "color": {
-                  "fixed": "#20354A"
+                  "fixed": "#C3D1D7"
                 }
               },
               "border": {
                 "color": {
-                  "fixed": "#57748D"
+                  "fixed": "#8095A1"
                 },
                 "width": 1,
                 "radius": 2
@@ -3457,7 +3514,7 @@
                   "fixed": "4"
                 },
                 "color": {
-                  "fixed": "#A6B7CE"
+                  "fixed": "#4C6371"
                 },
                 "align": "center",
                 "valign": "middle",
@@ -3465,12 +3522,12 @@
               },
               "background": {
                 "color": {
-                  "fixed": "#20354A"
+                  "fixed": "#C3D1D7"
                 }
               },
               "border": {
                 "color": {
-                  "fixed": "#57748D"
+                  "fixed": "#8095A1"
                 },
                 "width": 1,
                 "radius": 2
@@ -3495,7 +3552,7 @@
                   "fixed": "OUT"
                 },
                 "color": {
-                  "fixed": "#EFF5FF"
+                  "fixed": "#233844"
                 },
                 "align": "center",
                 "valign": "middle",
@@ -3503,12 +3560,12 @@
               },
               "background": {
                 "color": {
-                  "fixed": "#14293D"
+                  "fixed": "#D5DFE5"
                 }
               },
               "border": {
                 "color": {
-                  "fixed": "#496981"
+                  "fixed": "#8095A1"
                 },
                 "width": 1,
                 "radius": 4
@@ -3533,7 +3590,7 @@
                   "fixed": "팩 라인 인계"
                 },
                 "color": {
-                  "fixed": "#EFF5FF"
+                  "fixed": "#233844"
                 },
                 "align": "center",
                 "valign": "middle",
@@ -3559,7 +3616,7 @@
                   "fixed": "›"
                 },
                 "color": {
-                  "fixed": "#66D8EE"
+                  "fixed": "#126A59"
                 },
                 "align": "center",
                 "valign": "middle",
@@ -3585,7 +3642,7 @@
                   "fixed": "›"
                 },
                 "color": {
-                  "fixed": "#66D8EE"
+                  "fixed": "#126A59"
                 },
                 "align": "center",
                 "valign": "middle",
@@ -3611,7 +3668,7 @@
                   "fixed": "›"
                 },
                 "color": {
-                  "fixed": "#66D8EE"
+                  "fixed": "#126A59"
                 },
                 "align": "center",
                 "valign": "middle",
@@ -3637,7 +3694,7 @@
                   "fixed": "›"
                 },
                 "color": {
-                  "fixed": "#66D8EE"
+                  "fixed": "#126A59"
                 },
                 "align": "center",
                 "valign": "middle",
@@ -3663,7 +3720,7 @@
                   "fixed": "›"
                 },
                 "color": {
-                  "fixed": "#66D8EE"
+                  "fixed": "#126A59"
                 },
                 "align": "center",
                 "valign": "middle",
@@ -3689,7 +3746,7 @@
                   "fixed": "RJ1"
                 },
                 "color": {
-                  "fixed": "#EFF5FF"
+                  "fixed": "#233844"
                 },
                 "align": "center",
                 "valign": "middle",
@@ -3697,12 +3754,12 @@
               },
               "background": {
                 "color": {
-                  "fixed": "#321F2B"
+                  "fixed": "#F6E3E5"
                 }
               },
               "border": {
                 "color": {
-                  "fixed": "#86505A"
+                  "fixed": "#B16B73"
                 },
                 "width": 1,
                 "radius": 4
@@ -3727,7 +3784,7 @@
                   "fixed": "외관 NG"
                 },
                 "color": {
-                  "fixed": "#FF8C97"
+                  "fixed": "#A12833"
                 },
                 "align": "center",
                 "valign": "middle",
@@ -3753,7 +3810,7 @@
                   "fixed": "RT"
                 },
                 "color": {
-                  "fixed": "#EFF5FF"
+                  "fixed": "#233844"
                 },
                 "align": "center",
                 "valign": "middle",
@@ -3761,12 +3818,12 @@
               },
               "background": {
                 "color": {
-                  "fixed": "#3A2E22"
+                  "fixed": "#EEE5D3"
                 }
               },
               "border": {
                 "color": {
-                  "fixed": "#806643"
+                  "fixed": "#A18860"
                 },
                 "width": 1,
                 "radius": 4
@@ -3791,7 +3848,7 @@
                   "fixed": "‹  PASS · 합류선 복귀"
                 },
                 "color": {
-                  "fixed": "#F7C875"
+                  "fixed": "#875700"
                 },
                 "align": "center",
                 "valign": "middle",
@@ -3817,7 +3874,7 @@
                   "fixed": "↓ 재검 대상"
                 },
                 "color": {
-                  "fixed": "#F7C875"
+                  "fixed": "#875700"
                 },
                 "align": "center",
                 "valign": "middle",
@@ -3843,7 +3900,7 @@
                   "fixed": "RJ2"
                 },
                 "color": {
-                  "fixed": "#EFF5FF"
+                  "fixed": "#233844"
                 },
                 "align": "center",
                 "valign": "middle",
@@ -3851,12 +3908,12 @@
               },
               "background": {
                 "color": {
-                  "fixed": "#321F2B"
+                  "fixed": "#F6E3E5"
                 }
               },
               "border": {
                 "color": {
-                  "fixed": "#86505A"
+                  "fixed": "#B16B73"
                 },
                 "width": 1,
                 "radius": 4
@@ -3881,7 +3938,7 @@
                   "fixed": "최종 NG"
                 },
                 "color": {
-                  "fixed": "#FF8C97"
+                  "fixed": "#A12833"
                 },
                 "align": "center",
                 "valign": "middle",
@@ -3907,7 +3964,7 @@
                   "fixed": "컨베이어 배치도  ·  셀 위치 및 Buffer 점유량 미수집"
                 },
                 "color": {
-                  "fixed": "#A6B7CE"
+                  "fixed": "#4C6371"
                 },
                 "align": "center",
                 "valign": "middle",
@@ -3935,7 +3992,7 @@
                   "mode": "field"
                 },
                 "color": {
-                  "fixed": "#F7C875"
+                  "fixed": "#875700"
                 },
                 "align": "center",
                 "valign": "middle",
@@ -3963,7 +4020,7 @@
                   "mode": "field"
                 },
                 "color": {
-                  "fixed": "#F7C875"
+                  "fixed": "#875700"
                 },
                 "align": "center",
                 "valign": "middle",
@@ -3991,7 +4048,7 @@
                   "mode": "field"
                 },
                 "color": {
-                  "fixed": "#F7C875"
+                  "fixed": "#875700"
                 },
                 "align": "center",
                 "valign": "middle",
@@ -4019,7 +4076,7 @@
                   "mode": "field"
                 },
                 "color": {
-                  "fixed": "#F7C875"
+                  "fixed": "#875700"
                 },
                 "align": "center",
                 "valign": "middle",
@@ -4047,7 +4104,7 @@
                   "mode": "field"
                 },
                 "color": {
-                  "fixed": "#F7C875"
+                  "fixed": "#875700"
                 },
                 "align": "center",
                 "valign": "middle",
@@ -4075,7 +4132,7 @@
                   "mode": "field"
                 },
                 "color": {
-                  "fixed": "#F7C875"
+                  "fixed": "#875700"
                 },
                 "align": "center",
                 "valign": "middle",
@@ -4103,7 +4160,7 @@
                   "mode": "field"
                 },
                 "color": {
-                  "fixed": "#F7C875"
+                  "fixed": "#875700"
                 },
                 "align": "center",
                 "valign": "middle",
@@ -4131,7 +4188,7 @@
                   "mode": "field"
                 },
                 "color": {
-                  "fixed": "#F7C875"
+                  "fixed": "#875700"
                 },
                 "align": "center",
                 "valign": "middle",
@@ -4159,7 +4216,7 @@
                   "mode": "field"
                 },
                 "color": {
-                  "fixed": "#F7C875"
+                  "fixed": "#875700"
                 },
                 "align": "center",
                 "valign": "middle",
@@ -4187,7 +4244,7 @@
                   "mode": "field"
                 },
                 "color": {
-                  "fixed": "#F7C875"
+                  "fixed": "#875700"
                 },
                 "align": "center",
                 "valign": "middle",
@@ -4215,7 +4272,7 @@
                   "mode": "field"
                 },
                 "color": {
-                  "fixed": "#F7C875"
+                  "fixed": "#875700"
                 },
                 "align": "center",
                 "valign": "middle",
@@ -4243,7 +4300,7 @@
                   "mode": "field"
                 },
                 "color": {
-                  "fixed": "#F7C875"
+                  "fixed": "#875700"
                 },
                 "align": "center",
                 "valign": "middle",
@@ -4271,7 +4328,7 @@
                   "mode": "field"
                 },
                 "color": {
-                  "fixed": "#F7C875"
+                  "fixed": "#875700"
                 },
                 "align": "center",
                 "valign": "middle",
@@ -4299,7 +4356,7 @@
                   "mode": "field"
                 },
                 "color": {
-                  "fixed": "#F7C875"
+                  "fixed": "#875700"
                 },
                 "align": "center",
                 "valign": "middle",
@@ -4327,7 +4384,7 @@
                   "mode": "field"
                 },
                 "color": {
-                  "fixed": "#F7C875"
+                  "fixed": "#875700"
                 },
                 "align": "left",
                 "valign": "middle",
@@ -4355,7 +4412,7 @@
                   "mode": "field"
                 },
                 "color": {
-                  "fixed": "#F7C875"
+                  "fixed": "#875700"
                 },
                 "align": "center",
                 "valign": "middle",
@@ -4383,7 +4440,7 @@
                   "mode": "field"
                 },
                 "color": {
-                  "fixed": "#F7C875"
+                  "fixed": "#875700"
                 },
                 "align": "center",
                 "valign": "middle",
@@ -4411,7 +4468,7 @@
                   "mode": "field"
                 },
                 "color": {
-                  "fixed": "#F7C875"
+                  "fixed": "#875700"
                 },
                 "align": "center",
                 "valign": "middle",
@@ -4439,7 +4496,7 @@
                   "mode": "field"
                 },
                 "color": {
-                  "fixed": "#F7C875"
+                  "fixed": "#875700"
                 },
                 "align": "center",
                 "valign": "middle",
@@ -4467,7 +4524,7 @@
                   "mode": "field"
                 },
                 "color": {
-                  "fixed": "#F7C875"
+                  "fixed": "#875700"
                 },
                 "align": "center",
                 "valign": "middle",
@@ -4495,7 +4552,7 @@
                   "mode": "field"
                 },
                 "color": {
-                  "fixed": "#F7C875"
+                  "fixed": "#875700"
                 },
                 "align": "center",
                 "valign": "middle",
@@ -4523,7 +4580,7 @@
                   "mode": "field"
                 },
                 "color": {
-                  "fixed": "#F7C875"
+                  "fixed": "#875700"
                 },
                 "align": "center",
                 "valign": "middle",
@@ -4533,7 +4590,7 @@
           ],
           "background": {
             "color": {
-              "fixed": "#0B1421"
+              "fixed": "#F1F4F5"
             }
           }
         }
@@ -4630,7 +4687,7 @@
           "editorMode": "code",
           "format": "table",
           "rawQuery": true,
-          "rawSql": "WITH selected_run AS (\n  SELECT r.run_id, r.purpose, r.started_at, r.ended_at\n  FROM sim_run r\n  WHERE r.line = '2A'\n    AND (NULLIF(btrim(${run_id:sqlstring}), '') IS NULL OR r.run_id::text = btrim(${run_id:sqlstring}))\n  ORDER BY r.started_at DESC, r.run_id DESC\n  LIMIT 1\n),\ncore AS (\nWITH selected_run AS (\n  SELECT r.run_id, r.purpose, r.started_at, r.ended_at\n  FROM sim_run r\n  WHERE r.line = '2A'\n    AND (NULLIF(btrim(${run_id:sqlstring}), '') IS NULL OR r.run_id::text = btrim(${run_id:sqlstring}))\n  ORDER BY r.started_at DESC, r.run_id DESC\n  LIMIT 1\n),\ntotals AS (\n  SELECT count(*) FILTER (WHERE e.result_code IN (1, 2, 3) AND c.status <> 'retest') AS final_pass,\n         count(*) FILTER (WHERE e.result_code = 9 AND c.status IN ('rejected','scrapped')) AS final_ng,\n         count(*) FILTER (WHERE c.status = 'retest') AS retest_pending,\n         count(*) FILTER (WHERE c.grade = 'A' AND e.result_code = 1 AND c.status <> 'retest') AS group_a,\n         count(*) FILTER (WHERE c.grade = 'B' AND e.result_code = 2 AND c.status <> 'retest') AS group_b,\n         count(*) FILTER (WHERE c.grade = 'C' AND e.result_code = 3 AND c.status <> 'retest') AS group_c\n  FROM selected_run r JOIN cell c ON c.run_id = r.run_id\n  LEFT JOIN v_cell_electrical_latest e USING (cell_id)\n  GROUP BY r.run_id\n), retest_attempts AS (\n  SELECT c.run_id, count(i.id) AS attempts\n  FROM selected_run r JOIN cell c ON c.run_id = r.run_id\n  LEFT JOIN cell_inspection i ON i.cell_id = c.cell_id AND i.kind = 'electrical' AND i.attempt > 1\n  GROUP BY c.run_id\n), rows AS (\n  SELECT m.section, m.position, m.item, m.value, m.unit, m.detail\n  FROM (VALUES (1)) AS anchor(n)\n  LEFT JOIN selected_run r ON true\n  LEFT JOIN v_run_yield y ON y.run_id = r.run_id\n  LEFT JOIN totals t ON true\n  LEFT JOIN retest_attempts a ON a.run_id = r.run_id\n  CROSS JOIN LATERAL (VALUES\n    ('production', 1, 'DB 등록 셀', y.cells_in::numeric, '셀', '선택 회차 DB 등록 기준'),\n    ('production', 2, '외관 NG', y.appearance_ng, '셀', '외관 결과 코드 9'),\n    ('production', 3, '1차 전기 PASS', y.first_pass_ok, '셀', '시도 1, 결과 코드 1/2/3'),\n    ('production', 4, '최종 전기 PASS', t.final_pass, '셀', '최대 시도, 재검 대기 제외'),\n    ('production', 5, '최종 전기 NG', t.final_ng, '셀', '최대 시도 NG, 최종 제거 상태'),\n    ('group', 1, 'A', t.group_a, '셀', '셀 특성군·전기 결과 일치'),\n    ('group', 2, 'B', t.group_b, '셀', '셀 특성군·전기 결과 일치'),\n    ('group', 3, 'C', t.group_c, '셀', '셀 특성군·전기 결과 일치'),\n    ('retest', 1, '재검 검사 건수', a.attempts, '건', 'attempt > 1'),\n    ('retest', 2, '재검한 셀', y.retested, '셀', '중복 셀 제외'),\n    ('retest', 3, '재검 합격', y.retest_recovered, '셀', '팀 실행 수율 정의'),\n    ('retest', 4, '재검 대기', t.retest_pending, '셀', '셀 상태 retest'),\n    ('retest', 5, '최종 전기 NG', t.final_ng, '셀', '외관 NG 및 재검 대기 제외')\n  ) AS m(section, position, item, value, unit, detail)\n  UNION ALL\n  SELECT 'tester', v.position, v.station_code, s.tests, '건',\n         CASE WHEN s.station_code IS NOT NULL THEN\n           format('NG %s · 평균 검사 %s', coalesce(s.ng_pct::text || '%', '미수집'),\n             coalesce(s.avg_test_s::text || '초', '미수집')) END\n  FROM (VALUES (1,'2A-T1'),(2,'2A-T2'),(3,'2A-T3'),(4,'2A-T4'),(5,'2A-RT')) v(position,station_code)\n  LEFT JOIN selected_run r ON true\n  LEFT JOIN v_tester_stats s ON s.run_id = r.run_id AND s.station_code = v.station_code\n)\nSELECT section AS \"영역\", item AS \"항목\", value AS \"수량\", unit AS \"단위\", detail AS \"상세\"\nFROM rows ORDER BY section, position\n), inspections AS (\n  SELECT count(*) FILTER (WHERE i.kind = 'appearance') AS appearances,\n         count(DISTINCT i.cell_id) FILTER (WHERE i.kind = 'appearance' AND i.result_code = 0) AS appearance_pass,\n         count(*) FILTER (WHERE i.kind = 'electrical') AS electrical\n  FROM selected_run r JOIN cell c ON c.run_id = r.run_id\n  JOIN cell_inspection i ON i.cell_id = c.cell_id AND i.kind IN ('appearance','electrical')\n), kit_state AS (\n  SELECT b.box_id, b.grade, b.spread_mv,\n         b.status IN ('full','handed_over','consumed') AND b.packed_at IS NOT NULL\n         AND b.cells = 4 AND count(DISTINCT c.box_slot) = 4\n         AND bool_and(c.grade IS NOT DISTINCT FROM b.grade AND c.run_id IS NOT DISTINCT FROM b.run_id) AS complete\n  FROM selected_run r JOIN v_box_spread b ON b.run_id = r.run_id\n  LEFT JOIN cell c ON c.box_id = b.box_id\n  GROUP BY b.box_id, b.grade, b.spread_mv, b.status, b.packed_at, b.cells\n), alarm_state AS (\n  SELECT CASE WHEN count(a.id) > 0\n              THEN count(a.id) FILTER (WHERE open_alarm.id IS NOT NULL)\n         END AS open_count\n  FROM alarm a LEFT JOIN station s ON s.station_code = a.station_code\n  LEFT JOIN selected_run r ON true\n  LEFT JOIN v_alarm_open open_alarm ON open_alarm.id = a.id\n  WHERE a.run_id = r.run_id OR (a.run_id IS NULL AND s.line = '2A')\n), tester_state AS (\n  SELECT v.station_code, v.position, m.\"수량\", m.\"상세\", stats.ng_pct, stats.avg_test_s,\n         CASE WHEN e.state IS NULL THEN '미수집'\n              WHEN e.ended_at IS NOT NULL THEN '종료: ' || e.state\n              ELSE e.state END AS state\n  FROM (VALUES (1,'2A-T1'),(2,'2A-T2'),(3,'2A-T3'),(4,'2A-T4'),(5,'2A-RT')) v(position, station_code)\n  LEFT JOIN core m ON m.\"영역\" = 'tester' AND m.\"항목\" = v.station_code\n  LEFT JOIN selected_run r ON true\n  LEFT JOIN v_tester_stats stats ON stats.run_id = r.run_id AND stats.station_code = v.station_code\n  LEFT JOIN LATERAL (\n    SELECT e.state, e.ended_at\n    FROM equipment_state e\n    WHERE e.run_id = r.run_id AND e.station_code = v.station_code\n    ORDER BY e.started_at DESC, e.id DESC LIMIT 1\n  ) e ON true\n), comparison_cells AS (\n  SELECT b.box_id, c.cell_id, c.plc_no, e.ocv_mv\n  FROM kit_state b JOIN cell c USING (box_id)\n  JOIN v_cell_electrical_latest e USING (cell_id)\n  WHERE b.complete AND c.plc_no IS NOT NULL AND e.ocv_mv IS NOT NULL\n    AND e.result_code = CASE b.grade WHEN 'A' THEN 1 WHEN 'B' THEN 2 WHEN 'C' THEN 3 END\n), comparison_kits AS (\n  SELECT box_id, max(ocv_mv) - min(ocv_mv) AS spread_mv\n  FROM comparison_cells\n  GROUP BY box_id HAVING count(*) = 4\n), sequence_cells AS (\n  SELECT c.ocv_mv, (row_number() OVER (ORDER BY c.plc_no, c.cell_id) - 1) / 4 AS set_no\n  FROM comparison_cells c JOIN comparison_kits b USING (box_id)\n), sequence_kits AS (\n  SELECT max(ocv_mv) - min(ocv_mv) AS spread_mv\n  FROM sequence_cells GROUP BY set_no\n), comparison AS (\n  SELECT count(*) AS sets, avg(spread_mv) AS kit_avg,\n         (SELECT avg(spread_mv) FROM sequence_kits) AS sequence_avg\n  FROM comparison_kits\n), handoff_per_kit AS (\n  SELECT b.box_id, count(h.request_id) > 0 AS has_history,\n         bool_or(h.status = 'requested' AND h.released_at IS NULL AND h.confirmed_at IS NULL) AS open_request,\n         bool_or(h.released_at IS NOT NULL) AS released,\n         bool_or(h.confirmed_at IS NOT NULL) AS confirmed\n  FROM kit_state b LEFT JOIN supply_handoff h USING (box_id)\n  WHERE b.complete\n  GROUP BY b.box_id\n), handoff_counts AS (\n  SELECT CASE WHEN bool_or(has_history) THEN count(*) FILTER (\n           WHERE open_request AND NOT released AND NOT confirmed) END AS waiting,\n         CASE WHEN bool_or(has_history) THEN count(*) FILTER (WHERE released) END AS released,\n         CASE WHEN bool_or(has_history) THEN count(*) FILTER (WHERE confirmed) END AS confirmed\n  FROM handoff_per_kit\n), trace_cell AS (\n  SELECT c.cell_id, c.created_at, c.grade, c.box_id, c.box_slot\n  FROM selected_run r JOIN cell c USING (run_id)\n  WHERE c.cell_id = NULLIF(btrim(${cell_id:sqlstring}), '')\n), trace_events AS (\n  SELECT c.created_at AS stamp, 0::bigint AS sort_id, '2A-IN'::text AS node,\n         '셀 등록'::text AS title, c.cell_id AS detail, NULL::text AS group_name, NULL::smallint AS slot_no\n  FROM trace_cell c\n  UNION ALL\n  SELECT i.measured_at, i.id, i.station_code,\n         CASE i.kind WHEN 'id_read' THEN 'ID 판독' WHEN 'appearance' THEN '외관검사'\n                     ELSE '전기검사 · 시도 ' || i.attempt END,\n         concat_ws(' · ',\n           CASE WHEN i.result_code IN (0,1,2,3) THEN 'PASS'\n                WHEN i.result_code = 9 THEN 'FAIL'\n                WHEN i.result_code = 5 THEN '미판독/대기' END,\n           CASE WHEN i.kind = 'electrical' THEN\n             concat_ws(' / ', COALESCE(round(i.ocv_mv / 1000.0, 3)::text || ' V', 'OCV 미수집'),\n                              COALESCE(i.ir_mohm::text || ' mΩ', 'IR 미수집')) END,\n           '검사 #' || i.id), NULL, NULL\n  FROM trace_cell c JOIN cell_inspection i USING (cell_id)\n  UNION ALL\n  SELECT b.packed_at, 0, '2A-BOX', 'Kit 포장',\n         concat_ws(' · ', c.box_id, '특성군 ' || c.grade, '슬롯 ' || c.box_slot,\n                   CASE WHEN EXISTS (SELECT 1 FROM cell_inspection i WHERE i.cell_id = c.cell_id\n                          AND i.kind = 'electrical' AND i.measured_at > b.packed_at)\n                        THEN '포장·검사 시각 순서 확인 필요' END), c.grade, c.box_slot\n  FROM trace_cell c JOIN cell_box b USING (box_id)\n  JOIN selected_run r ON r.run_id = b.run_id\n  WHERE b.packed_at IS NOT NULL\n  UNION ALL\n  SELECT h.stamp, 0, '2A-OUT', h.title, sh.request_id, NULL, NULL\n  FROM trace_cell c JOIN supply_handoff sh USING (box_id)\n  JOIN cell_box b ON b.box_id = c.box_id\n  JOIN selected_run r ON r.run_id = b.run_id\n  CROSS JOIN LATERAL (VALUES ('인계 요청', sh.requested_at),\n                             ('출구 통과', sh.released_at), ('수신 확인', sh.confirmed_at)) h(title, stamp)\n  WHERE h.stamp IS NOT NULL\n  UNION ALL\n  SELECT e.occurred_at, 0, e.station_code, e.event_type, e.event_id::text, NULL, NULL\n  FROM trace_cell c JOIN event_log e ON e.entity_id = c.cell_id AND e.source = '2A'\n  JOIN selected_run r ON r.run_id = e.run_id\n  WHERE e.station_code IN ('2A-IDC', '2A-SORT', '2A-LA', '2A-LB', '2A-LC', '2A-RJ1', '2A-RJ2')\n), trace_steps AS (\n  SELECT *, row_number() OVER (ORDER BY stamp, sort_id, node, title, detail) AS step_no\n  FROM trace_events\n), trace_cursor AS (\n  SELECT * FROM trace_steps\n  WHERE NULLIF(btrim(${trace_step:sqlstring}), '') IS NULL OR step_no::text = btrim(${trace_step:sqlstring})\n  ORDER BY step_no DESC LIMIT 1\n), v2_rows AS (\n  SELECT \"영역\" AS area, \"항목\" AS label,\n         CASE WHEN i.electrical = 0 AND (\"영역\" = 'retest' OR \"항목\" = '1차 전기 PASS')\n              THEN NULL ELSE \"수량\" END AS amount,\n         \"단위\" AS unit, \"상세\" AS detail,\n         NULL::text AS state, NULL::numeric AS ng_pct, NULL::numeric AS average_s,\n         NULL::bigint AS kit_count, NULL::double precision AS spread_v\n  FROM core CROSS JOIN inspections i\n  UNION ALL\n  SELECT 'kpi', x.label, x.amount, x.unit, NULL, NULL, NULL, NULL, NULL, NULL\n  FROM inspections i CROSS JOIN alarm_state a\n  CROSS JOIN LATERAL (VALUES\n    ('DB 등록 셀', (SELECT \"수량\" FROM core WHERE \"영역\" = 'production' AND \"항목\" = 'DB 등록 셀'), '셀'),\n    ('외관 PASS', CASE WHEN i.appearances > 0 THEN i.appearance_pass END, '셀'),\n    ('외관 NG', CASE WHEN i.appearances > 0 THEN (SELECT \"수량\" FROM core WHERE \"영역\" = 'production' AND \"항목\" = '외관 NG') END, '셀'),\n    ('최종 전기 PASS', CASE WHEN i.electrical > 0 THEN (SELECT \"수량\" FROM core WHERE \"영역\" = 'production' AND \"항목\" = '최종 전기 PASS') END, '셀'),\n    ('최종 전기 NG', CASE WHEN i.electrical > 0 THEN (SELECT \"수량\" FROM core WHERE \"영역\" = 'production' AND \"항목\" = '최종 전기 NG') END, '셀'),\n    ('재검 대기', CASE WHEN i.electrical > 0 THEN (SELECT \"수량\" FROM core WHERE \"영역\" = 'retest' AND \"항목\" = '재검 대기') END, '셀'),\n    ('완료 Kit', (SELECT CASE WHEN count(*) > 0 THEN count(*) FILTER (WHERE complete) END FROM kit_state), 'Kit'),\n    ('열린 알람', a.open_count, '건')\n  ) x(label, amount, unit)\n  UNION ALL\n  SELECT 'testers_v2', station_code, \"수량\", '건', \"상세\", state, ng_pct, avg_test_s, NULL, NULL\n  FROM tester_state\n  UNION ALL\n  SELECT 'groups_v2', c.\"항목\",\n         CASE WHEN i.electrical > 0 THEN c.\"수량\" END, '셀', NULL, NULL, NULL, NULL,\n         CASE WHEN EXISTS (SELECT 1 FROM kit_state) THEN\n             (SELECT count(*) FROM kit_state b WHERE b.complete AND b.grade = c.\"항목\") END,\n         (SELECT (avg(b.spread_mv) / 1000.0)::double precision\n          FROM kit_state b WHERE b.complete AND b.grade = c.\"항목\")\n  FROM core c CROSS JOIN inspections i WHERE c.\"영역\" = 'group'\n\n  UNION ALL\n  SELECT 'paired_spread', x.label, x.amount, x.unit, NULL, x.state, NULL, NULL, NULL, NULL\n  FROM comparison c\n  CROSS JOIN LATERAL (VALUES\n    ('비교 대상 세트', CASE WHEN EXISTS (SELECT 1 FROM selected_run) THEN c.sets END, 'Kit', NULL),\n    ('투입 순서 평균 편차', CASE WHEN c.sets >= 2 THEN c.sequence_avg END, 'mV', NULL),\n    ('실제 Kit 평균 편차', CASE WHEN c.sets >= 2 THEN c.kit_avg END, 'mV', NULL),\n    ('평균 편차 감소율', CASE WHEN c.sets >= 2 THEN\n             100 * (c.sequence_avg - c.kit_avg) / NULLIF(c.sequence_avg, 0) END, '%', NULL),\n    ('비교 상태', NULL, NULL,\n            CASE WHEN NOT EXISTS (SELECT 1 FROM selected_run) THEN '미수집 · 회차 없음'\n                 WHEN c.sets < 2 THEN '비교 불가 · 표본 부족'\n                 WHEN c.sequence_avg = 0 THEN '비교 불가 · 기준 편차 0'\n                 ELSE '비교 가능' END)\n  ) x(label, amount, unit, state)\n  UNION ALL\n  SELECT 'handoff', x.label, x.amount, 'Kit', NULL, NULL, NULL, NULL, NULL, NULL\n  FROM handoff_counts h\n  CROSS JOIN LATERAL (VALUES ('인계 대기 · 요청 접수', h.waiting),\n                             ('출구 통과 Kit', h.released), ('팩 라인 수신 확인 Kit', h.confirmed)) x(label, amount)\n  UNION ALL\n  SELECT 'trace', title, step_no, NULL, detail, node, NULL, NULL, NULL, NULL FROM trace_steps\n  UNION ALL\n  SELECT 'cursor', t.group_name, NULL, NULL,\n         CASE WHEN t.step_no IS NOT NULL THEN\n           concat_ws('  ·  ', '단계 ' || t.step_no, to_char(t.stamp AT TIME ZONE 'Asia/Seoul', 'HH24:MI:SS'),\n                     t.node, t.title, t.detail)\n         WHEN btrim(${cell_id:sqlstring}) = '' THEN\n           'Cell ID를 입력하면 기록된 지점을 볼 수 있습니다. 단계 번호를 비우면 마지막 기록을 표시합니다.'\n         WHEN EXISTS (SELECT 1 FROM trace_cell) THEN '미수집 · 해당 단계 기록 없음'\n         ELSE '미수집 · 선택 회차에 해당 Cell ID 없음' END,\n         t.node, NULL, NULL, t.slot_no, NULL\n  FROM (VALUES (1)) a(n) LEFT JOIN trace_cursor t ON true\n)\nSELECT area AS \"영역\", label AS \"항목\", amount AS \"수량\", unit AS \"단위\", v.detail AS \"상세\",\n       state AS \"상태\", ng_pct AS \"NG율 (%)\", average_s AS \"평균 검사 (초)\",\n       kit_count AS \"Kit 수\", spread_v AS \"평균 Kit 편차 (V)\", ts.stamp AS \"기록 시각\",\n       CASE WHEN area = 'cursor' AND state = '2A-IN' THEN '●' ELSE ' ' END AS \"이력 2A-IN\",\n       CASE WHEN area = 'cursor' AND state = '2A-VIS1' THEN '●' ELSE ' ' END AS \"이력 2A-VIS1\",\n       CASE WHEN area = 'cursor' AND state = '2A-VIS2' THEN '●' ELSE ' ' END AS \"이력 2A-VIS2\",\n       CASE WHEN area = 'cursor' AND state = '2A-T1' THEN '●' ELSE ' ' END AS \"이력 2A-T1\",\n       CASE WHEN area = 'cursor' AND state = '2A-T2' THEN '●' ELSE ' ' END AS \"이력 2A-T2\",\n       CASE WHEN area = 'cursor' AND state = '2A-T3' THEN '●' ELSE ' ' END AS \"이력 2A-T3\",\n       CASE WHEN area = 'cursor' AND state = '2A-T4' THEN '●' ELSE ' ' END AS \"이력 2A-T4\",\n       CASE WHEN area = 'cursor' AND state = '2A-RT' THEN '●' ELSE ' ' END AS \"이력 2A-RT\",\n       CASE WHEN area = 'cursor' AND state = '2A-IDC' THEN '●' ELSE ' ' END AS \"이력 2A-IDC\",\n       CASE WHEN area = 'cursor' AND state = '2A-BOX' THEN '●' ELSE ' ' END AS \"이력 2A-BOX\",\n       CASE WHEN area = 'cursor' AND state = '2A-OUT' THEN '●' ELSE ' ' END AS \"이력 2A-OUT\",\n       CASE WHEN area = 'cursor' AND ((state = '2A-BOX' AND label = 'A') OR state = '2A-LA') THEN '●' ELSE ' ' END AS \"이력 그룹 A\",\n       CASE WHEN area = 'cursor' AND ((state = '2A-BOX' AND label = 'B') OR state = '2A-LB') THEN '●' ELSE ' ' END AS \"이력 그룹 B\",\n       CASE WHEN area = 'cursor' AND ((state = '2A-BOX' AND label = 'C') OR state = '2A-LC') THEN '●' ELSE ' ' END AS \"이력 그룹 C\",\n       CASE WHEN area = 'cursor' AND state = '2A-SORT' THEN '●' ELSE ' ' END AS \"이력 2A-SORT\",\n       CASE WHEN area = 'cursor' AND state = '2A-RJ1' THEN '●' ELSE ' ' END AS \"이력 2A-RJ1\",\n       CASE WHEN area = 'cursor' AND state = '2A-RJ2' THEN '●' ELSE ' ' END AS \"이력 2A-RJ2\",\n       CASE WHEN area = 'cursor' AND state = '2A-BOX' AND kit_count = 1 THEN '●' ELSE ' ' END AS \"이력 slot 1\",\n       CASE WHEN area = 'cursor' AND state = '2A-BOX' AND kit_count = 2 THEN '●' ELSE ' ' END AS \"이력 slot 2\",\n       CASE WHEN area = 'cursor' AND state = '2A-BOX' AND kit_count = 3 THEN '●' ELSE ' ' END AS \"이력 slot 3\",\n       CASE WHEN area = 'cursor' AND state = '2A-BOX' AND kit_count = 4 THEN '●' ELSE ' ' END AS \"이력 slot 4\"\nFROM v2_rows v LEFT JOIN trace_steps ts ON v.area = 'trace' AND ts.step_no = v.amount\nORDER BY area, CASE WHEN area = 'trace' THEN amount END,\n         CASE label WHEN '2A-RT' THEN 2 ELSE 1 END, label\n"
+          "rawSql": "WITH selected_run AS (\n  SELECT r.run_id, r.purpose, r.started_at, r.ended_at\n  FROM sim_run r\n  WHERE r.line = '2A'\n    AND (NULLIF(btrim(${run_id:sqlstring}), '') IS NULL OR r.run_id::text = btrim(${run_id:sqlstring}))\n  ORDER BY r.started_at DESC, r.run_id DESC\n  LIMIT 1\n),\ncore AS (\nWITH selected_run AS (\n  SELECT r.run_id, r.purpose, r.started_at, r.ended_at\n  FROM sim_run r\n  WHERE r.line = '2A'\n    AND (NULLIF(btrim(${run_id:sqlstring}), '') IS NULL OR r.run_id::text = btrim(${run_id:sqlstring}))\n  ORDER BY r.started_at DESC, r.run_id DESC\n  LIMIT 1\n),\ntotals AS (\n  SELECT count(*) FILTER (WHERE e.result_code IN (1, 2, 3) AND c.status <> 'retest') AS final_pass,\n         count(*) FILTER (WHERE e.result_code = 9 AND c.status IN ('rejected','scrapped')) AS final_ng,\n         count(*) FILTER (WHERE c.status = 'retest') AS retest_pending,\n         count(*) FILTER (WHERE c.grade = 'A' AND e.result_code = 1 AND c.status <> 'retest') AS group_a,\n         count(*) FILTER (WHERE c.grade = 'B' AND e.result_code = 2 AND c.status <> 'retest') AS group_b,\n         count(*) FILTER (WHERE c.grade = 'C' AND e.result_code = 3 AND c.status <> 'retest') AS group_c\n  FROM selected_run r JOIN cell c ON c.run_id = r.run_id\n  LEFT JOIN v_cell_electrical_latest e USING (cell_id)\n  GROUP BY r.run_id\n), retest_attempts AS (\n  SELECT c.run_id, count(i.id) AS attempts\n  FROM selected_run r JOIN cell c ON c.run_id = r.run_id\n  LEFT JOIN cell_inspection i ON i.cell_id = c.cell_id AND i.kind = 'electrical' AND i.attempt > 1\n  GROUP BY c.run_id\n), rows AS (\n  SELECT m.section, m.position, m.item, m.value, m.unit, m.detail\n  FROM (VALUES (1)) AS anchor(n)\n  LEFT JOIN selected_run r ON true\n  LEFT JOIN v_run_yield y ON y.run_id = r.run_id\n  LEFT JOIN totals t ON true\n  LEFT JOIN retest_attempts a ON a.run_id = r.run_id\n  CROSS JOIN LATERAL (VALUES\n    ('production', 1, 'DB 등록 셀', y.cells_in::numeric, '셀', '선택 회차 DB 등록 기준'),\n    ('production', 2, '외관 NG', y.appearance_ng, '셀', '외관 결과 코드 9'),\n    ('production', 3, '1차 전기 PASS', y.first_pass_ok, '셀', '시도 1, 결과 코드 1/2/3'),\n    ('production', 4, '최종 전기 PASS', t.final_pass, '셀', '최대 시도, 재검 대기 제외'),\n    ('production', 5, '최종 전기 NG', t.final_ng, '셀', '최대 시도 NG, 최종 제거 상태'),\n    ('group', 1, 'A', t.group_a, '셀', '셀 특성군·전기 결과 일치'),\n    ('group', 2, 'B', t.group_b, '셀', '셀 특성군·전기 결과 일치'),\n    ('group', 3, 'C', t.group_c, '셀', '셀 특성군·전기 결과 일치'),\n    ('retest', 1, '재검 검사 건수', a.attempts, '건', 'attempt > 1'),\n    ('retest', 2, '재검한 셀', y.retested, '셀', '중복 셀 제외'),\n    ('retest', 3, '재검 합격', y.retest_recovered, '셀', '팀 실행 수율 정의'),\n    ('retest', 4, '재검 대기', t.retest_pending, '셀', '셀 상태 retest'),\n    ('retest', 5, '최종 전기 NG', t.final_ng, '셀', '외관 NG 및 재검 대기 제외')\n  ) AS m(section, position, item, value, unit, detail)\n  UNION ALL\n  SELECT 'tester', v.position, v.station_code, s.tests, '건',\n         CASE WHEN s.station_code IS NOT NULL THEN\n           format('NG %s · 평균 검사 %s', coalesce(s.ng_pct::text || '%', '미수집'),\n             coalesce(s.avg_test_s::text || '초', '미수집')) END\n  FROM (VALUES (1,'2A-T1'),(2,'2A-T2'),(3,'2A-T3'),(4,'2A-T4'),(5,'2A-RT')) v(position,station_code)\n  LEFT JOIN selected_run r ON true\n  LEFT JOIN v_tester_stats s ON s.run_id = r.run_id AND s.station_code = v.station_code\n)\nSELECT section AS \"영역\", item AS \"항목\", value AS \"수량\", unit AS \"단위\", detail AS \"상세\"\nFROM rows ORDER BY section, position\n), inspections AS (\n  SELECT count(*) FILTER (WHERE i.kind = 'appearance') AS appearances,\n         count(DISTINCT i.cell_id) FILTER (WHERE i.kind = 'appearance' AND i.result_code = 0) AS appearance_pass,\n         count(*) FILTER (WHERE i.kind = 'electrical') AS electrical\n  FROM selected_run r JOIN cell c ON c.run_id = r.run_id\n  JOIN cell_inspection i ON i.cell_id = c.cell_id AND i.kind IN ('appearance','electrical')\n), kit_state AS (\n  SELECT b.box_id, b.grade, b.spread_mv,\n         b.status IN ('full','handed_over','consumed') AND b.packed_at IS NOT NULL\n         AND b.cells = 4 AND count(DISTINCT c.box_slot) = 4\n         AND bool_and(c.grade IS NOT DISTINCT FROM b.grade AND c.run_id IS NOT DISTINCT FROM b.run_id) AS complete\n  FROM selected_run r JOIN v_box_spread b ON b.run_id = r.run_id\n  LEFT JOIN cell c ON c.box_id = b.box_id\n  GROUP BY b.box_id, b.grade, b.spread_mv, b.status, b.packed_at, b.cells\n), alarm_state AS (\n  SELECT CASE WHEN count(a.id) > 0\n              THEN count(a.id) FILTER (WHERE open_alarm.id IS NOT NULL)\n         END AS open_count\n  FROM alarm a LEFT JOIN station s ON s.station_code = a.station_code\n  LEFT JOIN selected_run r ON true\n  LEFT JOIN v_alarm_open open_alarm ON open_alarm.id = a.id\n  WHERE a.run_id = r.run_id OR (a.run_id IS NULL AND s.line = '2A')\n), tester_state AS (\n  SELECT v.station_code, v.position, m.\"수량\", m.\"상세\", stats.ng_pct, stats.avg_test_s,\n         CASE WHEN e.state IS NULL THEN '미수집'\n              WHEN e.ended_at IS NOT NULL THEN '종료: ' || e.state\n              ELSE e.state END AS state\n  FROM (VALUES (1,'2A-T1'),(2,'2A-T2'),(3,'2A-T3'),(4,'2A-T4'),(5,'2A-RT')) v(position, station_code)\n  LEFT JOIN core m ON m.\"영역\" = 'tester' AND m.\"항목\" = v.station_code\n  LEFT JOIN selected_run r ON true\n  LEFT JOIN v_tester_stats stats ON stats.run_id = r.run_id AND stats.station_code = v.station_code\n  LEFT JOIN LATERAL (\n    SELECT e.state, e.ended_at\n    FROM equipment_state e\n    WHERE e.run_id = r.run_id AND e.station_code = v.station_code\n    ORDER BY e.started_at DESC, e.id DESC LIMIT 1\n  ) e ON true\n), comparison_cells AS (\n  SELECT b.box_id, c.cell_id, c.plc_no, e.ocv_mv\n  FROM kit_state b JOIN cell c USING (box_id)\n  JOIN v_cell_electrical_latest e USING (cell_id)\n  WHERE b.complete AND c.plc_no IS NOT NULL AND e.ocv_mv IS NOT NULL\n    AND e.result_code = CASE b.grade WHEN 'A' THEN 1 WHEN 'B' THEN 2 WHEN 'C' THEN 3 END\n), comparison_kits AS (\n  SELECT box_id, max(ocv_mv) - min(ocv_mv) AS spread_mv\n  FROM comparison_cells\n  GROUP BY box_id HAVING count(*) = 4\n), sequence_cells AS (\n  SELECT c.ocv_mv, (row_number() OVER (ORDER BY c.plc_no, c.cell_id) - 1) / 4 AS set_no\n  FROM comparison_cells c JOIN comparison_kits b USING (box_id)\n), sequence_kits AS (\n  SELECT max(ocv_mv) - min(ocv_mv) AS spread_mv\n  FROM sequence_cells GROUP BY set_no\n), comparison AS (\n  SELECT count(*) AS sets, avg(spread_mv) AS kit_avg,\n         (SELECT avg(spread_mv) FROM sequence_kits) AS sequence_avg\n  FROM comparison_kits\n), handoff_per_kit AS (\n  SELECT b.box_id, count(h.request_id) > 0 AS has_history,\n         bool_or(h.status = 'requested' AND h.released_at IS NULL AND h.confirmed_at IS NULL) AS open_request,\n         bool_or(h.released_at IS NOT NULL) AS released,\n         bool_or(h.confirmed_at IS NOT NULL) AS confirmed\n  FROM kit_state b LEFT JOIN supply_handoff h USING (box_id)\n  WHERE b.complete\n  GROUP BY b.box_id\n), handoff_counts AS (\n  SELECT CASE WHEN bool_or(has_history) THEN count(*) FILTER (\n           WHERE open_request AND NOT released AND NOT confirmed) END AS waiting,\n         CASE WHEN bool_or(has_history) THEN count(*) FILTER (WHERE released) END AS released,\n         CASE WHEN bool_or(has_history) THEN count(*) FILTER (WHERE confirmed) END AS confirmed\n  FROM handoff_per_kit\n), trace_cell AS (\n  SELECT c.cell_id, c.created_at, c.grade, c.box_id, c.box_slot\n  FROM selected_run r JOIN cell c USING (run_id)\n  WHERE c.cell_id = NULLIF(btrim(${cell_id:sqlstring}), '')\n), trace_events AS (\n  SELECT c.created_at AS stamp, 0::bigint AS sort_id, '2A-IN'::text AS node,\n         '셀 등록'::text AS title, c.cell_id AS detail, NULL::text AS group_name, NULL::smallint AS slot_no\n  FROM trace_cell c\n  UNION ALL\n  SELECT i.measured_at, i.id, i.station_code,\n         CASE i.kind WHEN 'id_read' THEN 'ID 판독' WHEN 'appearance' THEN '외관검사'\n                     ELSE '전기검사 · 시도 ' || i.attempt END,\n         concat_ws(' · ',\n           CASE WHEN i.result_code IN (0,1,2,3) THEN 'PASS'\n                WHEN i.result_code = 9 THEN 'FAIL'\n                WHEN i.result_code = 5 THEN '미판독/대기' END,\n           CASE WHEN i.kind = 'electrical' THEN\n             concat_ws(' / ', COALESCE(round(i.ocv_mv / 1000.0, 3)::text || ' V', 'OCV 미수집'),\n                              COALESCE(i.ir_mohm::text || ' mΩ', 'IR 미수집')) END,\n           '검사 #' || i.id), NULL, NULL\n  FROM trace_cell c JOIN cell_inspection i USING (cell_id)\n  UNION ALL\n  SELECT b.packed_at, 0, '2A-BOX', 'Kit 포장',\n         concat_ws(' · ', c.box_id, '특성군 ' || c.grade, '슬롯 ' || c.box_slot,\n                   CASE WHEN EXISTS (SELECT 1 FROM cell_inspection i WHERE i.cell_id = c.cell_id\n                          AND i.kind = 'electrical' AND i.measured_at > b.packed_at)\n                        THEN '포장·검사 시각 순서 확인 필요' END), c.grade, c.box_slot\n  FROM trace_cell c JOIN cell_box b USING (box_id)\n  JOIN selected_run r ON r.run_id = b.run_id\n  WHERE b.packed_at IS NOT NULL\n  UNION ALL\n  SELECT h.stamp, 0, '2A-OUT', h.title, sh.request_id, NULL, NULL\n  FROM trace_cell c JOIN supply_handoff sh USING (box_id)\n  JOIN cell_box b ON b.box_id = c.box_id\n  JOIN selected_run r ON r.run_id = b.run_id\n  CROSS JOIN LATERAL (VALUES ('인계 요청', sh.requested_at),\n                             ('출구 통과', sh.released_at), ('수신 확인', sh.confirmed_at)) h(title, stamp)\n  WHERE h.stamp IS NOT NULL\n  UNION ALL\n  SELECT e.occurred_at, 0, e.station_code, e.event_type, e.event_id::text, NULL, NULL\n  FROM trace_cell c JOIN event_log e ON e.entity_id = c.cell_id AND e.source = '2A'\n  JOIN selected_run r ON r.run_id = e.run_id\n  WHERE e.station_code IN ('2A-IDC', '2A-SORT', '2A-LA', '2A-LB', '2A-LC', '2A-RJ1', '2A-RJ2')\n), trace_steps AS (\n  SELECT *, row_number() OVER (ORDER BY stamp, sort_id, node, title, detail) AS step_no\n  FROM trace_events\n), trace_cursor AS (\n  SELECT * FROM trace_steps\n  WHERE NULLIF(btrim(${trace_step:sqlstring}), '') IS NULL OR step_no::text = btrim(${trace_step:sqlstring})\n  ORDER BY step_no DESC LIMIT 1\n), v2_rows AS (\n  SELECT \"영역\" AS area, \"항목\" AS label,\n         CASE WHEN i.electrical = 0 AND (\"영역\" = 'retest' OR \"항목\" = '1차 전기 PASS')\n              THEN NULL ELSE \"수량\" END AS amount,\n         \"단위\" AS unit, \"상세\" AS detail,\n         NULL::text AS state, NULL::numeric AS ng_pct, NULL::numeric AS average_s,\n         NULL::bigint AS kit_count, NULL::double precision AS spread_v\n  FROM core CROSS JOIN inspections i\n  UNION ALL\n  SELECT 'kpi', x.label, x.amount, x.unit, NULL, NULL, NULL, NULL, NULL, NULL\n  FROM inspections i CROSS JOIN alarm_state a\n  CROSS JOIN LATERAL (VALUES\n    ('DB 등록 셀', (SELECT \"수량\" FROM core WHERE \"영역\" = 'production' AND \"항목\" = 'DB 등록 셀'), '셀'),\n    ('외관 PASS', CASE WHEN i.appearances > 0 THEN i.appearance_pass END, '셀'),\n    ('외관 NG', CASE WHEN i.appearances > 0 THEN (SELECT \"수량\" FROM core WHERE \"영역\" = 'production' AND \"항목\" = '외관 NG') END, '셀'),\n    ('최종 전기 PASS', CASE WHEN i.electrical > 0 THEN (SELECT \"수량\" FROM core WHERE \"영역\" = 'production' AND \"항목\" = '최종 전기 PASS') END, '셀'),\n    ('최종 전기 NG', CASE WHEN i.electrical > 0 THEN (SELECT \"수량\" FROM core WHERE \"영역\" = 'production' AND \"항목\" = '최종 전기 NG') END, '셀'),\n    ('재검 대기', CASE WHEN i.electrical > 0 THEN (SELECT \"수량\" FROM core WHERE \"영역\" = 'retest' AND \"항목\" = '재검 대기') END, '셀'),\n    ('완료 Kit', (SELECT CASE WHEN count(*) > 0 THEN count(*) FILTER (WHERE complete) END FROM kit_state), 'Kit'),\n    ('열린 알람', a.open_count, '건')\n  ) x(label, amount, unit)\n  UNION ALL\n  SELECT 'testers_v2', station_code, \"수량\", '건', \"상세\", state, ng_pct, avg_test_s, NULL, NULL\n  FROM tester_state\n  UNION ALL\n  SELECT 'groups_v2', c.\"항목\",\n         CASE WHEN i.electrical > 0 THEN c.\"수량\" END, '셀', NULL, NULL, NULL, NULL,\n         CASE WHEN EXISTS (SELECT 1 FROM kit_state) THEN\n             (SELECT count(*) FROM kit_state b WHERE b.complete AND b.grade = c.\"항목\") END,\n         (SELECT (avg(b.spread_mv) / 1000.0)::double precision\n          FROM kit_state b WHERE b.complete AND b.grade = c.\"항목\")\n  FROM core c CROSS JOIN inspections i WHERE c.\"영역\" = 'group'\n\n  UNION ALL\n  SELECT 'paired_spread', x.label, x.amount, x.unit, NULL, x.state, NULL, NULL, NULL, NULL\n  FROM comparison c\n  CROSS JOIN LATERAL (VALUES\n    ('비교 대상 세트', CASE WHEN EXISTS (SELECT 1 FROM selected_run) THEN c.sets END, 'Kit', NULL),\n    ('투입 순서 평균 편차', CASE WHEN c.sets >= 2 THEN c.sequence_avg END, 'mV', NULL),\n    ('실제 Kit 평균 편차', CASE WHEN c.sets >= 2 THEN c.kit_avg END, 'mV', NULL),\n    ('평균 편차 감소율', CASE WHEN c.sets >= 2 THEN\n             100 * (c.sequence_avg - c.kit_avg) / NULLIF(c.sequence_avg, 0) END, '%', NULL),\n    ('비교 상태', NULL, NULL,\n            CASE WHEN NOT EXISTS (SELECT 1 FROM selected_run) THEN '미수집 · 회차 없음'\n                 WHEN c.sets < 2 THEN '비교 불가 · 표본 부족'\n                 WHEN c.sequence_avg = 0 THEN '비교 불가 · 기준 편차 0'\n                 ELSE '비교 가능' END)\n  ) x(label, amount, unit, state)\n  UNION ALL\n  SELECT 'handoff', x.label, x.amount, 'Kit', NULL, NULL, NULL, NULL, NULL, NULL\n  FROM handoff_counts h\n  CROSS JOIN LATERAL (VALUES ('인계 대기 · 요청 접수', h.waiting),\n                             ('출구 통과 Kit', h.released), ('팩 라인 수신 확인 Kit', h.confirmed)) x(label, amount)\n  UNION ALL\n  SELECT 'trace', title, step_no, NULL, detail, node, NULL, NULL, NULL, NULL FROM trace_steps\n  UNION ALL\n  SELECT 'cursor', t.group_name, NULL, NULL,\n         CASE WHEN t.step_no IS NOT NULL THEN\n           concat_ws('  ·  ', '단계 ' || t.step_no, to_char(t.stamp AT TIME ZONE 'Asia/Seoul', 'HH24:MI:SS'),\n                     t.node, t.title, t.detail)\n         WHEN btrim(${cell_id:sqlstring}) = '' THEN\n           'Cell ID를 입력하면 기록된 지점을 볼 수 있습니다. 단계 번호를 비우면 마지막 기록을 표시합니다.'\n         WHEN EXISTS (SELECT 1 FROM trace_cell) THEN '미수집 · 해당 단계 기록 없음'\n         ELSE '미수집 · 선택 회차에 해당 Cell ID 없음' END,\n         t.node, NULL, NULL, t.slot_no, NULL\n  FROM (VALUES (1)) a(n) LEFT JOIN trace_cursor t ON true\n)\nSELECT area AS \"영역\", label AS \"항목\", amount AS \"수량\", unit AS \"단위\", v.detail AS \"상세\",\n       state AS \"상태\", ng_pct AS \"NG율 (%)\", average_s AS \"평균 검사 (초)\",\n       kit_count AS \"Kit 수\", spread_v AS \"평균 Kit 편차 (V)\", ts.stamp AS \"기록 시각\",\n       CASE WHEN area = 'cursor' AND state = '2A-IN' THEN '●' ELSE ' ' END AS \"이력 2A-IN\",\n       CASE WHEN area = 'cursor' AND state = '2A-VIS1' THEN '●' ELSE ' ' END AS \"이력 2A-VIS1\",\n       CASE WHEN area = 'cursor' AND state = '2A-VIS2' THEN '●' ELSE ' ' END AS \"이력 2A-VIS2\",\n       CASE WHEN area = 'cursor' AND state = '2A-T1' THEN '●' ELSE ' ' END AS \"이력 2A-T1\",\n       CASE WHEN area = 'cursor' AND state = '2A-T2' THEN '●' ELSE ' ' END AS \"이력 2A-T2\",\n       CASE WHEN area = 'cursor' AND state = '2A-T3' THEN '●' ELSE ' ' END AS \"이력 2A-T3\",\n       CASE WHEN area = 'cursor' AND state = '2A-T4' THEN '●' ELSE ' ' END AS \"이력 2A-T4\",\n       CASE WHEN area = 'cursor' AND state = '2A-RT' THEN '●' ELSE ' ' END AS \"이력 2A-RT\",\n       CASE WHEN area = 'cursor' AND state = '2A-IDC' THEN '●' ELSE ' ' END AS \"이력 2A-IDC\",\n       CASE WHEN area = 'cursor' AND state = '2A-BOX' THEN '●' ELSE ' ' END AS \"이력 2A-BOX\",\n       CASE WHEN area = 'cursor' AND state = '2A-OUT' THEN '●' ELSE ' ' END AS \"이력 2A-OUT\",\n       CASE WHEN area = 'cursor' AND ((state = '2A-BOX' AND label = 'A') OR state = '2A-LA') THEN '●' ELSE ' ' END AS \"이력 그룹 A\",\n       CASE WHEN area = 'cursor' AND ((state = '2A-BOX' AND label = 'B') OR state = '2A-LB') THEN '●' ELSE ' ' END AS \"이력 그룹 B\",\n       CASE WHEN area = 'cursor' AND ((state = '2A-BOX' AND label = 'C') OR state = '2A-LC') THEN '●' ELSE ' ' END AS \"이력 그룹 C\",\n       CASE WHEN area = 'cursor' AND state = '2A-SORT' THEN '●' ELSE ' ' END AS \"이력 2A-SORT\",\n       CASE WHEN area = 'cursor' AND state = '2A-RJ1' THEN '●' ELSE ' ' END AS \"이력 2A-RJ1\",\n       CASE WHEN area = 'cursor' AND state = '2A-RJ2' THEN '●' ELSE ' ' END AS \"이력 2A-RJ2\",\n       CASE WHEN area = 'cursor' THEN (SELECT step_no FROM trace_cursor) END AS \"현재 단계\",\n       CASE WHEN area = 'cursor' THEN (SELECT count(*) FROM trace_steps) END AS \"전체 단계\",\n       CASE WHEN area = 'cursor' AND state = '2A-BOX' AND kit_count = 1 THEN '●' ELSE ' ' END AS \"이력 slot 1\",\n       CASE WHEN area = 'cursor' AND state = '2A-BOX' AND kit_count = 2 THEN '●' ELSE ' ' END AS \"이력 slot 2\",\n       CASE WHEN area = 'cursor' AND state = '2A-BOX' AND kit_count = 3 THEN '●' ELSE ' ' END AS \"이력 slot 3\",\n       CASE WHEN area = 'cursor' AND state = '2A-BOX' AND kit_count = 4 THEN '●' ELSE ' ' END AS \"이력 slot 4\"\nFROM v2_rows v LEFT JOIN trace_steps ts ON v.area = 'trace' AND ts.step_no = v.amount\nORDER BY area, CASE WHEN area = 'trace' THEN amount END,\n         CASE label WHEN '2A-RT' THEN 2 ELSE 1 END, label\n"
         }
       ],
       "fieldConfig": {
@@ -4810,7 +4867,7 @@
       },
       "fieldConfig": {
         "defaults": {
-          "noValue": "미수집"
+          "noValue": "—"
         },
         "overrides": [
           {
@@ -4836,22 +4893,32 @@
                 "value": 83
               },
               {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              },
+              {
                 "id": "mappings",
                 "value": [
                   {
                     "type": "value",
                     "options": {
                       "0": {
-                        "text": "비상"
+                        "text": "비상",
+                        "color": "#A32939"
                       },
                       "1": {
-                        "text": "상"
+                        "text": "상",
+                        "color": "#A32939"
                       },
                       "2": {
-                        "text": "중"
+                        "text": "중",
+                        "color": "#875700"
                       },
                       "3": {
-                        "text": "하"
+                        "text": "하",
+                        "color": "#536A78"
                       }
                     }
                   }
@@ -4868,6 +4935,30 @@
               {
                 "id": "custom.width",
                 "value": 96
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "미확인": {
+                        "text": "미확인",
+                        "color": "#875700"
+                      },
+                      "확인됨": {
+                        "text": "확인됨",
+                        "color": "#536A78"
+                      }
+                    }
+                  }
+                ]
               }
             ]
           },
@@ -5083,6 +5174,14 @@
       "type": "link",
       "title": "01 메인 · 회차 총괄",
       "url": "/d/cellect-2a-main",
+      "keepTime": true,
+      "includeVars": true,
+      "targetBlank": false
+    },
+    {
+      "type": "link",
+      "title": "전체 공정도",
+      "url": "/d/cellect-2a-line-layout",
       "keepTime": true,
       "includeVars": true,
       "targetBlank": false

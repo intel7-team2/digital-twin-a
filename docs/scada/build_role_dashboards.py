@@ -4,12 +4,15 @@ from copy import deepcopy
 import json
 from pathlib import Path
 
+from plant_floor_canvas import STEP_FIELDS, STEP_PLUGIN, plant_floor
+
 
 ROOT = Path(__file__).resolve().parent / "dashboards"
 PG = {"type": "grafana-postgresql-datasource", "uid": "battery-db"}
 SHARED = {"type": "dashboard", "uid": "-- Dashboard --"}
 ROLES = (
     ("main", "01 메인 · 회차 총괄", ("run_id",), "10s"),
+    ("line-layout", "전체 공정도", ("run_id", "cell_id", "trace_step"), "10s"),
     ("process", "02 공정 관제", ("run_id", "cell_id", "trace_step"), "10s"),
     ("production-flow", "03 생산·인계", ("run_id",), "10s"),
     ("quality-equipment", "04 품질·설비 분석", ("run_id", "cell_id"), ""),
@@ -125,16 +128,26 @@ RATE_ROWS = """
 ALARM_PRIORITY = """CASE WHEN a.code IN ('ESTOP', 'E_STOP', '1') THEN 0
        WHEN a.severity = 3 THEN 1 WHEN a.severity = 2 THEN 2 ELSE 3 END"""
 
+ALARM_EMPTY_STATUS = """CASE WHEN r.run_id IS NULL THEN '미수집 · 회차 없음'
+              WHEN e.received_at IS NULL THEN '미수집 · 이벤트 없음'
+              ELSE '열린 경보 기록 없음' END"""
+
 ALARM_BANNER_ROW = """
+  SELECT 'alarm', 0, {empty_status},
+         NULL, NULL, NULL, NULL, NULL
+  FROM (VALUES (1)) AS anchor(n)
+  LEFT JOIN selected_run r ON true
+  LEFT JOIN latest_event e ON true
+  WHERE NOT EXISTS (SELECT 1 FROM visible_alarms)
+  UNION ALL
   SELECT 'alarm_banner', 0, '경보 배너',
          CASE WHEN a.id IS NOT NULL THEN
-                format('%s · %s · %s  |  열린 %s건 / 미확인 %s건',
+                format('%s · %s · %s (%s) | 미확인 %s/%s건',
                        (ARRAY['비상','상','중','하'])[a.priority + 1],
-                       COALESCE(a.station_code, '회차 공통'), a.code, a.open_count, a.unacked_count)
-                || CASE WHEN a.acked_at IS NULL THEN '  |  대표 경보 미확인' ELSE '  |  대표 경보 확인됨' END
-              WHEN r.run_id IS NULL THEN '미수집 · 회차 없음'
-              WHEN e.received_at IS NULL THEN '미수집 · 이벤트 없음'
-              ELSE '열린 경보 기록 없음' END,
+                       COALESCE(a.station_code, '회차 공통'), a.code,
+                       CASE WHEN a.acked_at IS NULL THEN '미확인' ELSE '확인됨' END,
+                       a.unacked_count, a.open_count)
+              ELSE {empty_status} END,
          a.raised_at, a.acked_at, a.severity, NULL
   FROM (VALUES (1)) AS anchor(n)
   LEFT JOIN selected_run r ON true
@@ -148,7 +161,7 @@ ALARM_BANNER_ROW = """
     LIMIT 1
   ) a ON true
   UNION ALL
-""".format(priority=ALARM_PRIORITY)
+""".format(priority=ALARM_PRIORITY, empty_status=ALARM_EMPTY_STATUS)
 
 
 def grid(panel, x, y, width, height):
@@ -207,6 +220,85 @@ def table(pid, title, description, sql):
                      "options": {"showHeader": True, "cellHeight": "sm"}}, sql)
 
 
+def production_trend(template):
+    trend = deepcopy(template)
+    trend.update(
+        id=63, title="분당 생산 추이",
+        description="선택 기간과 회차의 셀 등록·Kit 포장 완료를 분 단위로 집계합니다.",
+    )
+    trend.pop("transformations", None)
+    trend["fieldConfig"] = {
+        "defaults": {"min": 0, "decimals": 0, "unit": "short",
+                     "custom": {"drawStyle": "bars", "spanNulls": False, "fillOpacity": 75}},
+        "overrides": [
+            {"matcher": {"id": "byName", "options": "DB 등록 셀"},
+             "properties": [{"id": "color", "value": {"mode": "fixed", "fixedColor": "#167B60"}}]},
+            {"matcher": {"id": "byName", "options": "완료 Kit"}, "properties": [
+                {"id": "color", "value": {"mode": "fixed", "fixedColor": "#4A6882"}},
+                {"id": "custom.drawStyle", "value": "line"}, {"id": "custom.lineWidth", "value": 2},
+                {"id": "custom.fillOpacity", "value": 0},
+            ]},
+        ],
+    }
+    trend["options"]["legend"] = {"showLegend": True, "displayMode": "list", "placement": "bottom"}
+    return postgres(trend, PRODUCTION, "time_series")
+
+
+def process_map_colors(panel):
+    colors = {
+        "#0B1421": "#F1F4F5", "#EFF5FF": "#233844", "#A6B7CE": "#4C6371",
+        "#66D8EE": "#126A59", "#F7C875": "#875700", "#FF8C97": "#A12833",
+        "#86505A": "#B16B73", "#492C37": "#F6E3E5", "#321F2B": "#F6E3E5",
+        "#806643": "#A18860", "#3D362A": "#EEE5D3", "#3A2E22": "#EEE5D3",
+        "#21384D": "#C4D1D8", "#14293D": "#D5DFE5", "#17334A": "#D2E0E6",
+        "#20354A": "#C3D1D7", "#223C51": "#D3E0E4", "#20384F": "#CAD8DE", "#15283A": "#E0E7EA",
+        "#47647C": "#7E929E", "#496981": "#8095A1", "#507C9D": "#7F96A4",
+        "#57748D": "#8095A1", "#547891": "#8095A1", "#50728E": "#8095A1",
+    }
+    # Canvas stores fixed colors at different levels for the scene, shapes and labels.
+    def recolor(value):
+        if isinstance(value, dict):
+            return {key: recolor(child) for key, child in value.items()}
+        if isinstance(value, list):
+            return [recolor(child) for child in value]
+        return colors.get(value, value)
+
+    panel["options"]["root"] = recolor(panel["options"]["root"])
+
+
+def stepper_panel(source_id, x, y, width, height):
+    panel = grid({"id": 72, "type": STEP_PLUGIN, "transparent": True}, x, y, width, height)
+    use_peer(panel, source_id)
+    panel["transformations"] = subset(("영역", "cursor"), fields=STEP_FIELDS)
+    return panel
+
+
+def floor_panel(process):
+    panel = plant_floor()
+    sql = process[3]["targets"][0]["rawSql"]
+    columns = []
+    for group in "ABC":
+        lane = f"state = '2A-L{group}'"
+        box_group = f"state = '2A-BOX' AND label = '{group}'"
+        original = f"(({box_group}) OR {lane})"
+        assert sql.count(original) == 1, "Check the process cursor group columns"
+        sql = sql.replace(original, f"({lane} OR ({box_group} AND "
+                          "(kit_count IS NULL OR kit_count NOT BETWEEN 1 AND 4)))")
+        for slot in range(1, 5):
+            field = f"이력 {group} slot {slot}"
+            columns.append(f"       CASE WHEN area = 'cursor' AND {box_group} AND kit_count = {slot} "
+                           f"THEN '●' ELSE ' ' END AS \"{field}\",")
+    start = "\n       CASE WHEN area = 'cursor' AND state = '2A-BOX' AND kit_count = 1"
+    index = sql.index(start)
+    sql = sql[:index] + "\n" + "\n".join(columns) + sql[index:]
+    fields = list(dict.fromkeys(
+        layer["config"]["text"]["field"] for layer in panel["options"]["root"]["elements"]
+        if "field" in layer["config"]["text"]
+    ))
+    panel["transformations"] = subset(("영역", "cursor"), fields=fields)
+    return postgres(panel, sql)
+
+
 def trace_link(panel, field, variable):
     url = ("/d/cellect-2a-trace?${run_id:queryparam}&from=${__from}&to=${__to}"
            f"&var-{variable}=" + "${__value.raw}")
@@ -248,7 +340,7 @@ def make_roles(base):
     identity["transformations"] = subset(("영역", "overview"), ("항목", "선택 실행"), fields=["상세"])
     identity["fieldConfig"]["overrides"] = []
     identity["fieldConfig"]["defaults"]["mappings"] = [{"type": "value", "options": {
-        value: {"text": label, "color": "#F7C875"}
+        value: {"text": label, "color": "#7E5319"}
         for value, label in (("fake", "시연 데이터"), ("demo", "시연용 회차"),
                              ("test", "시험 회차"), ("fault-test", "장애 시험 회차"))
     }}]
@@ -261,6 +353,15 @@ def make_roles(base):
         58: (0, 19, 24, 8),
     })
     process[20]["title"] = "2A 공정 평면도 · 기록 기반"
+    process_map_colors(process[20])
+    process_query = process[3]["targets"][0]
+    cursor_columns = "\n       CASE WHEN area = 'cursor' AND state = '2A-BOX' AND kit_count = 1"
+    step_columns = (
+        f"\n       CASE WHEN area = 'cursor' THEN (SELECT step_no FROM trace_cursor) END AS \"{STEP_FIELDS[0]}\","
+        f"\n       CASE WHEN area = 'cursor' THEN (SELECT count(*) FROM trace_steps) END AS \"{STEP_FIELDS[1]}\","
+    )
+    assert process_query["rawSql"].count(cursor_columns) == 1, "Check the process cursor query"
+    process_query["rawSql"] = process_query["rawSql"].replace(cursor_columns, step_columns + cursor_columns, 1)
     for override in process[58]["fieldConfig"]["overrides"]:
         for prop in override["properties"]:
             if prop["id"] == "links":
@@ -285,14 +386,28 @@ def make_roles(base):
         ))
         alarm_list = panels[28]
         alarm_list["title"] = "열린 경보 · 발생과 확인"
+        alarm_list["fieldConfig"]["defaults"]["noValue"] = "—"
         severity_column = next(item for item in alarm_list["fieldConfig"]["overrides"]
                                if item["matcher"]["options"] == "심각도")
         severity_column["matcher"]["options"] = "우선순위"
-        severity_column["properties"].append({"id": "mappings", "value": [{
-            "type": "value", "options": {
-                str(i): {"text": label} for i, label in enumerate(("비상", "상", "중", "하"))
-            },
-        }]})
+        colored_text = {"id": "custom.cellOptions", "value": {"type": "color-text"}}
+        severity_column["properties"].extend([
+            colored_text,
+            {"id": "mappings", "value": [{"type": "value", "options": {
+                str(i): {"text": label, "color": color} for i, (label, color) in enumerate((
+                    ("비상", "#A32939"), ("상", "#A32939"), ("중", "#875700"), ("하", "#536A78"),
+                ))
+            }}]},
+        ])
+        status_column = next(item for item in alarm_list["fieldConfig"]["overrides"]
+                             if item["matcher"]["options"] == "상태")
+        status_column["properties"].extend([
+            colored_text,
+            {"id": "mappings", "value": [{"type": "value", "options": {
+                "미확인": {"text": "미확인", "color": "#875700"},
+                "확인됨": {"text": "확인됨", "color": "#536A78"},
+            }}]},
+        ])
         alarm_list["transformations"][-1]["options"]["renameByName"]["값"] = "우선순위"
         for timestamp in ("발생", "확인"):
             alarm_list["fieldConfig"]["overrides"].append({
@@ -340,6 +455,66 @@ def make_roles(base):
         identity_width = 9 if role == "main" else 5
         grid(panels[49], identity_width, 3, 24 - identity_width, 3)
 
+    # Keep the overview readable on a wall display while retaining the role-specific detail screens.
+    overview[24] = deepcopy(base[24])
+    use_peer(overview[24], 40)
+    overview[24]["fieldConfig"]["overrides"].extend([
+        {"matcher": {"id": "byName", "options": field},
+         "properties": [{"id": "color", "value": {"mode": "fixed", "fixedColor": color}}]}
+        for field, color in (("셀 수", "#287860"), ("Kit 수", "#66849A"))
+    ])
+    overview[63] = production_trend(base[7])
+    overview[71] = {
+        "id": 71, "type": "text", "transparent": True,
+        "options": {"mode": "markdown", "content": "## 2A 생산 관제"},
+    }
+    for pid, title in (
+        (40, "등록 셀"), (46, "완료 Kit"), (57, "인계 확인"), (47, "열린 경보"),
+        (24, "특성군별 셀·Kit"), (28, "열린 경보 목록"), (52, "OCV 편차 감소율"),
+    ):
+        overview[pid]["title"] = title
+    for pid in (40, 46, 57):
+        overview[pid]["fieldConfig"]["defaults"]["color"] = {"mode": "fixed", "fixedColor": "#087456"}
+        overview[pid]["options"]["text"] = {"valueSize": 31}
+    for pid in (1, 49, 52, 53):
+        overview[pid]["options"]["colorMode"] = "none"
+    for pid, alert_color in ((45, "#875700"), (47, "#9A2733")):
+        defaults = overview[pid]["fieldConfig"]["defaults"]
+        defaults["color"]["fixedColor"] = alert_color
+        for mapping in defaults["mappings"]:
+            result = mapping["options"].get("result") or mapping["options"].get("0")
+            if result:
+                result["color"] = "#526572"
+    gauge = overview[61]
+    gauge["type"] = "gauge"
+    gauge["fieldConfig"]["defaults"].update(
+        min=0, max=100, color={"mode": "fixed", "fixedColor": "#087456"},
+    )
+    gauge["options"] = {
+        "reduceOptions": deepcopy(gauge["options"]["reduceOptions"]),
+        "showThresholdLabels": False, "showThresholdMarkers": False, "text": {"valueSize": 38},
+    }
+    for pid, rect in {
+        71: (0, 0, 24, 2),
+        40: (0, 2, 6, 3), 46: (6, 2, 6, 3), 57: (12, 2, 6, 3), 47: (18, 2, 6, 3),
+        63: (0, 5, 13, 8), 61: (13, 5, 5, 8),
+        48: (18, 5, 6, 3), 67: (18, 8, 6, 5),
+        24: (0, 13, 8, 7), 28: (8, 13, 16, 7),
+        1: (0, 20, 4, 3), 60: (4, 20, 4, 3), 49: (8, 20, 7, 3),
+        45: (15, 20, 3, 3), 52: (18, 20, 3, 3), 53: (21, 20, 3, 3),
+    }.items():
+        grid(overview[pid], *rect)
+    overview[67]["options"]["text"]["valueSize"] = 15
+    overview[48]["options"]["text"]["valueSize"] = 15
+    for override in overview[28]["fieldConfig"]["overrides"]:
+        field = override["matcher"]["options"]
+        widths = {"스테이션 / 코드": 188, "우선순위": 60, "상태": 72, "발생": 80}
+        for prop in override["properties"]:
+            if prop["id"] == "custom.width":
+                prop["value"] = widths[field]
+            if prop["id"] == "unit":
+                prop["value"] = "time:HH:mm:ss"
+
     production = layout(base, {
         40: (0, 0, 4, 4), 46: (4, 0, 5, 4), 55: (9, 0, 5, 4),
         56: (14, 0, 5, 4), 57: (19, 0, 5, 4), 24: (16, 4, 8, 10),
@@ -347,20 +522,16 @@ def make_roles(base):
     for panel in production.values():
         if panel["type"] == "stat":
             panel["title"] = "회차 · " + panel["title"]
-    trend = deepcopy(base[7])
-    trend.update(id=63, title="선택 기간 · 분당 DB 등록 셀과 완료 Kit",
+    trend = production_trend(base[7])
+    trend.update(title="선택 기간 · 분당 DB 등록 셀과 완료 Kit",
                  description="셀 등록 기준 시각과 Kit 포장 완료 시각을 분 단위로 집계합니다. 현재 수집 경로에서 셀 등록 기준 시각은 전기검사 종료 시각입니다. 관측이 없는 분은 빈 구간입니다.")
-    trend.pop("transformations", None)
-    trend["fieldConfig"] = {"defaults": {"min": 0, "decimals": 0, "unit": "short",
-                                          "custom": {"drawStyle": "bars", "spanNulls": False}}, "overrides": []}
-    trend["options"]["legend"] = {"showLegend": True, "displayMode": "list", "placement": "bottom"}
     production[66] = grid({
         "id": 66, "title": "", "type": "text", "transparent": True,
         "options": {"mode": "markdown", "content":
                     "**상단은 회차 누계 · 아래 차트는 선택 기간**\n\n"
                     "차트에 데이터가 없으면 선택 회차와 오른쪽 위 조회 기간을 확인하세요."},
     }, 0, 4, 16, 2)
-    production[63] = grid(postgres(trend, PRODUCTION, "time_series"), 0, 6, 16, 8)
+    production[63] = grid(trend, 0, 6, 16, 8)
     production[64] = grid(table(64, "완료 Kit · 인계 현황",
         "회차 전체의 완료 Kit 기준입니다. 요청 없음과 출구 통과 후 확인 기록 없음을 구분합니다. 최대 200개.",
         DISPATCH), 0, 14, 24, 10)
@@ -395,7 +566,12 @@ def make_roles(base):
     adopt_source(trace, base[1], 29)
     adopt_source(trace, base[7], 22)
 
-    return overview, process, production, quality, trace
+    floor = grid(floor_panel(process), 0, 2, 24, 23)
+    process[49]["gridPos"]["w"] -= 1
+    process_stepper = stepper_panel(3, 23, 3, 1, 3)
+    process[process_stepper["id"]] = process_stepper
+    floor_stepper = stepper_panel(floor["id"], 17, 0, 7, 2)
+    return overview, {floor["id"]: floor, floor_stepper["id"]: floor_stepper}, process, production, quality, trace
 
 
 def main():
@@ -415,6 +591,10 @@ def main():
              "includeVars": True, "targetBlank": False}
             for target, name, _, _ in ROLES if target != role
         ]
+        if role != "main":
+            for panel in panels.values():
+                if panel["type"] == "stat" and panel["id"] not in {45, 47, 48, 67}:
+                    panel["options"]["colorMode"] = "none"
         (ROOT / f"{uid}.json").write_text(
             json.dumps(dashboard, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n",
         )
