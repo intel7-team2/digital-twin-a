@@ -86,6 +86,8 @@ class GradeRouter:
         self.rm_exits_seen = rework.exit_total if self.rm else 0
         self.rm_resets = getattr(rework, "resets", 0)
         self.rm_measured = self.rm_paired = self.rm_missing = self.rm_dropped = 0
+        self.rm_returning: OrderedDict[int, dict] = OrderedDict()
+        self.rm_return_evicted = 0
         self.events: deque[dict] = deque(maxlen=256)     # re-measurements for the collector (cell.test_end)
         # every hand-in to role2: (n, original ID, grade, grade was known, at) for the lane tracker
         self.route_total = 0
@@ -112,6 +114,7 @@ class GradeRouter:
         if rw.resets != self.rm_resets:        # operator reset: part IDs and the loop start over
             self.rm_resets = rw.resets
             self.rm_waiting.clear()
+            self.rm_returning.clear()
         if rm["seq"] in raw:
             seq = raw[rm["seq"]]
             # seq back to 0 = role2 cleared its D25xx block (line stop), not a measurement
@@ -128,6 +131,10 @@ class GradeRouter:
             if n <= self.rm_exits_seen:
                 continue
             self.rm_exits_seen = n
+            self.rm_returning[physical] = {"original": original, "physical": physical, "exit_at": snap.at}
+            if len(self.rm_returning) > self.capacity:
+                self.rm_returning.popitem(last=False)
+                self.rm_return_evicted += 1
             if not self.rm_waiting:
                 self.rm_missing += 1
                 log.warning("MC5 exit %s (original %s) without a re-measurement -> unknown grade", physical, original)
@@ -190,6 +197,7 @@ class GradeRouter:
         before, self.last_vision = self.last_vision, seen
         if before is None or not seen or seen == before:
             return
+        self.rm_returning.pop(seen, None)
         original = self._original(seen)
         grade = self.grades.pop(original, None)
         known = grade is not None
@@ -212,9 +220,12 @@ class GradeRouter:
             engine.write(str(self.strobe), [0], Priority.COMMAND, "link:grade_id").done.wait(2)
 
     def status(self) -> dict:
+        returning = self.rm_returning.copy()
         return {"grade_id": True, "pending": len(self.grades), "registered": self.registered,
                 "routed": self.routed, "unknown": self.unknown, "no_id": self.no_id, "id_held": self.id_held, "latch_missing": self.latch_missing,
                 "evicted": self.evicted, "last": self.last,
                 **({"remeasure": {"measured": self.rm_measured, "paired": self.rm_paired,
                                   "waiting": len(self.rm_waiting), "missing": self.rm_missing,
-                                  "dropped": self.rm_dropped}} if self.rm else {})}
+                                  "dropped": self.rm_dropped, "return_pending": len(returning),
+                                  "return_evicted": self.rm_return_evicted,
+                                  "oldest_returns": list(returning.values())[:8]}} if self.rm else {})}

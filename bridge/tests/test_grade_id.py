@@ -189,11 +189,14 @@ class RemeasureTest(unittest.TestCase):
         self.set(D2031=500)                 # MC5 entry vision
         self.measure(365, 20, 1)            # role2 ladder re-measures: A
         self.set(D2032=812)                 # MC5 exit, new part ID
+        self.assertEqual(self.r.status()["remeasure"]["oldest_returns"],
+                         [{"original": 500, "physical": 812, "exit_at": 0.0}])
         self.set(D2030=812)                 # back at role2 vision
         self.assertEqual(self.e.grades, [5, 1])
         self.assertEqual(list(self.r.events), [{"original": 500, "physical": 812, "attempt": 2,
                                                 "voltage": 365, "ir": 20, "grade": 1, "at": 0.0}])
         self.assertEqual(self.r.status()["remeasure"]["paired"], 1)
+        self.assertEqual(self.r.status()["remeasure"]["return_pending"], 0)
 
     def test_exit_without_measurement_stays_unknown(self):
         self.set(D2031=600)

@@ -19,7 +19,8 @@ Lane pick vision (`vision = "D2603"`, 12/7): an all-ID vision just before each p
 reads joins that lane's `seen` list; a release takes the oldest seen ID instead of the queue head. Sorted
 cells ahead of it in the queue never reached the pick point (the role2 pivot arm knocked them off the
 lane entry) and are dropped as `lost`, so they no longer shift every later cell's ID. With nothing seen
-(vision missed it) the queue head is used as before.
+(vision missed it) the queue head is used as before. If a skipped cell is later seen at packout,
+its loss is reconciled. A different actual lane is recorded on the packed event as `expected_lane`.
 
     [lanes]
     enabled = true
@@ -29,7 +30,7 @@ lane entry) and are dropped as `lost`, so they no longer shift every later cell'
 """
 from __future__ import annotations
 
-from collections import deque
+from collections import OrderedDict, deque
 import logging
 
 from .core import Link
@@ -39,6 +40,8 @@ log = logging.getLogger("bridge.lanes")
 
 
 class LaneTracker:
+    ROUTE_HISTORY_LIMIT = 512
+
     def __init__(self, cfg: dict, grades, rework=None):
         self.grades = grades
         self.rework = rework
@@ -58,8 +61,10 @@ class LaneTracker:
         self.resets = getattr(rework, "resets", 0)
         self.seen: dict[str, deque[int]] = {l["name"]: deque(maxlen=16) for l in self.lanes}
         self.last_seen: dict[str, int] = {}
+        self.skipped: OrderedDict[int, str] = OrderedDict()
+        self.non_packout: OrderedDict[int, str] = OrderedDict()
         self.events: deque[dict] = deque(maxlen=512)   # for the collector
-        self.sorted = self.ng = self.packed = self.missing = self.lost = self.by_vision = 0
+        self.sorted = self.ng = self.packed = self.missing = self.lost = self.by_vision = self.wrong_lane = 0
 
     def devices(self) -> set[Device]:
         return {l["placed"] for l in self.lanes} | {l["vision"] for l in self.lanes if l["vision"]}
@@ -73,11 +78,18 @@ class LaneTracker:
             for q in list(self.queues.values()) + list(self.seen.values()):
                 q.clear()
             self.last_seen.clear()
+            self.skipped.clear()
+            self.non_packout.clear()
         for n, original, grade, known, at in list(self.grades.routes):
             if n <= self.routes_seen:
                 continue
             self.routes_seen = n
             lane = self.by_grade.get(grade)
+            self.non_packout.pop(original, None)
+            if known and lane is None and grade in (self.ng_grade, 5):
+                self.non_packout[original] = "NG" if grade == self.ng_grade else "REWORK"
+                if len(self.non_packout) > self.ROUTE_HISTORY_LIMIT:
+                    self.non_packout.popitem(last=False)
             if lane is not None:
                 self.queues[lane["name"]].append(original)
                 self.sorted += 1
@@ -104,15 +116,29 @@ class LaneTracker:
             if self.prev.get(d) == 0 and now:
                 q = self.queues[name]
                 original = None
+                expected = None
                 if self.seen[name]:
                     original = self.seen[name].popleft()
                     self.by_vision += 1
+                    expected = self.skipped.pop(original, None)
+                    if expected is not None:
+                        self.lost -= 1
                     if original in q:
-                        while q[0] != original:   # sorted into this lane but never reached the pick point
+                        while q[0] != original:
                             gone = q.popleft()
+                            self.skipped[gone] = name
+                            if len(self.skipped) > self.ROUTE_HISTORY_LIMIT:
+                                self.skipped.popitem(last=False)
                             self.lost += 1
-                            log.warning("lane %s: cell %s never reached the pick point (knocked off?)", name, gone)
+                            log.warning("lane %s: cell %s was skipped by the pick vision", name, gone)
                         q.popleft()
+                    elif expected is None:
+                        for other, waiting in self.queues.items():
+                            if original in waiting:
+                                waiting.remove(original)
+                                expected = other
+                                break
+                        expected = expected or self.non_packout.pop(original, None)
                 elif q:
                     original = q.popleft()
                 if original is None:
@@ -122,12 +148,18 @@ class LaneTracker:
                     k = self.placed[lane["name"]]
                     self.placed[lane["name"]] = k + 1
                     self.packed += 1
+                    payload = {"lane": name, "pallet": f"{name}-{k // self.slots + 1}",
+                               "slot": k % self.slots + 1}
+                    if expected is not None and expected != name:
+                        self.wrong_lane += 1
+                        payload["expected_lane"] = expected
+                        log.warning("cell %s packed in lane %s after routing to %s", original, name, expected)
                     self.events.append({"event": "cell.packed", "station": "2A-BOX", "original": original,
-                                        "payload": {"lane": lane["name"], "pallet": f"{lane['name']}-{k // self.slots + 1}",
-                                                    "slot": k % self.slots + 1}, "at": snap.at})
+                                        "payload": payload, "at": snap.at})
             self.prev[d] = now
 
     def status(self) -> dict:
         return {"lanes": True, "sorted": self.sorted, "ng": self.ng, "packed": self.packed,
-                "missing": self.missing, "lost": self.lost, "by_vision": self.by_vision, "queued": {k: len(q) for k, q in self.queues.items()},
+                "missing": self.missing, "lost": self.lost, "by_vision": self.by_vision, "wrong_lane": self.wrong_lane,
+                "queued": {k: len(q) for k, q in self.queues.items()},
                 "placed": dict(self.placed)}

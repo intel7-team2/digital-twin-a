@@ -113,6 +113,36 @@ class LaneTest(unittest.TestCase):
         t.step(self.engine)
         self.assertEqual([e["original"] for e in t.events if e["event"] == "cell.packed"], [201])
 
+    def test_wrong_lane_vision_reconciles_the_expected_queue_and_loss(self):
+        for late_mismatch in (False, True):
+            with self.subTest(late_mismatch=late_mismatch):
+                self.setUp()
+                lanes = [dict(lane, vision=f"D{2603 + i}") for i, lane in enumerate(LANES["lanes"])]
+                self.t = LaneTracker({"lanes": lanes}, self.grades, self.rework)
+                self.route(201, 1)
+                self.route(202, 1)
+                raw = self.engine.snapshot.raw
+                for lane, original in ([("A", 202), ("C", 201)] if late_mismatch else [("C", 201), ("A", 202)]):
+                    vision, placed = ("D2603", "M2828") if lane == "A" else ("D2605", "M3056")
+                    raw[Device.parse(vision)] = original
+                    self.place(placed)
+                self.assertEqual((self.t.lost, self.t.wrong_lane, list(self.t.queues["A"])), (0, 1, []))
+                mismatch = next(e for e in self.t.events if e["event"] == "cell.packed" and e["original"] == 201)
+                self.assertEqual((mismatch["payload"]["expected_lane"], mismatch["payload"]["lane"]), ("A", "C"))
+
+    def test_ng_and_unretested_cells_are_unexpected_at_packout(self):
+        self.t = LaneTracker({"lanes": [dict(LANES["lanes"][2], vision="D2605")]}, self.grades, self.rework)
+        self.route(201, 9)
+        self.route(202, 5)
+        self.route(203, 5)
+        self.route(203, 3)  # cleared by a remeasure that passed into lane C
+        for original in (201, 202, 203):
+            self.engine.snapshot.raw[Device.parse("D2605")] = original
+            self.place("M3056")
+        packed = [e["payload"].get("expected_lane") for e in self.t.events if e["event"] == "cell.packed"]
+        self.assertEqual(packed, ["NG", "REWORK", None])
+        self.assertEqual(self.t.wrong_lane, 2)
+
     def test_offline_does_nothing(self):
         self.engine.snapshot.link = Link.OFFLINE
         self.route(1, 1)
