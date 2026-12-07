@@ -17,10 +17,10 @@ the queues (part IDs start again).
 
 Lane pick vision (`vision = "D2603"`, 12/7): an all-ID vision just before each pick clamp. Every new ID it
 reads joins that lane's `seen` list; a release takes the oldest seen ID instead of the queue head. Sorted
-cells ahead of it in the queue never reached the pick point (the role2 pivot arm knocked them off the
-lane entry) and are dropped as `lost`, so they no longer shift every later cell's ID. With nothing seen
-(vision missed it) the queue head is used as before. If a skipped cell is later seen at packout,
-its loss is reconciled. A different actual lane is recorded on the packed event as `expected_lane`.
+cells ahead of it in the queue were not seen at the pick point. They are counted as `lost` and recorded
+as `cell.pick_missed`, so they no longer shift every later cell's ID. With nothing seen, the queue head
+is used as before. If a skipped cell is later seen at packout, its packed event records the recovery.
+A different actual lane is recorded on that event as `expected_lane`.
 
     [lanes]
     enabled = true
@@ -117,11 +117,13 @@ class LaneTracker:
                 q = self.queues[name]
                 original = None
                 expected = None
+                recovered = False
                 if self.seen[name]:
                     original = self.seen[name].popleft()
                     self.by_vision += 1
                     expected = self.skipped.pop(original, None)
-                    if expected is not None:
+                    recovered = expected is not None
+                    if recovered:
                         self.lost -= 1
                     if original in q:
                         while q[0] != original:
@@ -131,6 +133,8 @@ class LaneTracker:
                                 self.skipped.popitem(last=False)
                             self.lost += 1
                             log.warning("lane %s: cell %s was skipped by the pick vision", name, gone)
+                            self.events.append({"event": "cell.pick_missed", "station": lane["station"],
+                                                "original": gone, "payload": {"lane": name}, "at": snap.at})
                         q.popleft()
                     elif expected is None:
                         for other, waiting in self.queues.items():
@@ -150,6 +154,8 @@ class LaneTracker:
                     self.packed += 1
                     payload = {"lane": name, "pallet": f"{name}-{k // self.slots + 1}",
                                "slot": k % self.slots + 1}
+                    if recovered:
+                        payload["recovered_pick_miss"] = True
                     if expected is not None and expected != name:
                         self.wrong_lane += 1
                         payload["expected_lane"] = expected

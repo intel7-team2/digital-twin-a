@@ -99,6 +99,9 @@ class LaneTest(unittest.TestCase):
         packed = [(e["original"], e["payload"]["slot"]) for e in t.events if e["event"] == "cell.packed"]
         self.assertEqual(packed, [(102, 1), (103, 2)])
         self.assertEqual((t.lost, t.by_vision, t.missing, list(t.queues["A"])), (1, 2, 0, []))
+        missed = [e for e in t.events if e["event"] == "cell.pick_missed"]
+        self.assertEqual(missed, [{"event": "cell.pick_missed", "station": "2A-LA", "original": 101,
+                                   "payload": {"lane": "A"}, "at": 1.0}])
 
     def test_vision_miss_falls_back_to_sort_order(self):
         t = LaneTracker({"enabled": True, "lanes": [dict(LANES["lanes"][0], vision="D2603")]}, self.grades,
@@ -129,6 +132,7 @@ class LaneTest(unittest.TestCase):
                 self.assertEqual((self.t.lost, self.t.wrong_lane, list(self.t.queues["A"])), (0, 1, []))
                 mismatch = next(e for e in self.t.events if e["event"] == "cell.packed" and e["original"] == 201)
                 self.assertEqual((mismatch["payload"]["expected_lane"], mismatch["payload"]["lane"]), ("A", "C"))
+                self.assertEqual(mismatch["payload"].get("recovered_pick_miss", False), late_mismatch)
 
     def test_ng_and_unretested_cells_are_unexpected_at_packout(self):
         self.t = LaneTracker({"lanes": [dict(LANES["lanes"][2], vision="D2605")]}, self.grades, self.rework)

@@ -250,14 +250,17 @@ class CollectorTest(unittest.TestCase):
         now = time.time()
         lanes.events.extend([
             {"event": "cell.sorted", "station": "2A-LA", "original": 101, "payload": {"lane": "A", "grade": 1}, "at": now},
+            {"event": "cell.pick_missed", "station": "2A-LA", "original": 101, "payload": {"lane": "A"}, "at": now},
             {"event": "cell.packed", "station": "2A-BOX", "original": 101,
-             "payload": {"lane": "A", "pallet": "A-1", "slot": 1}, "at": now},
+             "payload": {"lane": "A", "pallet": "A-1", "slot": 1, "recovered_pick_miss": True}, "at": now},
             {"event": "cell.sorted", "station": "2A-RJ2", "original": 102, "payload": {"grade": 9}, "at": now}])
-        evs = self.sent(3)
+        evs = self.sent(4)
         self.assertEqual([(e["event_type"], e["station_code"], e["entity_id"]) for e in evs],
-                         [("cell.sorted", "2A-LA", "R0001-000101"), ("cell.packed", "2A-BOX", "R0001-000101"),
+                         [("cell.sorted", "2A-LA", "R0001-000101"), ("cell.pick_missed", "2A-LA", "R0001-000101"),
+                          ("cell.packed", "2A-BOX", "R0001-000101"),
                           ("cell.sorted", "2A-RJ2", "R0001-000102")])
-        self.assertEqual((evs[1]["payload"]["pallet"], evs[1]["payload"]["slot"]), ("A-1", 1))
+        self.assertEqual((evs[2]["payload"]["pallet"], evs[2]["payload"]["slot"]), ("A-1", 1))
+        self.assertTrue(evs[2]["payload"]["recovered_pick_miss"])
         col.stop()
 
     def test_cell_id_read_as_zero_at_the_edge_uses_the_last_unused_id(self):
