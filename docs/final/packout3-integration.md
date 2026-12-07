@@ -9,6 +9,8 @@
 
 GXW를 더블클릭할 때 GX Works2가 종료되면 이미 열린 GX Works2에서 Project → Open으로 통합 프로젝트를 연다. `.factoryio` 파일 연결이 없는 PC에서는 `\` 키로 Factory I/O 콘솔을 열고 `scene.load_from_path(r"D:\se4nchoi\digital-twin-a\factoryio\scenes\line_2a_packout3.factoryio")`를 실행한다. F4 → Configuration에서 디지털 출력 **131**, 숫자 입력 **19**를 확인하면 이전 씬과 구별할 수 있다. [Factory I/O 콘솔 문서](https://docs.factoryio.com/manual/console/)
 
+▶(Play)가 눌리지 않거나 원격 조작 중이면 같은 콘솔에서 `scene.start_in_run_mode = True`를 입력한 뒤 `scene.load_from_path(...)`로 씬을 다시 열면 바로 실행 모드로 열린다. 콘솔 입력은 한 줄씩 Enter로 실행한다.
+
 | 항목 | 통합본에서 쓰는 설정 |
 |---|---|
 | 포장 레인 A/B/C | pil2ya의 L1/L2/L3. 공통 브리지가 레인별 XYZ 피드백, READY/ARM, Grab 응답 후 50 ms 대기를 처리한다. 포장 단독 GUI는 별도 시연에 사용한다. |
