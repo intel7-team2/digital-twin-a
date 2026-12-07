@@ -1,6 +1,8 @@
 # Cellect 2A GP-Pro EX 가져오기용 화면
 
-[작화 설계](../gp-pro-ex-screen-plan.md)의 Base Screen 8개를 **임시 800×480 PNG**로 그렸다. 각 PNG는 GP-Pro EX에 가져오기 위한 배경 원본이다. 운전 값과 메뉴 글자는 이미지에 표시된 자리이며, 버튼 동작과 표시기 데이터는 프로젝트 안에서 연결한다. 사진 속 글자가 프로젝트에서 편집 가능한 문자 객체로 변환되지는 않는다.
+[작화 설계](../gp-pro-ex-screen-plan.md)의 Base Screen 8개를 **임시 800×480 PNG**로 그렸다. 각 PNG는 GP-Pro EX에 가져오기 위한 배경 원본이다. PNG에는 칸·라벨·단위만 있고 값 자리는 비어 있다. 값·상태·`미수집` 같은 표시는 그 자리에 GP-Pro EX 표시기를 올려 보여 준다 (배경 글자와 겹치지 않게). 버튼 동작과 표시기 데이터는 프로젝트 안에서 연결한다. 사진 속 글자가 프로젝트에서 편집 가능한 문자 객체로 변환되지는 않는다.
+
+색은 고성능 HMI 방식: 바탕·칸은 회색, 색은 알람·이상에만 쓴다 (STOP 테두리만 빨강). 기준은 [HMI UI 검토](../ux-review.md) §4.
 
 | 화면 | PNG | PC/AT Base 번호 |
 | --- | --- | --- |
@@ -13,12 +15,25 @@
 | 알람 | [B500.png](B500.png) | 7 |
 | 판정 기준 조회 | [B510.png](B510.png) | 8 |
 
+| 창 (Window Screen) | PNG | 크기 · 위치 | 열리는 때 |
+| --- | --- | --- | --- |
+| W900 비상정지 | [W900.png](W900.png) | 800×480 · (0, 0) | `estop_observed` = 1이면 어느 화면이든. 닫기 버튼 없음, 비상정지 해제 + RESET 성공 시 닫힘 |
+| W910 확인 | [W910.png](W910.png) | 480×300 · (160, 90) | START · RESET 누를 때. 조건 5줄 ✓/✗, 모두 ✓일 때만 확인 활성 |
+
 ## 작화에 가져오기
 
 1. GP-Pro EX에서 대상 표시기 모델과 해상도를 확인한다. Base Screen 번호는 위 표에 맞춰 만든다.
-2. 화면 목록에서 대상 Base Screen의 **Change Attributes → Background Image → Browse**로 PNG를 지정한다. 기존 화면 전환 스위치가 있으면 터치 위치를 유지한다. 800×480 원본 기준 하단 메뉴는 x=18, 172, 326, 480, 634에서 시작하며, y=433, 폭 148, 높이 34다. [Pro-face 화면 속성 안내](https://www.proface.com/data/manual/gpproex/v4_0/refer/mergedProjects/draw/starttoquit_pr_screenproperties.htm)
-3. B200의 T1~T4·RT 카드에는 B210 상세 이동을 연결한다. B500의 판정 기준에는 B510 이동을 연결한다. 값 영역 위에 승인된 태그를 사용하는 표시기를 추가한다. START·STOP·RESET은 이번 오프라인 작화에서 작동을 배정하지 않는다.
-4. 화면 전환과 터치 위치는 GP-Pro EX 자체 시뮬레이션에서 확인한다.
+2. 화면 목록에서 대상 Base Screen의 **Change Attributes → Background Image → Browse**로 PNG를 지정한다. [Pro-face 화면 속성 안내](https://www.proface.com/data/manual/gpproex/v4_0/refer/mergedProjects/draw/starttoquit_pr_screenproperties.htm)
+3. 부품은 [`layout.csv`](layout.csv)의 좌표(800×480 기준)에 놓는다. 렌더 스크립트가 PNG와 함께 만든다.
+   - `value` → Numeric/Text Display. `font_px` 글자 크기, 값은 왼쪽 정렬, 단위가 그려진 오른쪽 끝은 비워 둔다.
+   - `lamp` → 상태 램프(칸 전체를 상태색으로). 정상은 회색, 이상만 우선순위색 + 모양.
+   - `switch` → 화면 전환·명령 스위치. `note`에 이동할 화면(`→ B210`)이나 동작이 있다.
+   - `alarm_banner`(모든 화면) · `alarm_list`(B500) → GP-Pro EX 알람 배너 · 알람 표시기.
+   - `symbol`은 [io-map.csv](io-map.csv) 이름. 비어 있으면 아직 할당표에 없는 값이다.
+4. 공통 틀 (모든 화면 같은 자리): 상태 줄 0–36 · 알람 배너 36–80 (부저 정지 · 알람 확인) · 본문 88–396 · 메뉴 5개(108×60) · RESET · STOP 404–476. 상세 화면(B210 · B220 · B510)은 본문 왼쪽 위 `←` 버튼으로 돌아가고, 하단 메뉴는 부모 탭(설비 · 알람)을 강조한다. START·STOP·RESET은 이번 오프라인 작화에서 작동을 배정하지 않는다.
+
+**12/1 배치 변경:** 위 공통 틀로 칸 위치가 바뀌어, `Cellect-2A-PCAT.prxe`에 이미 놓인 Footer 1 메뉴 스위치, 메인 T1–T4 카드 스위치, 검사기 상세 `← 메인 운전` 스위치, 메인 숫자 표시기 4개(`DD_0000`~`DD_0003`)는 `layout.csv` 좌표로 다시 놓아야 한다.
+5. 화면 전환과 터치 위치는 GP-Pro EX 자체 시뮬레이션에서 확인한다.
 
 ## 크기 변경
 
