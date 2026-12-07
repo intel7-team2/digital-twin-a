@@ -2353,7 +2353,7 @@
   </Object>
   <Object Locked="False" GroupKey="00000000-0000-0000-0000-000000000000">
     <Proxy PrefabName="VisionSensor" Key="1955665d-d985-48f4-9e75-f633f327c83f">
-      <Position X="134" Y="17" Z="214" />
+      <Position X="135" Y="17" Z="214" />
       <Rotation X="0" Y="0.7071068" Z="0" W="0.7071068" />
       <FineRotation>0</FineRotation>
       <FinePosition>0</FinePosition>
@@ -2425,7 +2425,7 @@
   </Object>
   <Object Locked="False" GroupKey="00000000-0000-0000-0000-000000000000">
     <Proxy PrefabName="Bracket" Key="ea7d96ef-6915-4604-8776-6cf40c2fc30c">
-      <Position X="135" Y="12" Z="214" />
+      <Position X="136" Y="12" Z="214" />
       <Rotation X="0" Y="-0.7071068" Z="0" W="0.7071068" />
       <FineRotation>0</FineRotation>
       <FinePosition>0</FinePosition>
@@ -2449,7 +2449,7 @@
   </Object>
   <Object Locked="False" GroupKey="00000000-0000-0000-0000-000000000000">
     <Proxy PrefabName="MetalCorner" Key="9488d865-7e8d-47db-b39d-f2d0ee0b0ef8">
-      <Position X="135" Y="7" Z="210" />
+      <Position X="136" Y="7" Z="210" />
       <Rotation X="0" Y="-0.7071068" Z="0" W="-0.7071068" />
       <FineRotation>0</FineRotation>
       <FinePosition>0</FinePosition>
@@ -2461,7 +2461,7 @@
   </Object>
   <Object Locked="False" GroupKey="00000000-0000-0000-0000-000000000000">
     <Proxy PrefabName="MetalCorner" Key="7f5c7d35-cdbf-431b-8a88-504a3bbb282f">
-      <Position X="135" Y="7" Z="218" />
+      <Position X="136" Y="7" Z="218" />
       <Rotation X="0" Y="0.7071068" Z="0" W="-0.7071068" />
       <FineRotation>0</FineRotation>
       <FinePosition>0</FinePosition>
