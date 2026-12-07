@@ -148,8 +148,10 @@ class ReworkTracker:
                     self._set(4, len(self.queue))
             if exit_id > 0 and exit_id != before[1] and not self.blocked:
                 if not self.queue:
+                    # A part leaving MC5 that never passed the entry while we watched (scene start puts
+                    # parts there, or it entered before a reset). With an empty queue it cannot shift
+                    # any other cell's mapping, so count it and keep tracking; it gets no identity.
                     self.unmatched += 1
-                    self.blocked = "UNMATCHED_EXIT_RESET_REQUIRED"
                 else:
                     original = self.queue.popleft()
                     attempt = self.attempts.get(original, 0) + 1

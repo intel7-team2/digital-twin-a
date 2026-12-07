@@ -59,14 +59,13 @@ class ReworkTest(unittest.TestCase):
         self.assertEqual(self.result(), [10, 10, 20, 1, 0])
 
     def test_unmatched_exit_never_fabricates_identity(self):
-        self.scan(exit_id=500)
-        self.assertEqual(self.tracker.blocked, "UNMATCHED_EXIT_RESET_REQUIRED")
-        self.assertEqual(self.engine.writes, [])
-        self.scan(entry=10)
-        self.assertFalse(self.tracker.queue)
-        self.scan(reset=1)
+        self.scan(exit_id=500)              # e.g. a part the scene start put at the MC5 exit
         self.assertIsNone(self.tracker.blocked)
-        self.assertEqual(self.result(), [0]*5)
+        self.assertEqual((self.tracker.unmatched, self.tracker.identities), (1, {}))
+        self.assertEqual(self.engine.writes, [])
+        self.scan(entry=10)                 # tracking goes on for the next cell
+        self.scan(exit_id=600)
+        self.assertEqual(self.tracker.identities, {600: 10})
 
     def test_link_loss_requires_explicit_reset(self):
         self.scan(entry=12)
