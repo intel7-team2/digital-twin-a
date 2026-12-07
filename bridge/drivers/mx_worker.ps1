@@ -45,6 +45,8 @@ public static class Mx {
     public static void WriteRandom(string devs, int[] v) { Check(mx.WriteDeviceRandom(devs, v.Length, ref v[0]), "WriteRandom"); }
     public static void Write(string dev, int[] v) { Check(mx.WriteDeviceBlock(dev, v.Length, ref v[0]), "Write " + dev); }
     public static void Set(string dev, int v) { Check(mx.SetDevice(dev, v), "Set " + dev); }
+    // 0 RUN, 1 STOP, 2 PAUSE (remote operation). STOP then RUN re-runs the first-scan (SM402) initialisation.
+    public static void CpuStatus(int op) { Check(mx.SetCpuStatus(op), "SetCpuStatus " + op); }
     public static void Close() { if (mx != null) mx.Close(); }
     static void Check(int rc, string what) { if (rc != 0) throw new Exception(String.Format("{0}: MX return 0x{1:X8}", what, rc)); }
 
@@ -106,6 +108,8 @@ public static class Mx {
                 $devs = @($r.devs); $vals = @($r.v)
                 for ($i = 0; $i -lt $devs.Length; $i++) { [Mx]::Set([string]$devs[$i], [int]$vals[$i]) }
                 Reply @{ok=$true}
+            } elseif ($r.op -eq 'cpu') {
+                [Mx]::CpuStatus([int]$r.v); Reply @{ok=$true}
             } else { Reply @{ok=$false; error="unknown op $($r.op)"} }
         } catch { Reply @{ok=$false; error=$_.Exception.Message} }
     }

@@ -134,6 +134,10 @@ class MxDriver:
         else:
             self._exchange({"op": "write", "dev": str(Device(bank, start)), "v": [int(v) for v in values]})
 
+    def set_cpu_status(self, op: int) -> None:
+        """Remote operation: 0 RUN, 1 STOP, 2 PAUSE."""
+        self._exchange({"op": "cpu", "v": int(op)})
+
     def close(self) -> None:
         p, self.proc = self.proc, None
         if p is None:

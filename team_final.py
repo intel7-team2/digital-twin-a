@@ -59,6 +59,27 @@ def open_projects(projects, split):
     return True
 
 
+def restart_plcs(config):
+    """STOP then RUN every simulator the profile uses. The packout robot steps and pallet counters are
+    cleared only on the first scan (SM402), so a run stopped mid-cycle leaves a lane waiting for a cell
+    the scene reload removed; the line RESET does not clear them."""
+    from bridge.drivers.mx import MxDriver
+    plc = config["plc"]
+    routes = plc["route"] if plc["backend"] == "multi" else [{"mx": plc["mx"]}]
+    for route in routes:
+        mx = route["mx"]
+        driver = MxDriver(target=mx.get("target", "simulator2"), cpu=mx.get("cpu", "Q03UDE"),
+                          simulator=mx.get("simulator", 0), timeout_s=float(mx.get("timeout_s", 3.0)))
+        try:
+            driver.set_cpu_status(1)
+            time.sleep(1.0)
+            driver.set_cpu_status(0)
+            time.sleep(1.0)
+        finally:
+            driver.close()
+        print(f"GX Simulator2 {mx.get('simulator', 1)}: STOP → RUN (첫 스캔 초기화)", flush=True)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group()
@@ -66,6 +87,8 @@ def main():
     mode.add_argument("--bridge-only", action="store_true", help="GX와 Factory I/O를 이미 열어 둔 경우")
     parser.add_argument("--split", action="store_true", help="기존 A/B/C 분리 시운전 프로필")
     parser.add_argument("--db", action="store_true", help="팀 API에 demo 회차를 기록")
+    parser.add_argument("--fresh", action="store_true",
+                        help="시작 전에 GX Simulator2를 STOP→RUN 해 래더 첫 스캔 초기화(로봇 단계·카운터)를 다시 실행")
     args = parser.parse_args()
 
     os.chdir(ROOT)
@@ -83,6 +106,17 @@ def main():
         return 0
 
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(levelname)s %(message)s")
+    state = ROOT / config.get("rework", {}).get("state_path", "") if config.get("rework", {}).get("state_path") else None
+    if args.fresh:
+        restart_plcs(config)
+        if state and state.exists():
+            # the PLC and scene start over, so MC5 identities from the last run no longer apply; a restored
+            # state would block rework tracking and every measurement would be recorded without a cell ID
+            state.unlink()
+            print("재측정 추적 상태 초기화 (이전 run 기록 삭제)", flush=True)
+    elif state and state.exists():
+        print("주의: 이전 run의 재측정 추적 상태를 복원합니다. 라인 시작 전에 STOP → RESET → START를 한 번 하거나 "
+              "--fresh로 다시 시작하세요. 그대로 시작하면 측정 기록에 셀 ID가 빠집니다.", flush=True)
     print("팀 DB demo 기록 켜짐." if args.db else "로컬 시험 모드. 팀 DB 기록 꺼짐.", flush=True)
     bridge = Bridge(config)
     bridge.start()
