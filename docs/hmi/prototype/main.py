@@ -5,25 +5,24 @@ from tkinter import ttk
 
 from model import (
     CONTROL_ACTIONS, CONTROL_REASON, METRICS, PRACTICE_SCENARIOS, SCENARIOS, STATIONS,
-    OperationPractice, Quality, State, sample,
+    KST, OperationPractice, Quality, State, sample,
 )
 
 
-BG = "#0b1421"
-PANEL = "#111e30"
-MAP_BG = "#0d1828"
-BORDER = "#263955"
-TEXT = "#eff5ff"
-MUTED = "#a6b7ce"
-CYAN = "#66d8ee"
-AMBER = "#f7c875"
-VIOLET = "#c8adff"
-RED = "#ff8c97"
+BG = "#E0E3E5"
+PANEL = "#F4F5F6"
+MAP_BG = "#E8EBED"
+BORDER = "#899399"
+TEXT = "#18242B"
+MUTED = "#48565E"
+AMBER = "#805200"
+RED = "#A1222D"
+ALARM_BACKGROUNDS = {RED: "#F8E4E5", AMBER: "#F6EBD5"}
 STATE_COLORS = {
-    State.IDLE: "#8de0b4", State.BUSY: CYAN, State.BLOCKED: AMBER,
+    State.IDLE: MUTED, State.BUSY: TEXT, State.BLOCKED: AMBER,
     State.STARVED: AMBER, State.STOPPED: MUTED, State.FAULT: RED,
 }
-QUALITY_COLORS = {Quality.GOOD: CYAN, Quality.MISSING: MUTED, Quality.STALE: AMBER, Quality.OFFLINE: VIOLET}
+QUALITY_COLORS = {Quality.GOOD: TEXT, Quality.MISSING: MUTED, Quality.STALE: AMBER, Quality.OFFLINE: RED}
 
 NODES = {
     "IN": (57, 128), "VIS1": (176, 128), "VIS2": (294, 128), "RJ1": (294, 257),
@@ -54,16 +53,18 @@ class OperationView:
         self.root.title("Cellect 2A | 메인 운전 시제품")
         self.root.configure(bg=BG)
         self.root.geometry("1440x840")
-        self.root.minsize(1040, 710)
+        self.root.minsize(1040, 800)
         self.snapshot = sample("missing")
         self.practice = None
         self.selected = "T1"
+        self.control_buttons = {}
         self.configure_styles()
         self.build_header()
         self.build_status()
         self.build_alarm_lamps()
-        self.build_operation()
+        self.build_footer()
         self.build_metrics()
+        self.build_operation()
         self.build_tester_page()
         self.show_scenario("missing")
 
@@ -74,28 +75,35 @@ class OperationView:
                         fieldbackground=MAP_BG, foreground=TEXT, arrowcolor=TEXT, background=PANEL, bordercolor=BORDER)
         style.map("Hmi.TCombobox", foreground=[("readonly", TEXT)], fieldbackground=[("readonly", MAP_BG)],
                   selectbackground=[("readonly", MAP_BG)], selectforeground=[("readonly", TEXT)])
-        style.configure("Locked.TButton", font=("Segoe UI", 10, "bold"), padding=(7, 8), borderwidth=1)
-        style.map("Locked.TButton", background=[("disabled", "#182437")], foreground=[("disabled", "#9caec7")],
-                  bordercolor=[("disabled", BORDER)])
+        style.configure("Locked.TButton", font=("Segoe UI", 10, "bold"), padding=(7, 8), borderwidth=1,
+                        background="#E3E7E9", foreground=TEXT, bordercolor=BORDER)
+        style.map("Locked.TButton", background=[("active", "#CCD4D8"), ("disabled", MAP_BG)],
+                  foreground=[("disabled", MUTED)])
+        style.configure("Stop.TButton", font=("Segoe UI", 12, "bold"), padding=(16, 17),
+                        foreground="#FFFFFF", background="#AA2531", bordercolor="#7D1922", borderwidth=2)
+        style.map("Stop.TButton", background=[("disabled", MAP_BG), ("active", "#85202A")],
+                  foreground=[("disabled", MUTED)], bordercolor=[("disabled", BORDER)])
         self.root.option_add("*TCombobox*Listbox.background", PANEL)
         self.root.option_add("*TCombobox*Listbox.foreground", TEXT)
-        self.root.option_add("*TCombobox*Listbox.selectBackground", "#274562")
+        self.root.option_add("*TCombobox*Listbox.selectBackground", "#CCD4D8")
+        self.root.option_add("*TCombobox*Listbox.selectForeground", TEXT)
 
     def build_header(self):
         header = tk.Frame(self.root, bg=BG)
         header.pack(fill="x", padx=22, pady=(17, 11))
         title = tk.Frame(header, bg=BG)
         title.pack(side="left")
-        label(title, "CELLECT / 2A", size=10, color=CYAN, bold=True).pack(anchor="w")
-        label(title, "메인 운전", size=23, bold=True).pack(anchor="w")
+        label(title, "CELLECT / 2A", size=10, color=MUTED, bold=True).pack(anchor="w")
+        self.page_title = label(title, "메인 운전", size=23, bold=True)
+        self.page_title.pack(anchor="w")
         chooser = tk.Frame(header, bg=BG)
         chooser.pack(side="right")
-        label(chooser, "테스트 입력 · 외부 연결 없음", color=AMBER, bold=True).pack(anchor="e", pady=(0, 5))
+        label(chooser, "테스트 입력 · 외부 연결 없음", color=MUTED, bold=True).pack(anchor="e", pady=(0, 5))
         scenario_row = tk.Frame(chooser, bg=BG)
         scenario_row.pack(anchor="e")
         label(scenario_row, "시나리오", color=MUTED).pack(side="left", padx=(0, 9))
         self.scenario_input = ttk.Combobox(scenario_row, values=tuple(VIEW_SCENARIOS.values()), state="readonly",
-                                           width=22, style="Hmi.TCombobox")
+                                           width=32, style="Hmi.TCombobox")
         self.scenario_input.pack(side="left")
         self.scenario_input.bind("<<ComboboxSelected>>", self.on_scenario)
 
@@ -111,25 +119,25 @@ class OperationView:
             block.grid(row=0, column=i, sticky="nsew", padx=(0 if i == 0 else 5, 0 if i == 3 else 5))
             row.columnconfigure(i, weight=1, uniform="status")
             label(block, title, color=MUTED).pack(fill="x", padx=12, pady=(9, 0))
-            value = label(block, size=16, bold=True)
+            value = label(block, size=23 if key == "line" else 16, bold=True)
             value.pack(fill="x", padx=12, pady=(1, 8))
             self.status_fields[key] = value
 
     def build_alarm_lamps(self):
         self.alarm_banner = card(self.root)
         self.alarm_banner.pack(fill="x", padx=22, pady=(0, 10))
-        body = tk.Frame(self.alarm_banner, bg=PANEL)
-        body.pack(side="left", fill="x", expand=True, padx=(12, 4), pady=5)
-        self.alarm_headline = label(body, size=12, bold=True, wraplength=640)
-        self.alarm_headline.pack(fill="x")
+        self.alarm_body = tk.Frame(self.alarm_banner, bg=PANEL)
+        self.alarm_body.pack(side="left", fill="x", expand=True, padx=(12, 4), pady=5)
+        self.alarm_headline = label(self.alarm_body, size=12, bold=True, wraplength=640)
+        self.alarm_headline.grid(row=0, column=0, columnspan=3, sticky="w")
         self.alarm_detail_button = ttk.Button(self.alarm_banner, text="이상 설비 보기", command=self.show_fault_station)
         self.alarm_detail_button.pack(side="right", padx=(4, 12), pady=7)
-        row = tk.Frame(body, bg=PANEL)
-        row.pack(fill="x")
         self.alarm_lamps = {}
-        for key, title, color in (("red", "위험", RED), ("amber", "주의", AMBER), ("green", "운전", "#8de0b4")):
-            field = label(row, size=9)
-            field.pack(side="left", padx=(0, 18))
+        for column, (key, title, color) in enumerate((
+            ("red", "위험", RED), ("amber", "주의", AMBER), ("green", "운전", "#28614A"),
+        )):
+            field = label(self.alarm_body, size=9)
+            field.grid(row=1, column=column, sticky="w", padx=(0, 18))
             self.alarm_lamps[key] = (field, title, color)
 
     def show_fault_station(self):
@@ -161,8 +169,10 @@ class OperationView:
             headline, color = "주의 램프 점등 · 발생 위치 미수집", AMBER
         else:
             headline, color = "위험·주의 램프 소등", MUTED
-        self.alarm_headline.configure(text=headline, fg=color)
-        self.alarm_banner.configure(highlightbackground=color)
+        background = ALARM_BACKGROUNDS.get(color, PANEL)
+        self.alarm_headline.configure(text=headline, fg=color, bg=background)
+        self.alarm_body.configure(bg=background)
+        self.alarm_banner.configure(bg=background, highlightbackground=color)
         self.alarm_detail_button.configure(state="normal" if has_station else "disabled")
 
     def build_operation(self):
@@ -182,17 +192,16 @@ class OperationView:
         side = card(row)
         side.grid(row=0, column=1, sticky="nsew")
         label(side, "운전 조작", size=14, bold=True).pack(fill="x", padx=14, pady=(10, 4))
-        self.control_buttons = {}
         control_row = tk.Frame(side, bg=PANEL)
         control_row.pack(fill="x", padx=12, pady=(0, 8))
         for action in CONTROL_ACTIONS:
+            if action == "STOP":
+                continue
             button = ttk.Button(control_row, text=action, width=7, style="Locked.TButton", state="disabled",
                                 command=lambda selected=action: self.on_control(selected))
             button.pack(side="left", padx=2)
             self.control_buttons[action] = button
-        self.control_status = label(side, size=9, color=AMBER, wraplength=230)
-        self.control_status.pack(fill="x", padx=14)
-        label(side, "비상정지 관측: 미수집", color=MUTED).pack(fill="x", padx=14, pady=(3, 8))
+        label(side, "비상정지 관측 · 미수집", color=MUTED).pack(fill="x", padx=14, pady=(3, 8))
         tk.Frame(side, bg=BORDER, height=1).pack(fill="x", padx=14, pady=(0, 8))
         label(side, "선택 공정", size=12, bold=True).pack(fill="x", padx=14)
         self.station_input = ttk.Combobox(side, values=tuple(f"2A-{code}" for code in STATIONS), state="readonly",
@@ -208,15 +217,14 @@ class OperationView:
 
     def build_metrics(self):
         metrics = card(self.root)
-        self.metrics = metrics
-        metrics.pack(fill="x", padx=22, pady=(12, 16))
+        metrics.pack(side="bottom", fill="x", padx=22, pady=(12, 16))
         self.metric_fields = []
         for i, (title, unit) in enumerate(METRICS):
             block = tk.Frame(metrics, bg=PANEL)
             block.grid(row=0, column=i, sticky="nsew", padx=12, pady=(8, 6))
             metrics.columnconfigure(i, weight=1, uniform="metrics")
             label(block, f"{title} · {unit}", color=MUTED).pack(fill="x")
-            value = label(block, size=16, bold=True)
+            value = label(block, size=22, bold=True)
             value.pack(fill="x")
             self.metric_fields.append(value)
         self.handoff_label = label(metrics, color=MUTED, size=9)
@@ -225,7 +233,7 @@ class OperationView:
     def build_tester_page(self):
         self.tester_page = card(self.root)
         nav = tk.Frame(self.tester_page, bg=PANEL)
-        nav.pack(fill="x", padx=16, pady=12)
+        nav.pack(fill="x", padx=16, pady=8)
         ttk.Button(nav, text="← 메인 운전", command=self.show_operation_page).pack(side="left", padx=(0, 10))
         for code in INSPECTION_STATIONS:
             ttk.Button(nav, text=code, command=lambda selected=code: self.select_station(selected)).pack(side="left", padx=2)
@@ -235,16 +243,38 @@ class OperationView:
         self.tester_state.pack(fill="x", padx=16, pady=(0, 6))
         self.tester_note = label(self.tester_page, color=MUTED)
         self.tester_note.pack(fill="x", padx=16, pady=(0, 8))
-        label(self.tester_page, "Cell ID —    OCV — V    IR — mΩ    판정 미수집", color=MUTED).pack(fill="x", padx=16)
+        readings = tk.Frame(self.tester_page, bg=PANEL)
+        readings.pack(fill="x", padx=16, pady=6)
+        for column, (title, value) in enumerate((
+            ("Cell ID", "미수집"), ("OCV · V", "미수집"),
+            ("IR · mΩ", "미수집"), ("판정", "미수집"),
+        )):
+            readings.columnconfigure(column, weight=1, uniform="readings")
+            tile = card(readings)
+            tile.grid(row=0, column=column, sticky="nsew", padx=4)
+            label(tile, title, color=MUTED).pack(fill="x", padx=10, pady=(8, 0))
+            label(tile, value, size=16, bold=True).pack(fill="x", padx=10, pady=(0, 8))
+
+    def build_footer(self):
+        footer = tk.Frame(self.root, bg=BG)
+        footer.pack(side="bottom", fill="x", padx=22, pady=(0, 12))
+        self.footer_status = label(footer, color=MUTED, wraplength=650)
+        self.footer_status.pack(side="left", fill="x", expand=True, padx=(0, 12))
+        button = ttk.Button(footer, text="■ STOP", width=11, style="Stop.TButton", state="disabled",
+                            command=lambda: self.on_control("STOP"))
+        button.pack(side="right")
+        self.control_buttons["STOP"] = button
 
     def show_tester_page(self):
         if self.selected in INSPECTION_STATIONS:
+            self.page_title.configure(text="검사기 상세")
             self.operation_row.pack_forget()
-            self.tester_page.pack(fill="both", expand=True, padx=22, before=self.metrics)
+            self.tester_page.pack(fill="both", expand=True, padx=22)
 
     def show_operation_page(self):
+        self.page_title.configure(text="메인 운전")
         self.tester_page.pack_forget()
-        self.operation_row.pack(fill="both", expand=True, padx=22, before=self.metrics)
+        self.operation_row.pack(fill="both", expand=True, padx=22)
 
     def on_scenario(self, _event):
         index = self.scenario_input.current()
@@ -274,14 +304,15 @@ class OperationView:
         if view.run_id and view.quality is not Quality.GOOD:
             run_text += " · 마지막"
         self.status_fields["run"].configure(text=run_text)
-        observed = view.observed_at.strftime("%H:%M:%S") if view.observed_at else "미수집"
+        observed = view.observed_at.astimezone(KST).strftime("%H:%M:%S") if view.observed_at else "미수집"
         self.status_fields["observed"].configure(text=observed)
         unavailable = "미수집" if view.quality is Quality.GOOD else view.quality.value
         self.render_alarm_banner()
         for key, (field, title, color) in self.alarm_lamps.items():
             active = getattr(view.alarm_lamps, key, None)
             state = unavailable if active is None else "점등" if active else "소등"
-            field.configure(text=f"{'●' if active else '○'} {title} · {state}", fg=color if active else MUTED)
+            field.configure(text=f"{'●' if active else '○'} {title} · {state}",
+                            fg=color if active else MUTED, bg=self.alarm_body.cget("bg"))
         for i, field in enumerate(self.metric_fields):
             value = view.display_count(i)
             field.configure(text=value if value != "—" else f"— {unavailable}", fg=TEXT if value != "—" else MUTED)
@@ -296,7 +327,7 @@ class OperationView:
             if result:
                 outcome = "확인" if result.applied else "거절"
                 status += f"\n{result.action} 요청 · {outcome}\n{result.reason}"
-        self.control_status.configure(text=status)
+        self.footer_status.configure(text=status.replace("\n", " · "))
         self.select_station((view.fault_station if select_fault else None) or self.selected)
 
     def state_color(self, station=None):
@@ -340,7 +371,7 @@ class OperationView:
             return [value * scale + (left if i % 2 == 0 else top) for i, value in enumerate(coords)]
 
         def arrow(*coords, branch=False):
-            canvas.create_line(*scaled(coords), fill="#536480" if branch else "#436783",
+            canvas.create_line(*scaled(coords), fill="#657179" if branch else "#516168",
                                width=max(1, 2 * scale), arrow="last", dash=(4, 3) if branch else ())
 
         for edge in EDGES:
@@ -363,10 +394,10 @@ class OperationView:
 
         for code, (x, y) in NODES.items():
             tag = f"station-{code}"
-            accent = self.state_color(code)
+            accent = self.state_color(code) if self.snapshot.quality is Quality.GOOD else MUTED
             chosen = code == self.selected
-            border = CYAN if chosen else BORDER
-            fill = "#1a3046" if chosen else "#142237"
+            border = accent if accent in ALARM_BACKGROUNDS else TEXT if chosen else BORDER
+            fill = ALARM_BACKGROUNDS.get(accent, "#D9E0E3" if chosen else PANEL)
             canvas.create_rectangle(*scaled((x - 48, y - 24, x + 48, y + 24)), fill=fill, outline=border,
                                     width=max(1, (2 if chosen else 1) * scale), tags=(tag,))
             canvas.create_oval(*scaled((x - 38, y - 13, x - 32, y - 7)), fill=accent, outline=accent, tags=(tag,))

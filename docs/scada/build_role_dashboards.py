@@ -122,12 +122,16 @@ RATE_ROWS = """
   ) metrics(label, rate)
 """
 
+ALARM_PRIORITY = """CASE WHEN a.code IN ('ESTOP', 'E_STOP', '1') THEN 0
+       WHEN a.severity = 3 THEN 1 WHEN a.severity = 2 THEN 2 ELSE 3 END"""
+
 ALARM_BANNER_ROW = """
   SELECT 'alarm_banner', 0, '경보 배너',
          CASE WHEN a.id IS NOT NULL THEN
-                format('열린 경보 %s건  |  %s · %s  |  심각도 %s · %s', a.open_count,
-                       COALESCE(a.station_code, '회차 공통'), a.code, a.severity,
-                       CASE WHEN a.acked_at IS NULL THEN '미확인' ELSE '확인됨' END)
+                format('%s · %s · %s  |  열린 %s건 / 미확인 %s건',
+                       (ARRAY['비상','상','중','하'])[a.priority + 1],
+                       COALESCE(a.station_code, '회차 공통'), a.code, a.open_count, a.unacked_count)
+                || CASE WHEN a.acked_at IS NULL THEN '  |  대표 경보 미확인' ELSE '  |  대표 경보 확인됨' END
               WHEN r.run_id IS NULL THEN '미수집 · 회차 없음'
               WHEN e.received_at IS NULL THEN '미수집 · 이벤트 없음'
               ELSE '열린 경보 기록 없음' END,
@@ -136,13 +140,15 @@ ALARM_BANNER_ROW = """
   LEFT JOIN selected_run r ON true
   LEFT JOIN latest_event e ON true
   LEFT JOIN LATERAL (
-    SELECT id, count(*) OVER () AS open_count, severity, acked_at, station_code, code, raised_at
-    FROM visible_alarms
-    ORDER BY severity DESC, (acked_at IS NULL) DESC, raised_at DESC NULLS LAST, id DESC
+    SELECT id, count(*) OVER () AS open_count,
+           count(*) FILTER (WHERE acked_at IS NULL) OVER () AS unacked_count,
+           severity, acked_at, station_code, code, raised_at, priority
+    FROM (SELECT a.*, {priority} AS priority FROM visible_alarms a) ranked
+    ORDER BY priority, (acked_at IS NULL) DESC, raised_at DESC NULLS LAST, id DESC
     LIMIT 1
   ) a ON true
   UNION ALL
-"""
+""".format(priority=ALARM_PRIORITY)
 
 
 def grid(panel, x, y, width, height):
@@ -265,29 +271,74 @@ def make_roles(base):
         sql = panels[1]["targets"][0]["rawSql"]
         before = "  SELECT 'freshness',"
         assert sql.count(before) == 1, "Check the shared overview query before adding its alarm banner"
+        alarm_order = "SELECT 'alarm', -a.severity,"
+        alarm_value = "a.raised_at, a.acked_at, a.severity,"
+        assert sql.count(alarm_order) == sql.count(alarm_value) == 1, "Check the shared alarm table query"
+        sql = sql.replace(alarm_order, (
+            f"SELECT 'alarm', ({ALARM_PRIORITY}) * 2 + (a.acked_at IS NOT NULL)::int,"
+        )).replace(alarm_value, f"a.raised_at, a.acked_at, {ALARM_PRIORITY},")
         panels[1]["targets"][0]["rawSql"] = sql.replace(before, ALARM_BANNER_ROW.lstrip("\n") + before, 1)
         banner = deepcopy(base[48])
         banner.update(id=67, title="현재 경보", description=(
-            "선택 회차와 2A 공통의 열린 경보입니다. 심각도, 미확인 여부, 최근 발생 순으로 대표 경보를 표시합니다. "
+            "선택 회차와 2A 공통의 열린 경보입니다. 우선순위, 미확인 여부, 최근 발생 순으로 대표 경보를 표시합니다. "
             "경보가 확인되어도 해제 기록이 들어올 때까지 열린 상태로 표시됩니다. 수신 상태는 별도 패널에서 확인하세요."
         ))
         alarm_list = panels[28]
         alarm_list["title"] = "열린 경보 · 발생과 확인"
+        severity_column = next(item for item in alarm_list["fieldConfig"]["overrides"]
+                               if item["matcher"]["options"] == "심각도")
+        severity_column["matcher"]["options"] = "우선순위"
+        severity_column["properties"].append({"id": "mappings", "value": [{
+            "type": "value", "options": {
+                str(i): {"text": label} for i, label in enumerate(("비상", "상", "중", "하"))
+            },
+        }]})
+        alarm_list["transformations"][-1]["options"]["renameByName"]["값"] = "우선순위"
+        for timestamp in ("발생", "확인"):
+            alarm_list["fieldConfig"]["overrides"].append({
+                "matcher": {"id": "byName", "options": timestamp},
+                "properties": [{"id": "unit", "value": "time:YYYY-MM-DD HH:mm:ss"}],
+            })
+        retained_filters = "${run_id:queryparam}"
+        if role == "process":
+            retained_filters += "&${cell_id:queryparam}&${trace_step:queryparam}"
         banner["links"] = [{
             "title": "열린 경보 상세 보기", "targetBlank": False,
             "url": f"/d/cellect-2a-{role}?viewPanel=panel-{alarm_list['id']}&"
-                   "from=${__from}&to=${__to}&${run_id:queryparam}",
+                   "from=${__from}&to=${__to}&" + retained_filters,
         }]
         banner["transformations"] = subset(("영역", "alarm_banner"), fields=["상태"])
         banner["options"].update(colorMode="background_solid", justifyMode="left", text={"valueSize": 20})
         banner["fieldConfig"]["overrides"] = []
-        banner["fieldConfig"]["defaults"].update(color={"mode": "fixed", "fixedColor": "#273850"}, mappings=[
-            {"type": "regex", "options": {"pattern": "^열린 경보 [0-9]+건", "result": {"color": "#A32939", "index": 0}}},
-            {"type": "regex", "options": {"pattern": "^미수집", "result": {"color": "#435370", "index": 1}}},
-        ])
+        banner["fieldConfig"]["defaults"].update(
+            color={"mode": "fixed", "fixedColor": "#30363D"},
+            mappings=[
+                {"type": "regex", "options": {"pattern": pattern, "result": {"color": color, "index": index}}}
+                for index, (pattern, color) in enumerate((
+                    ("^비상 ·.*$", "#A32939"), ("^상 ·.*$", "#832E38"),
+                    ("^중 ·.*$", "#845416"), ("^하 ·.*$", "#66551C"), ("^미수집.*$", "#414951"),
+                ))
+            ],
+        )
+        freshness = panels[48]
+        freshness["options"].update(colorMode="background_solid", text={"valueSize": 17})
+        status_colors = freshness["fieldConfig"]["overrides"][0]["properties"][0]["value"][0]["options"]
+        for status, color in (
+            ("최근 수신 있음", "#30363D"),
+            ("수집 통신 장애 · 열린 알람", "#A32939"),
+            ("이벤트 유입 지연 · 연결 미확인", "#845416"),
+            ("시계 확인 필요", "#845416"),
+            ("회차 종료", "#414951"),
+            ("미수집 · 회차 없음", "#414951"),
+            ("미수집 · 이벤트 없음", "#414951"),
+        ):
+            status_colors[status]["color"] = color
         for panel in panels.values():
             panel["gridPos"]["y"] += 3
-        panels[67] = grid(banner, 0, 0, 24, 3)
+        panels[67] = grid(banner, 0, 0, 16, 3)
+        grid(freshness, 16, 0, 8, 3)
+        identity_width = 9 if role == "main" else 5
+        grid(panels[49], identity_width, 3, 24 - identity_width, 3)
 
     production = layout(base, {
         40: (0, 0, 4, 4), 46: (4, 0, 5, 4), 55: (9, 0, 5, 4),
