@@ -71,3 +71,11 @@ DB 연동은 [팀 수집 계약](scada/db-integration/collector-interface.md)과
 팀 연동 후에는 레인별 4개를 적재하고, 두 레인이 동시에 출고할 때 팔레트가 겹치지 않는지 확인한다. DB에서는 각 Kit ID에 정확히 4개 슬롯과 1개 인계 이벤트가 남는지, 같은 이벤트를 다시 보내도 건수가 늘지 않는지 확인한다.
 
 [기존 1라인 검증본](pil2ya-packout.md)은 이전 팀 시연 구성에서 계속 참조할 수 있다.
+
+## 팀 통합용 래더 사본 (2026-12-07)
+
+[GX Works2 Q03UDV](../plc/pil2ya_packout_3line/packout_3line_no_cell_emitter.gxw) · [MAIN CSV](../plc/pil2ya_packout_3line/MAIN_no_cell_emitter.csv)
+
+② 분류기에서 셀을 받는 통합용 사본이다. 단독 주소 기준 L1 M2550, L2 M2802, L3 M2816을 켜는 SET만 제거했다. 팔레트 에미터와 미픽업 셀 2개 이상에서의 0.60 V 감속은 원본과 동일하다. Q03UDE나 단일 CPU에 적용할 때 해당 프로젝트의 주소와 초기화 범위를 유지한다.
+
+팀 기본 시연본은 e831d64의 3.70 V 유지 설정을 사용한다. 팀 통합 씬에는 이미 포장용 셀 에미터가 없으므로, 이 사본으로 바꿀 때 레인 진입 충돌이 해결되는지는 별도 검증이 필요하다.
