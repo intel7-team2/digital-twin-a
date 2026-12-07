@@ -4,11 +4,10 @@
 --
 -- 이벤트 (event_log, 같은 run):
 --   cell.test_end  2A-T1~T4   측정기 배출. payload.result_code 1 A, 2 B, 3 C, 5 재측정, 9 NG, payload.ocv_mv
---   cell.sorted    2A-LA/LB/LC/RJ2   레인 진입 (A/B/C/NG). 12/5 전에 브리지 규칙 추가 필요 (results-template.md 2절)
---   cell.packed    2A-BOX     팔레트에 놓음. payload.pallet, payload.slot. 12/5 전에 규칙 추가 필요
+--   cell.sorted    2A-LA/LB/LC/RJ2   브리지가 분류 PLC에 전달한 레인 (A/B/C/NG)
+--   cell.packed    2A-BOX     팔레트 적재. payload.lane, payload.pallet, payload.slot
 --   alarm.raised / alarm.cleared / hmi.command   비정상 시험 확인용
 -- entity_id는 브리지의 논리 셀 ID (R<run>-<원래 Factory I/O 번호>), 재측정 뒤에도 같다.
--- 단 그 매핑은 fix/cell-pack-id 브랜치에 있다. main 브리지로 찍은 run은 기준 2~4가 이어지지 않는다 (results-template.md 2절 0번).
 
 \pset footer off
 \echo '== run' :run
@@ -37,7 +36,8 @@ SELECT entity_id AS cell_id, occurred_at,
 FROM event_log WHERE run_id = :run AND event_type = 'cell.sorted';
 
 CREATE OR REPLACE TEMP VIEW t_packed AS
-SELECT entity_id AS cell_id, payload->>'pallet' AS pallet, nullif(payload->>'slot', '')::int AS slot, occurred_at
+SELECT entity_id AS cell_id, payload->>'lane' AS lane, payload->>'pallet' AS pallet,
+       nullif(payload->>'slot', '')::int AS slot, occurred_at
 FROM event_log WHERE run_id = :run AND event_type = 'cell.packed';
 
 \echo '== 0. 흐름 (셀 수)'
@@ -73,7 +73,7 @@ SELECT (SELECT count(*) FROM by_pallet) AS sets,
             WHEN 100 * (1 - (SELECT avg(spread) FROM by_pallet) / nullif((SELECT avg(spread) FROM by_order), 0)) >= 50 THEN 'PASS'
             ELSE 'FAIL' END AS verdict;
 
-\echo '== 2. 분류: 판정 등급과 진입 레인 일치 (목표 100셀 중 오류 0). 재측정 한도 초과 셀은 NG 레인이 정답'
+\echo '== 2. 분류 요청: 판정 등급과 요청 레인 일치 (목표 100셀 중 오류 0). 재측정 한도 초과 셀은 NG 레인이 정답'
 SELECT count(*) AS sorted,
        count(*) FILTER (WHERE f.expected = s.lane) AS match,
        count(*) FILTER (WHERE f.cell_id IS NULL) AS no_test_record,
@@ -87,6 +87,18 @@ FROM t_sorted s LEFT JOIN t_final f USING (cell_id);
 SELECT s.cell_id, f.judged, s.lane, f.tester, s.occurred_at::time(0)
 FROM t_sorted s LEFT JOIN t_final f USING (cell_id)
 WHERE f.expected IS DISTINCT FROM s.lane ORDER BY s.occurred_at LIMIT 20;
+
+\echo '== 2a. 분류 요청·적재 레인 대조: 같은 셀의 적재 직전 분류 요청과 다른 기록'
+SELECT p.cell_id, s.lane AS requested_lane, p.lane AS packed_lane, p.pallet, p.slot,
+       s.occurred_at::time(0) AS requested_at, p.occurred_at::time(0) AS packed_at
+FROM t_packed p
+LEFT JOIN LATERAL (
+    SELECT t.lane, t.occurred_at FROM t_sorted t
+    WHERE t.cell_id = p.cell_id AND t.occurred_at <= p.occurred_at
+    ORDER BY t.occurred_at DESC LIMIT 1
+) s ON true
+WHERE p.lane IS NOT NULL AND s.lane IS DISTINCT FROM p.lane
+ORDER BY p.occurred_at;
 
 \echo '== 3. NG 차단: NG·재측정 미완료 셀이 팔레트에 놓인 수 (목표 0). LOT 보류는 2A 가상 라인에 LOT 없음'
 SELECT count(*) AS packed,
