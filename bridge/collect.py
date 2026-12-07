@@ -26,6 +26,7 @@ import time
 import urllib.error
 import urllib.request
 import uuid
+from collections import deque
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -128,6 +129,20 @@ class Rule:
         self.event_type = cfg["event"]
         self.station = cfg["station"]
         self.entity = cfg.get("entity", "cell")  # cell -> new R<run>-<n> per event, none -> no entity
+        # cell_id = "<tag>": the register holding the cell's Factory I/O part ID at this edge (D24n0).
+        # The entity is then R<run>-<original ID>, the same for the first measurement and every rework
+        # return, instead of a new bridge number per event.
+        self.cell_id = cfg.get("cell_id")
+        # latch = "<edge>": take the values at this edge (e.g. "!machining_center_0_is_busy", measurement
+        # end) and send them at `when` (e.g. discharge), first in first out. The tester overwrites its
+        # value registers when the next measurement starts, which can happen while the cell still waits
+        # at the exit for the merge flag.
+        latch = cfg.get("latch")
+        self.latch = latch.lstrip("!") if latch else None
+        self.latch_falling = bool(latch and latch.startswith("!"))
+        self.latch_prev: bool | None = None
+        self.latched: deque[dict] = deque()
+        self.latch_max = int(cfg.get("latch_max", 4))
         self.values: dict[str, tuple[str, float]] = {}
         for name, expr in cfg.get("values", {}).items():
             tag, _, factor = str(expr).partition("*")
@@ -137,13 +152,18 @@ class Rule:
 
 
 class Collector:
-    def __init__(self, engine: Engine, cfg: dict, line: str = "2A", alarms=None, desk=None):
+    def __init__(self, engine: Engine, cfg: dict, line: str = "2A", alarms=None, desk=None, rework=None):
         self.engine, self.cfg, self.line, self.alarms, self.desk = engine, cfg, line, alarms, desk
+        self.rework = rework  # ReworkTracker: new physical ID after MC5 -> original ID and attempt count
         self.rules = [Rule(r) for r in cfg.get("rule", [])]
         for r in self.rules:
-            for name in [r.when] + [t for t, _ in r.values.values()]:
+            for name in ([r.when] + [t for t, _ in r.values.values()] + ([r.cell_id] if r.cell_id else [])
+                         + ([r.latch] if r.latch else [])):
                 if name not in engine.tags:
                     raise ValueError(f"[[collector.rule]] uses unknown tag {name!r}")
+        cell_rules = {bool(r.cell_id) for r in self.rules if r.entity == "cell"}
+        if len(cell_rules) > 1:  # bridge numbers and part IDs would share R<run>-<n> and collide
+            raise ValueError("[[collector.rule]]: give every cell rule a cell_id, or none of them")
         self.outbox = Outbox(cfg.get("outbox_path", "bridge/logs/outbox.sqlite3"))
         self.url = os.environ.get("BATTERY_API_URL") or cfg.get("api_url", "")
         key = os.environ.get("BATTERY_API_KEY", "")
@@ -154,6 +174,20 @@ class Collector:
         self.batch_max = int(cfg.get("batch_max", 500))
         self.run_id: int | None = self.outbox.meta("run_id")
         self.cell_no = int(self.outbox.meta("cell_no", 0))
+        # One run uses one numbering: bridge counter (#n) or part ID (@n). Both become R<run>-<n>.
+        mode = "fio_part_id" if True in cell_rules else "bridge"
+        if self.run_id is not None and self.outbox.meta("id_mode", mode) != mode:
+            raise ValueError(f"outbox run {self.run_id} uses {self.outbox.meta('id_mode')} cell numbers; "
+                             "end that run before switching to " + mode)
+        self.outbox.set_meta("id_mode", mode)
+        # Part IDs start again after a rework reset / scene reload: each reset in a run is a new epoch,
+        # the first digit of the 6-digit number (part IDs are words, at most 65535).
+        self.id_epoch = int(self.outbox.meta("id_epoch", 0))
+        self.resets_seen = self.outbox.meta("rework_resets", None)
+        if self.resets_seen is None and rework is not None:
+            self.resets_seen = rework.resets
+            self.outbox.set_meta("rework_resets", self.resets_seen)
+        self.latch_overflow = 0
         self.last_error: str | None = None
         self.blocked: str | None = None   # 401/403: stop sending until the key is fixed
         self.stats = {"events": 0, "posted": 0, "inserted": 0, "duplicates": 0}
@@ -205,6 +239,10 @@ class Collector:
             self.outbox.reset()
             self.outbox.set_meta("run_id", None)
             self.outbox.set_meta("cell_no", 0)
+            self.outbox.set_meta("id_epoch", 0)
+            self.outbox.set_meta("rework_resets", self.rework.resets if self.rework is not None else None)
+            self.id_epoch = 0
+            self.resets_seen = self.rework.resets if self.rework is not None else None
             self.run_id, self.cell_no = None, 0
 
     # ---- making events --------------------------------------------------------------
@@ -219,14 +257,27 @@ class Collector:
         if snap.link is not Link.ONLINE:
             return
         for r in self.rules:
+            if r.latch:
+                held = bool(snap.value(self.engine.tags[r.latch])) != r.latch_falling
+                if r.latch_prev is False and held:
+                    if len(r.latched) >= r.latch_max:
+                        r.latched.popleft()
+                        self.latch_overflow += 1
+                    r.latched.append(self._values(r, snap))
+                r.latch_prev = held
             now = bool(snap.value(self.engine.tags[r.when])) != r.falling
             if r.prev is False and now:
                 payload = dict(r.extra)
-                for name, (tag, factor) in r.values.items():
-                    v = snap.value(self.engine.tags[tag])
-                    payload[name] = None if v is None else (round(v * factor) if factor != 1.0 else v)
+                if not r.latch:
+                    payload |= self._values(r, snap)
+                elif r.latched:
+                    payload |= r.latched.popleft()
+                else:  # no measurement seen for this discharge (e.g. bridge started mid-cycle)
+                    payload |= {name: None for name in r.values} | {"values_missing": True}
                 entity = None
-                if r.entity == "cell":
+                if r.entity == "cell" and r.cell_id:
+                    entity = self._cell_identity(r, snap, payload)
+                elif r.entity == "cell":
                     self.cell_no += 1
                     self.outbox.set_meta("cell_no", self.cell_no)
                     entity = f"#{self.cell_no}"  # becomes R<run>-<no> when the run is known
@@ -250,10 +301,46 @@ class Collector:
                                "reason": v["reason"], "source": v["source"]}, c.finished_at)
                     self._cmd_seen = c.seq
 
+    def _values(self, r: Rule, snap) -> dict:
+        out = {}
+        for name, (tag, factor) in r.values.items():
+            v = snap.value(self.engine.tags[tag])
+            out[name] = None if v is None else (round(v * factor) if factor != 1.0 else v)
+        return out
+
+    def _cell_identity(self, r: Rule, snap, payload: dict) -> str | None:
+        """Logical cell ID for one event: the original part ID, mapped back through MC5 rework."""
+        raw = snap.value(self.engine.tags[r.cell_id])
+        physical = int(raw) if raw else 0
+        payload["cell_no_source"] = "fio_part_id"
+        if not physical:
+            payload["cell_id_missing"] = True  # never fall back to order or a counter
+            return None
+        payload["physical_id"] = physical
+        original, attempt = physical, 1
+        if self.rework is not None:
+            if self.rework.blocked:  # map may be stale or missing exits: no identity rather than a wrong one
+                payload["identity_blocked"] = self.rework.blocked
+                return None
+            if self.rework.resets != self.resets_seen:
+                self.id_epoch += 1
+                self.resets_seen = self.rework.resets
+                self.outbox.set_meta("id_epoch", self.id_epoch)
+                self.outbox.set_meta("rework_resets", self.resets_seen)
+            # single dict reads; the MC5 exit and this discharge cannot be the same cell at once
+            original = self.rework.identities.get(physical, physical)
+            attempt = self.rework.attempts.get(original, 0) + 1
+        payload["attempt"] = attempt
+        if self.id_epoch > 9 or original > 99999:
+            payload["id_epoch_overflow"] = self.id_epoch
+            return None
+        payload["id_epoch"] = self.id_epoch
+        return f"@{self.id_epoch * 100000 + original}"  # R<run>-<epoch><5-digit part ID> once the run is known
+
     # ---- sending ----------------------------------------------------------------------
     def _event(self, seq: int, b: dict) -> dict:
         ent = b.get("entity")
-        if ent and ent.startswith("#"):
+        if ent and ent[0] in "#@":
             ent = f"R{self.run_id:04d}-{int(ent[1:]):06d}"
         return {"event_id": event_uuid(self.run_id, seq), "run_id": self.run_id, "seq": seq,
                 "source": self.line, "station_code": b["station_code"], "event_type": b["event_type"],
@@ -343,6 +430,7 @@ class Collector:
 
     def status(self) -> dict:
         return {"api_configured": bool(self.url), "key_set": bool(self.api), "run_id": self.run_id, "purpose": self.purpose,
+                "id_epoch": self.id_epoch, "latch_overflow": self.latch_overflow,
                 "outbox": self.outbox.counts(), **self.stats,
                 "blocked": self.blocked, "last_error": self.last_error}
 

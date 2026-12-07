@@ -1,0 +1,90 @@
+# 3라인 포장 통합 실행 (12/6)
+
+pil2ya 3라인 포장(`1db4ba6`)을 팀 라인에 붙인 판. 브랜치 `feat/packout-3line`.
+
+| 파일 | 내용 |
+|---|---|
+| `factoryio/scenes/line_2a_packout3.factoryio` | `line_2a_fixed_candidate` 씬에서 1라인 포장만 3라인으로 교체. ①·② 배치·포트 그대로 |
+| `bridge/config/line_2a_packout3.toml` | 위 씬 전용 브리지 설정 (`fixed_candidate` + `fix/cell-pack-id` 수집 규칙 기준) |
+| `factoryio/tools/swap_packout_3line.py` | 씬·`[fio]` 목록 생성기. pil2ya 씬이 바뀌면 다시 실행 |
+
+## 실행
+
+1. **GX Works2 3개를 하나씩, 이 순서로.** 프로젝트 열기 → Debug › Start/Stop Simulation → GX Simulator2에서 그 칸 RUN 켜질 때까지 기다린 뒤 다음 것.
+   시뮬레이터 번호는 시작 순서로 매겨지고 브리지는 A=1, B=2, C=3으로 읽는다.
+   1. A: `plc/role1/pivot_arm_sorter.gxw`
+   2. B: `plc/role2/zone2_sorter.gxw`
+   3. C: `plc/pil2ya_packout_3line/packout_3line_q03ude.gxw` (MAIN.csv를 Q03UDE로 읽어 둔 것, 1036스텝. `plc/pil2ya_packout.gxw`는 옛 1라인이라 아님)
+   - 저장하지 않는다. "Too many windows being monitored (ES:02000003)"는 화면 모니터만 멈추는 것, OK.
+   - GX Simulator2 창(왼쪽 위)은 닫지 말 것 (시뮬레이터 3대가 다 꺼짐). 최소화는 됨.
+2. pil2ya 단독 브리지(`packout_ladder_analog_bridge.py`)는 **끈다.** 포트 502는 팀 브리지 하나만.
+3. 브리지. DB에 안 쓸 때:
+   ```powershell
+   py -3 -m bridge --config bridge/config/line_2a_packout3.toml
+   ```
+   DB에 쓸 때 (공용 battery DB에 `purpose=demo` run이 생김. 저장소 설정은 `enabled = false` 그대로 두고 사본으로):
+   ```powershell
+   py -3 -c "import re,sys,pathlib as p; s=p.Path('bridge/config/line_2a_packout3.toml').read_text('utf-8'); p.Path(sys.argv[1]).write_text(re.sub(r'(?m)^enabled = false(\s+# Integration)', r'enabled = true\1', s), 'utf-8')" $env:TEMP\packout3-db.toml
+   py -3 -m bridge --config $env:TEMP\packout3-db.toml
+   ```
+   키는 사용자 환경 변수 `BATTERY_API_URL`·`BATTERY_API_KEY` (write:2a). 시작 로그에 `DB run N started (demo)`가 떠야 함.
+4. Factory I/O에서 `line_2a_packout3` 열기 → ▶ → F4 → Connect (Modbus TCP Client 127.0.0.1:502, 씬에 저장돼 있음). Esc로 화면 복귀.
+5. `http://127.0.0.1:8765/health`: `plc.link` ONLINE/GOOD, `fio.link` ONLINE, `fio.motion` 3개 `ready: true`.
+   `links`의 rework가 `blocked: RESTART_RECONCILIATION_REQUIRED`면 (이전 실행 상태를 읽은 것) STOP → RESET → START 한 번.
+6. 라인 시작: 씬 Start 버튼 또는 `POST /commands {"action":"START"}`.
+7. 끝낼 때: STOP → `/health`의 `collector.outbox.pending` 0 → 브리지 Ctrl+C (run 종료가 DB에 기록됨).
+
+## 주소 (팀 ↔ 래더)
+
+래더는 고치지 않았다. 브리지가 주소를 옮긴다.
+
+| 팀 주소 | 래더(Simulator C) | 내용 |
+|---|---|---|
+| M2800~M2899 | M2500~M2599 | 운전·일시정지·리셋(M2801~M2803), L1 스텝 |
+| M2700~M2799 | 같음 | L1 출력·센서, L2·L3 센서 일부 |
+| **M3000~M3099** | **M2800~M2899** | L2·L3 출력·센서·스텝 (팀 M2800대는 이미 사용 중) |
+| D2060~D2080, D2600~D2602 | 같음 | 로봇 XYZ, 벨트 속도, 미픽업 수 |
+
+예: L2 로봇 READY = 래더 M2843 = 팀 M3043. L3 Grab = 래더 M2823 = 팀 M3023.
+1라인 때 있던 `D2067 ← D2030` 비전 미러는 뺐다 (3라인에서 D2067은 L2 로봇 X).
+
+## 확인한 것 / 안 한 것
+
+확인 (Factory I/O·GX 없이, 메모리 PLC로):
+- ①·② 포트 137개는 교체 전후 장치 주소 동일. ② ID 비전(Vision Sensor 11) 유지
+- 센서·로봇 위치가 래더 원래 주소로 들어감, 로봇 3대 READY, L2만 ARM일 때 L2만 목표로 이동하고 L1·L3는 제자리
+- 브리지 시험 81개 통과 (실패 2개는 이 작업 전부터: 1라인 매핑 시험, 타이밍 불안정한 HMI 시험)
+
+12/6 GX Simulator2 3대 + Factory I/O로 실제 실행:
+- [x] 3라인 MAIN.csv → Q03UDE 새 프로젝트 Read from CSV: 1036스텝, 오류 없음, Simulator C에 쓰기 됨
+- [x] ②가 등급별로 미는 셀이 L1·L2·L3로 들어가고 세 로봇 모두 픽업·적재 동작 (4분간 ② 라우팅 13건)
+- ② ID 비전 밑 벨트 c16과 재작업 벨트 c18·c23·c26이 `line_2a_fixed_candidate` 씬에서 포트가 빠져 있었다
+  (af2b542부터, 설정에는 Y1136·Y1121·Y1126·Y1129가 있음). 셀이 ② 비전까지 못 가서 포장도 멈췄음.
+  생성기가 `line_2a_packout_candidate`의 같은 포트로 채운다. `line_2a_fixed_candidate` 자체는 아직 그대로.
+  **재작업 루프 벨트 c2·c4·c12·c13·c24는 아직 없다.** `line_2a_fixed_candidate` 씬에 벨트 객체 자체가 없어서 생성기가 채울 수 없음.
+  설정의 Y1111·Y1113·Y111B·Y1127·Y1133은 `line_2a_packout3`에서 아무것도 안 돌린다 (의도적으로 뺀 것인지 모름).
+- GX Simulator2 창(왼쪽 위)을 닫으면 시뮬레이터 3대가 모두 꺼진다. 최소화만.
+
+12/6 밤 DB까지 (집 PC, DB run 7 `demo`, 13:14~13:29 UTC, 약 10분):
+- [x] DB 입력: 브리지가 보낸 61건 = DB `event_log` 61건 (중복·outbox 대기·dead 0). `cell.test_end` 56건 → `cell` 50개
+  (A 13, B 7, C 14, 재측정 15, NG 1), `cell_inspection` 50건 (T1~T4 모두). 셀 ID 없는 측정 4건은 아래. run 종료도 기록됨.
+- [x] ② ID 라우팅: 등록 46, 등급대로 라우팅 42. 확인한 셀은 DB 등급과 같음 (예: ID 868 → 등급 1, DB `R0007-100868` A).
+- [x] 라인 시작 직후 rework가 `RESTART_RECONCILIATION_REQUIRED`로 막혀 있었음 (이전 실행의 `bridge/logs/rework-state.json`). 막힌 동안의 측정은 셀 ID 없이 들어감. STOP → RESET → START로 풀림.
+
+**12/6 밤에 찾은 문제 (다음에 볼 것):**
+- [ ] **재측정 셀이 측정기를 다시 안 거침.** 재측정(5) 16건, rework 들어감 11·나옴 5 (22:28 기준), 그런데 `attempt = 2` 측정이 하나도 없음.
+  rework에서 나온 셀은 새 ID로 ②에 도착 (856←833, 870←838, 904←864, 914←869), 브리지가 원래 ID로 되돌리지만 새 등급이 없어 ②가 NG(9)로 보냄.
+  씬에서 rework 벨트가 측정기 입구로 돌아가는지, 아니면 ②로 바로 가는지부터. 위의 빠진 재작업 루프 벨트 5개가 후보 (확인 안 함).
+- [ ] **T1 출구 ID 놓침.** 운전 중 T1 배출에서 `id=0`이 2번 (22:21:13 등급 5, 22:23:54 등급 2). 그 셀은 DB에 셀로 안 남고 ②에서 NG로. T2~T4는 없음.
+- [ ] 재측정 비율이 높음 (56건 중 16건), 재측정 셀은 모두 IR 0. 씬 측정값 설정인지 측정 타이밍인지 모름.
+- [ ] 포장 컨베이어 하나가 멈춤 (사용자 확인, 어느 것인지 미확인). 끝날 때 레인 벨트 속도 D2066/D2073/D2080 = 370, 미픽업 D2600~2602 = 0, 로봇 3대 ready.
+  팔레트가 레인에 쌓인 채였음. 아래 첫 항목(팔레트 배출·합류)일 가능성.
+
+**안 함 (라인 PC에서 확인):**
+- [ ] 레인마다 4셀 적재 → 팔레트 배출 → 공용 컨베이어 합류 (두 레인 동시 배출 포함)
+- [ ] 레인 벨트는 ② 것을 쓴다 (pil2ya 씬의 같은 자리 벨트는 중복이라 뺌). 아날로그 감속(미픽업 2 이상 → 0.6 V)이 걸리는 벨트가 실제로 셀을 싣는 벨트인지
+
+## PLC 담당이 12/6 안에 봐 줄 것
+
+- 위 첫 항목 (CSV 변환)과 한 번 통째로 돌려 보기
+- `cell.packed` 규칙용 주소: 레인별 "셀 놓음" 비트. 래더 M2528/M2836/M2856(적재 Z 도착 흡착 해제)이 후보 → 팀 주소 M2828/M3036/M3056. 팔레트 슬롯 수는 C400~C402 (팀으로 안 넘어옴, 필요하면 래더에서 D로 복사)
