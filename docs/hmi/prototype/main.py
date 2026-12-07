@@ -17,6 +17,7 @@ TEXT = "#18242B"
 MUTED = "#48565E"
 AMBER = "#805200"
 RED = "#A1222D"
+SELECTION = "#294E63"
 ALARM_BACKGROUNDS = {RED: "#F8E4E5", AMBER: "#F6EBD5"}
 STATE_COLORS = {
     State.IDLE: MUTED, State.BUSY: TEXT, State.BLOCKED: AMBER,
@@ -79,6 +80,11 @@ class OperationView:
                         background="#E3E7E9", foreground=TEXT, bordercolor=BORDER)
         style.map("Locked.TButton", background=[("active", "#CCD4D8"), ("disabled", MAP_BG)],
                   foreground=[("disabled", MUTED)])
+        style.configure("Navigation.TButton", font=("Malgun Gothic", 10, "bold"), padding=(9, 7),
+                        background="#E3E9ED", foreground=TEXT, borderwidth=1, bordercolor=BORDER)
+        style.map("Navigation.TButton",
+                  background=[("disabled", MAP_BG), ("selected", SELECTION), ("active", "#CEDCE4")],
+                  foreground=[("disabled", MUTED), ("selected", "#FFFFFF")])
         style.configure("Stop.TButton", font=("Segoe UI", 12, "bold"), padding=(16, 17),
                         foreground="#FFFFFF", background="#AA2531", bordercolor="#7D1922", borderwidth=2)
         style.map("Stop.TButton", background=[("disabled", MAP_BG), ("active", "#85202A")],
@@ -130,7 +136,8 @@ class OperationView:
         self.alarm_body.pack(side="left", fill="x", expand=True, padx=(12, 4), pady=5)
         self.alarm_headline = label(self.alarm_body, size=12, bold=True, wraplength=640)
         self.alarm_headline.grid(row=0, column=0, columnspan=3, sticky="w")
-        self.alarm_detail_button = ttk.Button(self.alarm_banner, text="이상 설비 보기", command=self.show_fault_station)
+        self.alarm_detail_button = ttk.Button(self.alarm_banner, style="Navigation.TButton",
+                                              command=self.show_fault_station)
         self.alarm_detail_button.pack(side="right", padx=(4, 12), pady=7)
         self.alarm_lamps = {}
         for column, (key, title, color) in enumerate((
@@ -173,7 +180,10 @@ class OperationView:
         self.alarm_headline.configure(text=headline, fg=color, bg=background)
         self.alarm_body.configure(bg=background)
         self.alarm_banner.configure(bg=background, highlightbackground=color)
-        self.alarm_detail_button.configure(state="normal" if has_station else "disabled")
+        self.alarm_detail_button.configure(
+            text=f"2A-{view.fault_station} 상세 열기" if has_station else "이상 설비 상세",
+            state="normal" if has_station else "disabled",
+        )
 
     def build_operation(self):
         row = tk.Frame(self.root, bg=BG)
@@ -212,7 +222,8 @@ class OperationView:
         self.station_state.pack(fill="x", padx=14)
         self.station_detail = label(side, size=9, color=MUTED, wraplength=230)
         self.station_detail.pack(fill="x", padx=14, pady=(4, 9))
-        self.tester_button = ttk.Button(side, text="검사기 상세 열기", command=self.show_tester_page)
+        self.tester_button = ttk.Button(side, text="검사기 상세 열기", style="Navigation.TButton",
+                                       command=self.show_tester_page)
         self.tester_button.pack(fill="x", padx=14, pady=(0, 10))
 
     def build_metrics(self):
@@ -234,15 +245,28 @@ class OperationView:
         self.tester_page = card(self.root)
         nav = tk.Frame(self.tester_page, bg=PANEL)
         nav.pack(fill="x", padx=16, pady=8)
-        ttk.Button(nav, text="← 메인 운전", command=self.show_operation_page).pack(side="left", padx=(0, 10))
+        ttk.Button(nav, text="← 메인 운전", style="Navigation.TButton",
+                   command=self.show_operation_page).pack(side="left", padx=(0, 10))
+        self.tester_tabs = {}
         for code in INSPECTION_STATIONS:
-            ttk.Button(nav, text=code, command=lambda selected=code: self.select_station(selected)).pack(side="left", padx=2)
+            tab = ttk.Button(nav, text=code, width=9, style="Navigation.TButton",
+                             command=lambda selected=code: self.select_station(selected))
+            tab.pack(side="left", padx=2)
+            self.tester_tabs[code] = tab
         self.tester_title = label(self.tester_page, size=21, bold=True)
-        self.tester_title.pack(fill="x", padx=16, pady=(6, 4))
-        self.tester_state = label(self.tester_page, size=14, bold=True)
-        self.tester_state.pack(fill="x", padx=16, pady=(0, 6))
-        self.tester_note = label(self.tester_page, color=MUTED)
-        self.tester_note.pack(fill="x", padx=16, pady=(0, 8))
+        self.tester_title.pack(fill="x", padx=16, pady=(3, 4))
+        observation = card(self.tester_page)
+        observation.pack(fill="x", padx=16, pady=(0, 4))
+        fields = []
+        for column, title in enumerate(("설비 상태", "데이터 품질")):
+            observation.columnconfigure(column, weight=1, uniform="observation")
+            label(observation, title, size=9, color=MUTED).grid(row=0, column=column, sticky="w", padx=10, pady=(5, 0))
+            value = label(observation, size=13, bold=True)
+            value.grid(row=1, column=column, sticky="w", padx=10, pady=(0, 5))
+            fields.append(value)
+        self.tester_state, self.tester_quality = fields
+        self.tester_note = label(observation, size=9, color=MUTED)
+        self.tester_note.grid(row=2, column=0, columnspan=2, sticky="w", padx=10, pady=(0, 5))
         readings = tk.Frame(self.tester_page, bg=PANEL)
         readings.pack(fill="x", padx=16, pady=6)
         for column, (title, value) in enumerate((
@@ -345,13 +369,26 @@ class OperationView:
         detail = [f"{STATIONS[code]} · {view.quality.value}"]
         if view.last_state(code):
             detail.append(f"마지막 관측: {view.last_state(code)}")
-        if view.fault_station == code:
+        if view.fault_station == code and view.fault_detail:
             detail.append(view.fault_detail)
         self.station_detail.configure(text="\n".join(detail))
-        self.tester_button.configure(state="normal" if code in INSPECTION_STATIONS else "disabled")
+        is_tester = code in INSPECTION_STATIONS
+        self.tester_button.configure(
+            text=f"{code} 상세 열기" if is_tester else "검사기 상세",
+            state="normal" if is_tester else "disabled",
+        )
+        for station, tab in self.tester_tabs.items():
+            tab_text = f"{station} · 이상" if view.quality is Quality.GOOD and view.fault_station == station else station
+            tab.configure(text=tab_text)
+            tab.state(["selected" if code == station else "!selected"])
         self.tester_title.configure(text=f"2A-{code} · {STATIONS[code]}")
         self.tester_state.configure(text=view.display_state(code), fg=self.state_color(code))
-        self.tester_note.configure(text="\n".join(detail))
+        self.tester_quality.configure(text=view.quality.value, fg=QUALITY_COLORS[view.quality])
+        if len(detail) > 1:
+            self.tester_note.configure(text=detail[-1])
+            self.tester_note.grid()
+        else:
+            self.tester_note.grid_remove()
         self.draw_map()
 
     def on_map_station(self, code):

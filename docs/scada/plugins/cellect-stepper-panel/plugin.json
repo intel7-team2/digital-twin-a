@@ -1,0 +1,11 @@
+{
+  "type": "panel",
+  "name": "Cellect Stepper",
+  "id": "cellect-stepper-panel",
+  "info": {
+    "description": "Previous and next controls for the Cellect 2A history variable",
+    "author": { "name": "Cellect 2A" },
+    "version": "1.0.1"
+  },
+  "dependencies": { "grafanaDependency": ">=13.3.0", "plugins": [] }
+}

@@ -564,6 +564,14 @@
     },
     {
       "type": "link",
+      "title": "전체 공정도",
+      "url": "/d/cellect-2a-line-layout",
+      "keepTime": true,
+      "includeVars": true,
+      "targetBlank": false
+    },
+    {
+      "type": "link",
       "title": "02 공정 관제",
       "url": "/d/cellect-2a-process",
       "keepTime": true,

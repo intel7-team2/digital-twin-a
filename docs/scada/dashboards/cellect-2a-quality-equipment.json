@@ -222,7 +222,7 @@
           "fields": "",
           "values": false
         },
-        "colorMode": "value",
+        "colorMode": "none",
         "graphMode": "none",
         "textMode": "value",
         "justifyMode": "center",
@@ -329,7 +329,7 @@
           "fields": "",
           "values": false
         },
-        "colorMode": "value",
+        "colorMode": "none",
         "graphMode": "none",
         "textMode": "value",
         "justifyMode": "center",
@@ -436,7 +436,7 @@
           "fields": "",
           "values": false
         },
-        "colorMode": "value",
+        "colorMode": "none",
         "graphMode": "none",
         "textMode": "value",
         "justifyMode": "center",
@@ -506,7 +506,7 @@
           "values": true,
           "limit": 1
         },
-        "colorMode": "value",
+        "colorMode": "none",
         "graphMode": "none",
         "textMode": "value",
         "justifyMode": "center",
@@ -1372,6 +1372,14 @@
       "type": "link",
       "title": "01 메인 · 회차 총괄",
       "url": "/d/cellect-2a-main",
+      "keepTime": true,
+      "includeVars": true,
+      "targetBlank": false
+    },
+    {
+      "type": "link",
+      "title": "전체 공정도",
+      "url": "/d/cellect-2a-line-layout",
       "keepTime": true,
       "includeVars": true,
       "targetBlank": false
