@@ -149,6 +149,7 @@ class Rule:
             self.values[name] = (tag.strip(), float(factor) if factor else 1.0)
         self.extra = dict(cfg.get("payload", {}))
         self.prev: bool | None = None
+        self.held: tuple[int, bool] = (0, True)   # last non-zero cell_id not yet used (see grade_id)
 
 
 class Collector:
@@ -261,6 +262,10 @@ class Collector:
         if snap.link is not Link.ONLINE:
             return
         for r in self.rules:
+            if r.cell_id:
+                seen = snap.value(self.engine.tags[r.cell_id])
+                if seen and r.held[0] != int(seen):
+                    r.held = (int(seen), False)
             if r.latch:
                 held = bool(snap.value(self.engine.tags[r.latch])) != r.latch_falling
                 if r.latch_prev is False and held:
@@ -333,6 +338,12 @@ class Collector:
         raw = snap.value(self.engine.tags[r.cell_id])
         physical = int(raw) if raw else 0
         payload["cell_no_source"] = "fio_part_id"
+        held, used = r.held
+        if not physical and held and not used:
+            physical = held
+            payload["cell_id_held"] = True   # vision read 0 at the edge; the cell it saw last
+        if physical and physical == held:
+            r.held = (held, True)
         if not physical:
             payload["cell_id_missing"] = True  # never fall back to order or a counter
             return None

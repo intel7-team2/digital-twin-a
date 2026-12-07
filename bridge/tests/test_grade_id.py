@@ -87,6 +87,21 @@ class GradeIdTest(unittest.TestCase):
         self.discharge(1, 0, 3)
         self.assertEqual((self.r.registered, self.r.no_id), (0, 1))
 
+    def test_vision_reading_zero_at_discharge_uses_the_cell_it_saw(self):
+        raw = self.e.snapshot.raw
+        raw[Device.parse("D2400")] = 422      # cell waits at the T1 exit, vision sees it
+        self.r.step(self.e)
+        raw[Device.parse("D2400")] = 0        # vision drops to 0 just as the tester discharges
+        self.discharge(0, 0, 5)
+        self.vision(422)
+        self.assertEqual(self.e.grades, [5])
+        self.assertEqual((self.r.id_held, self.r.no_id), (1, 0))
+
+    def test_held_id_is_used_once(self):
+        self.discharge(0, 422, 2)             # normal discharge consumes 422
+        self.discharge(0, 0, 3)               # next discharge with no new ID: not 422 again
+        self.assertEqual((self.r.registered, self.r.no_id, self.r.id_held), (1, 1, 0))
+
     def test_level_held_high_registers_once_and_capacity_evicts_oldest(self):
         r = GradeRouter({"exits": EXITS, "pulse_ms": 0, "capacity": 2})
         raw = self.e.snapshot.raw

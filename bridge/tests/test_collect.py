@@ -260,6 +260,21 @@ class CollectorTest(unittest.TestCase):
         self.assertEqual((evs[1]["payload"]["pallet"], evs[1]["payload"]["slot"]), ("A-1", 1))
         col.stop()
 
+    def test_cell_id_read_as_zero_at_the_edge_uses_the_last_unused_id(self):
+        col = self.make(rules=[dict(RULES[0], cell_id="t1_cell")])
+        col.start()
+        time.sleep(0.1)
+        self.plc.poke("D2400", 422)
+        time.sleep(0.15)
+        self.plc.poke("D2400", 0)             # vision lost the cell before the edge
+        self.measure(372, 16, 2)
+        self.measure(371, 17, 1)              # no new ID: 422 is not reused
+        evs = self.sent(2)
+        self.assertEqual([e["entity_id"] for e in evs], ["R0001-000422", None])
+        self.assertTrue(evs[0]["payload"]["cell_id_held"])
+        self.assertTrue(evs[1]["payload"]["cell_id_missing"])
+        col.stop()
+
     def test_values_latched_at_measure_end_go_with_the_discharged_cell(self):
         # cell 101 waits at the exit for the merge flag while 102 is measured; the tester has overwritten
         # its registers by the time 101 is discharged

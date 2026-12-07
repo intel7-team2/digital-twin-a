@@ -58,6 +58,11 @@ class GradeRouter:
         self.rework = rework
         self.grades: OrderedDict[int, int] = OrderedDict()   # original cell ID -> grade, oldest first
         self.prev: dict[Device, int] = {}
+        # exit vision ID that has not been discharged yet: the vision can read 0 at the discharge edge
+        # (cell already moving, or reading between frames). One cell waits at an exit at a time, so the
+        # last non-zero ID not yet used is that cell. Counted as `id_held`.
+        self.held: dict[Device, tuple[int, bool]] = {}   # id register -> (last non-zero ID, used)
+        self.id_held = 0
         self.last_vision: int | None = None
         self.registered = self.routed = self.unknown = self.no_id = self.evicted = 0
         self.last: dict | None = None
@@ -132,9 +137,19 @@ class GradeRouter:
         for discharge, id_dev, grade_dev in self.exits:
             if discharge not in raw:
                 continue
+            seen_id = raw.get(id_dev, 0)
+            if seen_id and self.held.get(id_dev, (0, True))[0] != seen_id:
+                self.held[id_dev] = (seen_id, False)
             now = int(bool(raw[discharge]))
             if self.prev.get(discharge) == 0 and now:
-                cell, grade = raw.get(id_dev, 0), raw.get(grade_dev, 0)
+                cell, grade = seen_id, raw.get(grade_dev, 0)
+                held, used = self.held.get(id_dev, (0, True))
+                if not cell and held and not used:
+                    cell = held
+                    self.id_held += 1
+                    log.info("discharge %s: vision read 0, using held id %s", discharge, held)
+                if cell and cell == held:
+                    self.held[id_dev] = (held, True)
                 if not cell or not grade:
                     self.no_id += 1
                     log.warning("discharge %s without id/grade (id=%s grade=%s)", discharge, cell, grade)
@@ -172,7 +187,7 @@ class GradeRouter:
 
     def status(self) -> dict:
         return {"grade_id": True, "pending": len(self.grades), "registered": self.registered,
-                "routed": self.routed, "unknown": self.unknown, "no_id": self.no_id,
+                "routed": self.routed, "unknown": self.unknown, "no_id": self.no_id, "id_held": self.id_held,
                 "evicted": self.evicted, "last": self.last,
                 **({"remeasure": {"measured": self.rm_measured, "paired": self.rm_paired,
                                   "waiting": len(self.rm_waiting), "missing": self.rm_missing,
