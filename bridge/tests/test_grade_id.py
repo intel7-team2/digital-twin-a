@@ -106,6 +106,77 @@ class GradeIdTest(unittest.TestCase):
         self.assertEqual(self.e.grades, [])
 
 
+@patch("bridge.grade_id.threading.Thread", SyncThread)
+class RemeasureTest(unittest.TestCase):
+    """role2 ladder measures at MC5 entry (D2588 seq), the bridge pairs it with the MC5 exit."""
+
+    def setUp(self):
+        from bridge.rework import ReworkTracker
+        self.e = FakeEngine()
+        self.e.snapshot.at = 0.0
+        self.rw = ReworkTracker({})
+        self.r = GradeRouter({"exits": EXITS, "pulse_ms": 0, "remeasure": {
+            "seq": "D2588", "voltage": "D2590", "ir": "D2591", "grade": "D2592"}}, self.rw)
+        raw = self.e.snapshot.raw
+        raw.update({Device.parse(f"M24{n}3"): 0 for n in range(4)})
+        raw.update({Device.parse(d): 0 for d in ("D2030", "D2031", "D2032", "X10E2", "D2588")})
+        self.tick()
+
+    def tick(self):
+        self.rw.step(self.e)
+        self.r.step(self.e)
+
+    def set(self, **kv):
+        for k, v in kv.items():
+            self.e.snapshot.raw[Device.parse(k)] = v
+        self.tick()
+
+    def measure(self, v, ir, grade):
+        raw = self.e.snapshot.raw
+        self.set(D2590=v, D2591=ir, D2592=grade, D2588=raw[Device.parse("D2588")] + 1)
+
+    def test_rework_return_gets_its_remeasured_grade(self):
+        self.set(D2400=500, D2405=5, M2403=1)
+        self.set(M2403=0)
+        self.set(D2030=500)                 # first pass: 5 -> MC5 loop
+        self.set(D2031=500)                 # MC5 entry vision
+        self.measure(365, 20, 1)            # role2 ladder re-measures: A
+        self.set(D2032=812)                 # MC5 exit, new part ID
+        self.set(D2030=812)                 # back at role2 vision
+        self.assertEqual(self.e.grades, [5, 1])
+        self.assertEqual(list(self.r.events), [{"original": 500, "physical": 812, "attempt": 2,
+                                                "voltage": 365, "ir": 20, "grade": 1, "at": 0.0}])
+        self.assertEqual(self.r.status()["remeasure"]["paired"], 1)
+
+    def test_exit_without_measurement_stays_unknown(self):
+        self.set(D2031=600)
+        self.set(D2032=900)                 # ladder never measured (contract not in the ladder yet)
+        self.set(D2030=900)
+        self.assertEqual(self.e.grades, [9])
+        self.assertEqual((self.r.rm_missing, len(self.r.events)), (1, 0))
+
+    def test_two_cells_in_the_loop_keep_their_order(self):
+        self.set(D2031=1)
+        self.measure(360, 20, 2)
+        self.set(D2031=2)
+        self.measure(370, 50, 3)
+        self.set(D2032=11)
+        self.set(D2032=12)
+        self.set(D2030=12)
+        self.set(D2030=11)
+        self.assertEqual(self.e.grades, [3, 2])
+
+    def test_seq_cleared_to_zero_is_not_a_measurement(self):
+        self.measure(360, 20, 2)
+        self.set(D2588=0)
+        self.assertEqual(self.r.rm_measured, 1)
+
+    def test_no_contract_keeps_old_behaviour(self):
+        r = GradeRouter({"exits": EXITS, "pulse_ms": 0}, self.rw)
+        self.assertIsNone(r.rm)
+        self.assertNotIn("remeasure", r.status())
+
+
 if __name__ == "__main__":
     unittest.main()
 

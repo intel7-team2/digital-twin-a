@@ -12,8 +12,14 @@ Now:
        writes D2561 and pulses M2544 - the moment role2's own C# bridge used to inject grades.
 
 Rework returns carry a new physical ID; the ReworkTracker maps it back to the original ID. A cell
-whose grade is unknown (never measured, or a rework return without a new measurement contract) gets
+whose grade is unknown (never measured, or a rework return without a re-measurement) gets
 `unknown_grade` (default 9 = NG) and is counted, never silently guessed from order.
+
+Re-measurement (12/7 contract, docs/role2/remeasure-contract.md): the role2 ladder measures each cell
+entering the MC5 loop (X1104 falling, same rules as role1) into D2590 voltage / D2591 IR / D2592 grade
+and then increments D2588. The cell leaves MC5 under a new part ID; at that exit (ReworkTracker) the
+oldest measurement not yet used is given to the original ID, so the cell's next pass at D2030 gets the
+new grade. An exit with no measurement before it stays unknown (NG) and is counted as `rm_missing`.
 
     [grade_id]
     enabled = true
@@ -24,10 +30,11 @@ whose grade is unknown (never measured, or a rework return without a new measure
     unknown_grade = 9
     capacity = 256
     exits = [ { discharge = "M2403", id = "D2400", grade = "D2405" }, ... ]
+    remeasure = { seq = "D2588", voltage = "D2590", ir = "D2591", grade = "D2592" }   # optional
 """
 from __future__ import annotations
 
-from collections import OrderedDict
+from collections import OrderedDict, deque
 import logging
 import threading
 import time
@@ -54,13 +61,60 @@ class GradeRouter:
         self.last_vision: int | None = None
         self.registered = self.routed = self.unknown = self.no_id = self.evicted = 0
         self.last: dict | None = None
+        rm = cfg.get("remeasure")
+        self.rm = ({k: Device.parse(rm[k]) for k in ("seq", "voltage", "ir", "grade")}
+                   if rm and rework is not None else None)
+        self.rm_last_seq: int | None = None
+        self.rm_waiting: deque[dict] = deque(maxlen=16)   # measured at MC5 entry, exit not seen yet
+        self.rm_exits_seen = rework.exit_total if self.rm else 0
+        self.rm_resets = getattr(rework, "resets", 0)
+        self.rm_measured = self.rm_paired = self.rm_missing = self.rm_dropped = 0
+        self.events: deque[dict] = deque(maxlen=256)     # re-measurements for the collector (cell.test_end)
         self._lock = threading.Lock()   # pulses run in threads; keep D2561/M2544 pairs apart
 
     def devices(self) -> set[Device]:
-        out = {self.vision, self.grade_to, self.strobe}
+        out = {self.vision, self.grade_to, self.strobe} | set((self.rm or {}).values())
         for d, i, g in self.exits:
             out |= {d, i, g}
         return out
+
+    def _remember(self, cell: int, grade: int) -> None:
+        self.grades.pop(cell, None)
+        self.grades[cell] = grade
+        self.registered += 1
+        while len(self.grades) > self.capacity:
+            self.grades.popitem(last=False)
+            self.evicted += 1
+
+    def _remeasure(self, snap) -> None:
+        raw, rm, rw = snap.raw, self.rm, self.rework
+        if rw.resets != self.rm_resets:        # operator reset: part IDs and the loop start over
+            self.rm_resets = rw.resets
+            self.rm_waiting.clear()
+        if rm["seq"] in raw:
+            seq = raw[rm["seq"]]
+            # seq back to 0 = role2 cleared its D25xx block (line stop), not a measurement
+            if self.rm_last_seq is not None and seq and seq != self.rm_last_seq:
+                grade = raw.get(rm["grade"], 0)
+                if grade:
+                    if len(self.rm_waiting) == self.rm_waiting.maxlen:
+                        self.rm_dropped += 1
+                    self.rm_waiting.append({"voltage": raw.get(rm["voltage"], 0), "ir": raw.get(rm["ir"], 0),
+                                            "grade": grade, "at": snap.at})
+                    self.rm_measured += 1
+            self.rm_last_seq = seq
+        for n, original, physical, attempt in list(rw.exit_log):
+            if n <= self.rm_exits_seen:
+                continue
+            self.rm_exits_seen = n
+            if not self.rm_waiting:
+                self.rm_missing += 1
+                log.warning("MC5 exit %s (original %s) without a re-measurement -> unknown grade", physical, original)
+                continue
+            m = self.rm_waiting.popleft()
+            self._remember(original, m["grade"])
+            self.rm_paired += 1
+            self.events.append({"original": original, "physical": physical, "attempt": attempt + 1, **m})
 
     def _original(self, phys: int) -> int:
         if self.rework is not None:
@@ -82,13 +136,10 @@ class GradeRouter:
                     self.no_id += 1
                     log.warning("discharge %s without id/grade (id=%s grade=%s)", discharge, cell, grade)
                 else:
-                    self.grades.pop(cell, None)
-                    self.grades[cell] = grade
-                    self.registered += 1
-                    while len(self.grades) > self.capacity:
-                        self.grades.popitem(last=False)
-                        self.evicted += 1
+                    self._remember(cell, grade)
             self.prev[discharge] = now
+        if self.rm:
+            self._remeasure(snap)
         if self.vision not in raw:
             return
         seen = raw[self.vision]
@@ -116,4 +167,7 @@ class GradeRouter:
     def status(self) -> dict:
         return {"grade_id": True, "pending": len(self.grades), "registered": self.registered,
                 "routed": self.routed, "unknown": self.unknown, "no_id": self.no_id,
-                "evicted": self.evicted, "last": self.last}
+                "evicted": self.evicted, "last": self.last,
+                **({"remeasure": {"measured": self.rm_measured, "paired": self.rm_paired,
+                                  "waiting": len(self.rm_waiting), "missing": self.rm_missing,
+                                  "dropped": self.rm_dropped}} if self.rm else {})}

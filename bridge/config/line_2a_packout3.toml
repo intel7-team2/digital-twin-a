@@ -110,6 +110,10 @@ exits = [
   { discharge = "M2423", id = "D2420", grade = "D2425" },
   { discharge = "M2433", id = "D2430", grade = "D2435" },
 ]
+# ② 재측정 (12/7 계약, docs/role2/remeasure-contract.md): ② 래더가 MC5 루프 진입(X1104 ↓)마다 D2590 전압 /
+# D2591 저항 / D2592 등급을 쓰고 D2588 순번을 올린다. MC5 출구(rework exit)에서 원래 ID에 새 등급을 붙이고
+# cell.test_end(2A-RT, attempt 2+)를 보낸다. 래더가 아직 D2588을 안 올리면 지금처럼 NG.
+remeasure = { seq = "D2588", voltage = "D2590", ir = "D2591", grade = "D2592" }
 
 [heartbeat]
 device = "M2252"            # role1 ladder does not watch it yet; plc_tag left out (no PLC heartbeat bit)

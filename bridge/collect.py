@@ -152,9 +152,12 @@ class Rule:
 
 
 class Collector:
-    def __init__(self, engine: Engine, cfg: dict, line: str = "2A", alarms=None, desk=None, rework=None):
+    def __init__(self, engine: Engine, cfg: dict, line: str = "2A", alarms=None, desk=None, rework=None,
+                 remeasure=None):
         self.engine, self.cfg, self.line, self.alarms, self.desk = engine, cfg, line, alarms, desk
         self.rework = rework  # ReworkTracker: new physical ID after MC5 -> original ID and attempt count
+        self.remeasure = remeasure  # GradeRouter with a remeasure contract: role2 MC5 measurements
+        self.remeasure_station = cfg.get("remeasure_station", "2A-RT")  # battery-db 재검 스테이션
         self.rules = [Rule(r) for r in cfg.get("rule", [])]
         for r in self.rules:
             for name in ([r.when] + [t for t, _ in r.values.values()] + ([r.cell_id] if r.cell_id else [])
@@ -284,6 +287,15 @@ class Collector:
                     payload["cell_no_source"] = "bridge"  # no PLC cell number yet (interface.md D2100)
                 self._add(r.event_type, r.station, entity, payload, snap.at)
             r.prev = now
+        if self.remeasure is not None:
+            events = self.remeasure.events
+            while events:
+                m = events.popleft()
+                payload = {"ocv_mv": m["voltage"] * 10, "ir_mohm": m["ir"], "vxr": m["voltage"] * m["ir"],
+                           "result_code": m["grade"], "source_ladder": "role2", "cell_no_source": "fio_part_id",
+                           "physical_id": m["physical"], "attempt": m["attempt"]}
+                entity = self._logical(m["original"], payload)
+                self._add("cell.test_end", self.remeasure_station, entity, payload, m["at"])
         if self.alarms is not None:
             evs = list(self.alarms.events)
             for e in evs:
@@ -322,15 +334,18 @@ class Collector:
             if self.rework.blocked:  # map may be stale or missing exits: no identity rather than a wrong one
                 payload["identity_blocked"] = self.rework.blocked
                 return None
-            if self.rework.resets != self.resets_seen:
-                self.id_epoch += 1
-                self.resets_seen = self.rework.resets
-                self.outbox.set_meta("id_epoch", self.id_epoch)
-                self.outbox.set_meta("rework_resets", self.resets_seen)
             # single dict reads; the MC5 exit and this discharge cannot be the same cell at once
             original = self.rework.identities.get(physical, physical)
             attempt = self.rework.attempts.get(original, 0) + 1
         payload["attempt"] = attempt
+        return self._logical(original, payload)
+
+    def _logical(self, original: int, payload: dict) -> str | None:
+        if self.rework is not None and self.rework.resets != self.resets_seen:
+            self.id_epoch += 1
+            self.resets_seen = self.rework.resets
+            self.outbox.set_meta("id_epoch", self.id_epoch)
+            self.outbox.set_meta("rework_resets", self.resets_seen)
         if self.id_epoch > 9 or original > 99999:
             payload["id_epoch_overflow"] = self.id_epoch
             return None

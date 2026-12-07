@@ -32,6 +32,10 @@ class ReworkTracker:
         self.desired: dict[Device, int] = {}
         self.blocked: str | None = None
         self.entries = self.exits = self.unmatched = 0
+        # (n, original, new physical ID, attempt) per MC5 exit; n counts up for the bridge's lifetime so
+        # readers (grade_id remeasure pairing) can tell which exits they have already seen.
+        self.exit_total = 0
+        self.exit_log: deque[tuple[int, int, int, int]] = deque(maxlen=256)
         self.resets = 0  # operator resets; physical IDs may start again after one
         self.state_path = Path(cfg["state_path"]) if cfg.get("state_path") else None
         self.storage_error: str | None = None
@@ -156,6 +160,8 @@ class ReworkTracker:
                     self.identities[exit_id] = original
                     self.attempts[original] = attempt
                     self.exits += 1
+                    self.exit_total += 1
+                    self.exit_log.append((self.exit_total, original, exit_id, attempt))
                     for offset, value in enumerate((original, exit_id, attempt), start=1):
                         self._set(offset, value)
                     self._set(4, len(self.queue))

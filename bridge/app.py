@@ -63,7 +63,9 @@ class Bridge:
             self.mc = McServer(hmi.get("host", "127.0.0.1"), int(hmi.get("port", 5010)), gateway)
         col = cfg.get("collector", {})
         self.collector = (Collector(self.engine, col, self.line, self.alarms, self.desk,
-                                    rework=self.links.rework if self.links else None)
+                                    rework=self.links.rework if self.links else None,
+                                    remeasure=(self.links.grade_id if self.links and self.links.grade_id
+                                               and self.links.grade_id.rm else None))
                           if col.get("enabled") else None)
         live = cfg.get("live")
         self.live = LiveApi(self.engine, live, self.line, self.fio, self.heartbeat, cfg.get("compat"),

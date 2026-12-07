@@ -15,7 +15,7 @@ from bridge.tags import TagTable
 from bridge.tests.test_e2e import wait_until
 
 KEY = "test-key-not-secret"
-STATIONS = {"2A-IN", "2A-T1", "2A-T2"}
+STATIONS = {"2A-IN", "2A-T1", "2A-T2", "2A-RT"}
 
 
 class FakeApi:
@@ -105,11 +105,11 @@ class CollectorTest(unittest.TestCase):
         self.api.stop()
         self.tmp.cleanup()
 
-    def make(self, key=KEY, rules=RULES, station="2A-IN", rework=None, outbox="o.sqlite3"):
+    def make(self, key=KEY, rules=RULES, station="2A-IN", rework=None, outbox="o.sqlite3", remeasure=None):
         cfg = {"enabled": True, "rule": rules, "outbox_path": str(Path(self.tmp.name) / outbox),
                "flush_ms": 50, "event_station": station, "end_run_on_stop": True}
         with mock.patch.dict("os.environ", {"BATTERY_API_URL": self.api.url, "BATTERY_API_KEY": key}):
-            return Collector(self.engine, cfg, rework=rework)
+            return Collector(self.engine, cfg, rework=rework, remeasure=remeasure)
 
     def pulse(self, device, level=1):
         self.plc.poke(device, level)
@@ -212,6 +212,28 @@ class CollectorTest(unittest.TestCase):
                          [(101, 1), (205, 2), (None, 1)])
         self.assertTrue(evs[2]["payload"]["cell_id_missing"])
         self.assertEqual(col.cell_no, 0, "no bridge numbers when the part ID is the identity")
+        col.stop()
+
+    def test_role2_remeasure_is_a_second_test_of_the_same_cell(self):
+        from collections import deque
+        from types import SimpleNamespace
+
+        class Rework:
+            identities, attempts, blocked, resets = {812: 500}, {500: 1}, None, 0
+
+        rm = SimpleNamespace(events=deque())
+        col = self.make(rules=[dict(RULES[0], cell_id="t1_cell")], rework=Rework(), remeasure=rm)
+        col.start()
+        time.sleep(0.1)
+        rm.events.append({"original": 500, "physical": 812, "attempt": 2, "voltage": 365, "ir": 20,
+                          "grade": 1, "at": time.time()})
+        ev = self.sent(1)[0]
+        self.assertEqual((ev["event_type"], ev["station_code"], ev["entity_id"]),
+                         ("cell.test_end", "2A-RT", "R0001-000500"))
+        self.assertEqual({k: ev["payload"][k] for k in ("ocv_mv", "ir_mohm", "vxr", "result_code", "attempt",
+                                                         "physical_id", "source_ladder")},
+                         {"ocv_mv": 3650, "ir_mohm": 20, "vxr": 7300, "result_code": 1, "attempt": 2,
+                          "physical_id": 812, "source_ladder": "role2"})
         col.stop()
 
     def test_values_latched_at_measure_end_go_with_the_discharged_cell(self):
