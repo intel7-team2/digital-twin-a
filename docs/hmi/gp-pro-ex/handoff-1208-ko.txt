@@ -1,0 +1,8 @@
+﻿2A HMI 인계 (12/7)
+Cellect-2A-PCAT.prxe = 회색 기본 화면 8개를 반영한 GP-Pro EX 4.09 원본.
+2A-HMI-gray = 배경 10개와 버튼 배치표 layout.csv.
+집의 4.09에서 원본 열기 → Project > Save As → Save as type: Project File (*.prx) → Save as version: 4.08을 포함하는 항목 선택 → Cellect-2A-PCAT-v408.prx로 저장. 원본 보관.
+4.08에서 변환본 열기 → Conversion Results 확인 → F12에서 메인/설비/검사/포장/알람 순서로 점검.
+4.09에서 하단 라벨과 기존 터치 영역 불일치 확인. layout.csv에 맞춰 Footer 1 버튼과 메인/상세 부품 위치 조정.
+저장 시 Global D-Script [0] Warning 1509가 표시됨. WinGP 실제 연결 및 4.08 실행은 미검증.
+공식 변환 안내: https://www.pro-face.com/otasuke/files/manual/gpproex/new/refer/mergedProjects/starttoquit/starttoquit_ov_versiondown.htm
