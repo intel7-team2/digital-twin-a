@@ -1909,7 +1909,7 @@
     <ComponentIO Index="10" CurrentOperatingMode="0" />
     <OperatingMode Description="$C_BeltConveyor_OM_SingleBinary_NAME">
       <GroupIO Description="Default">
-        <BinaryOutput Name="Belt Conveyor (4m) 10" Address="300" Key="78370e19-cfbb-4f73-91bb-5c7f389b21ed" OpenCircuit="False" ShortCircuit="False" UseForcedValue="True" ForcedValue="True" />
+        <BinaryOutput Name="Belt Conveyor (4m) 10" Address="300" Key="78370e19-cfbb-4f73-91bb-5c7f389b21ed" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="True" />
       </GroupIO>
     </OperatingMode>
     <Encoder Enabled="False" />
@@ -1927,7 +1927,7 @@
     <ComponentIO Index="0" CurrentOperatingMode="0" />
     <OperatingMode Description="$C_CurvedRollerConveyor_OM_CW_NAME">
       <GroupIO Description="Default">
-        <BinaryOutput Name="Curved Belt Conveyor 0 CW" Address="301" Key="30c75776-23f9-457c-b086-2cde08951f22" OpenCircuit="False" ShortCircuit="False" UseForcedValue="True" ForcedValue="True" />
+        <BinaryOutput Name="Curved Belt Conveyor 0 CW" Address="301" Key="30c75776-23f9-457c-b086-2cde08951f22" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="True" />
       </GroupIO>
     </OperatingMode>
     <Encoder Enabled="False" />
@@ -1969,7 +1969,7 @@
     <ComponentIO Index="1" CurrentOperatingMode="0" />
     <OperatingMode Description="$C_CurvedRollerConveyor_OM_CW_NAME">
       <GroupIO Description="Default">
-        <BinaryOutput Name="Curved Belt Conveyor 1 CW" Address="302" Key="61c28591-e69d-4c87-acdb-23a5650ccffd" OpenCircuit="False" ShortCircuit="False" UseForcedValue="True" ForcedValue="True" />
+        <BinaryOutput Name="Curved Belt Conveyor 1 CW" Address="302" Key="61c28591-e69d-4c87-acdb-23a5650ccffd" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="True" />
       </GroupIO>
     </OperatingMode>
     <Encoder Enabled="False" />
@@ -2065,7 +2065,7 @@
     <ComponentIO Index="5" CurrentOperatingMode="0" />
     <OperatingMode Description="$C_BeltConveyor_OM_SingleBinary_NAME">
       <GroupIO Description="Default">
-        <BinaryOutput Name="Belt Conveyor (2m) 5" Address="303" Key="7e4fc8d9-3de6-449c-bbf1-432ac10bc7ab" OpenCircuit="False" ShortCircuit="False" UseForcedValue="True" ForcedValue="True" />
+        <BinaryOutput Name="Belt Conveyor (2m) 5" Address="303" Key="7e4fc8d9-3de6-449c-bbf1-432ac10bc7ab" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="True" />
       </GroupIO>
     </OperatingMode>
     <Encoder Enabled="False" />
@@ -2083,7 +2083,7 @@
     <ComponentIO Index="7" CurrentOperatingMode="0" />
     <OperatingMode Description="$C_BeltConveyor_OM_SingleBinary_NAME">
       <GroupIO Description="Default">
-        <BinaryOutput Name="Belt Conveyor (2m) 7" Address="304" Key="34699b87-5ef6-42d1-ad6f-fb368df1b822" OpenCircuit="False" ShortCircuit="False" UseForcedValue="True" ForcedValue="True" />
+        <BinaryOutput Name="Belt Conveyor (2m) 7" Address="304" Key="34699b87-5ef6-42d1-ad6f-fb368df1b822" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="True" />
       </GroupIO>
     </OperatingMode>
     <Encoder Enabled="False" />
@@ -2101,7 +2101,7 @@
     <ComponentIO Index="8" CurrentOperatingMode="0" />
     <OperatingMode Description="$C_BeltConveyor_OM_SingleBinary_NAME">
       <GroupIO Description="Default">
-        <BinaryOutput Name="Belt Conveyor (2m) 8" Address="305" Key="c5bc03f1-45d6-4939-96ab-1d79f06ddf7d" OpenCircuit="False" ShortCircuit="False" UseForcedValue="True" ForcedValue="True" />
+        <BinaryOutput Name="Belt Conveyor (2m) 8" Address="305" Key="c5bc03f1-45d6-4939-96ab-1d79f06ddf7d" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="True" />
       </GroupIO>
     </OperatingMode>
     <Encoder Enabled="False" />
@@ -2131,7 +2131,7 @@
     <ComponentIO Index="9" CurrentOperatingMode="0" />
     <OperatingMode Description="$C_BeltConveyor_OM_SingleBinary_NAME">
       <GroupIO Description="Default">
-        <BinaryOutput Name="Belt Conveyor (2m) 9" Address="306" Key="bce8f3df-6b12-4302-8baf-16c45f6658e8" OpenCircuit="False" ShortCircuit="False" UseForcedValue="True" ForcedValue="True" />
+        <BinaryOutput Name="Belt Conveyor (2m) 9" Address="306" Key="bce8f3df-6b12-4302-8baf-16c45f6658e8" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="True" />
       </GroupIO>
     </OperatingMode>
     <Encoder Enabled="False" />
@@ -2149,7 +2149,7 @@
     <ComponentIO Index="10" CurrentOperatingMode="0" />
     <OperatingMode Description="$C_BeltConveyor_OM_SingleBinary_NAME">
       <GroupIO Description="Default">
-        <BinaryOutput Name="Belt Conveyor (2m) 10" Address="307" Key="20d9f89b-060c-474c-9959-5089a9160b4d" OpenCircuit="False" ShortCircuit="False" UseForcedValue="True" ForcedValue="True" />
+        <BinaryOutput Name="Belt Conveyor (2m) 10" Address="307" Key="20d9f89b-060c-474c-9959-5089a9160b4d" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="True" />
       </GroupIO>
     </OperatingMode>
     <Encoder Enabled="False" />
@@ -2167,7 +2167,7 @@
     <ComponentIO Index="11" CurrentOperatingMode="0" />
     <OperatingMode Description="$C_BeltConveyor_OM_SingleBinary_NAME">
       <GroupIO Description="Default">
-        <BinaryOutput Name="Belt Conveyor (2m) 11" Address="308" Key="7c280346-255a-4a69-a6ad-62dea7d5760a" OpenCircuit="False" ShortCircuit="False" UseForcedValue="True" ForcedValue="True" />
+        <BinaryOutput Name="Belt Conveyor (2m) 11" Address="308" Key="7c280346-255a-4a69-a6ad-62dea7d5760a" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="True" />
       </GroupIO>
     </OperatingMode>
     <Encoder Enabled="False" />
@@ -2185,7 +2185,7 @@
     <ComponentIO Index="12" CurrentOperatingMode="0" />
     <OperatingMode Description="$C_BeltConveyor_OM_SingleBinary_NAME">
       <GroupIO Description="Default">
-        <BinaryOutput Name="Belt Conveyor (2m) 12" Address="309" Key="52c97650-4c9a-459e-84dd-f4457d5a7c89" OpenCircuit="False" ShortCircuit="False" UseForcedValue="True" ForcedValue="True" />
+        <BinaryOutput Name="Belt Conveyor (2m) 12" Address="309" Key="52c97650-4c9a-459e-84dd-f4457d5a7c89" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="True" />
       </GroupIO>
     </OperatingMode>
     <Encoder Enabled="False" />
@@ -2215,7 +2215,7 @@
     <ComponentIO Index="13" CurrentOperatingMode="0" />
     <OperatingMode Description="$C_BeltConveyor_OM_SingleBinary_NAME">
       <GroupIO Description="Default">
-        <BinaryOutput Name="Belt Conveyor (2m) 13" Address="310" Key="5f419e78-222c-43a6-92b3-321c2a1b6e34" OpenCircuit="False" ShortCircuit="False" UseForcedValue="True" ForcedValue="True" />
+        <BinaryOutput Name="Belt Conveyor (2m) 13" Address="310" Key="5f419e78-222c-43a6-92b3-321c2a1b6e34" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="True" />
       </GroupIO>
     </OperatingMode>
     <Encoder Enabled="False" />
@@ -2245,7 +2245,7 @@
     <ComponentIO Index="14" CurrentOperatingMode="0" />
     <OperatingMode Description="$C_BeltConveyor_OM_SingleBinary_NAME">
       <GroupIO Description="Default">
-        <BinaryOutput Name="Belt Conveyor (2m) 14" Address="311" Key="ffdc90f2-d2c9-4821-9aec-3b5091e099a2" OpenCircuit="False" ShortCircuit="False" UseForcedValue="True" ForcedValue="True" />
+        <BinaryOutput Name="Belt Conveyor (2m) 14" Address="311" Key="ffdc90f2-d2c9-4821-9aec-3b5091e099a2" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="True" />
       </GroupIO>
     </OperatingMode>
     <Encoder Enabled="False" />
@@ -2263,7 +2263,7 @@
     <ComponentIO Index="15" CurrentOperatingMode="0" />
     <OperatingMode Description="$C_BeltConveyor_OM_SingleBinary_NAME">
       <GroupIO Description="Default">
-        <BinaryOutput Name="Belt Conveyor (2m) 15" Address="312" Key="c8e17e97-15a9-4c50-8e79-ab66dad1e14c" OpenCircuit="False" ShortCircuit="False" UseForcedValue="True" ForcedValue="True" />
+        <BinaryOutput Name="Belt Conveyor (2m) 15" Address="312" Key="c8e17e97-15a9-4c50-8e79-ab66dad1e14c" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="True" />
       </GroupIO>
     </OperatingMode>
     <Encoder Enabled="False" />
@@ -2293,7 +2293,7 @@
     <ComponentIO Index="16" CurrentOperatingMode="0" />
     <OperatingMode Description="$C_BeltConveyor_OM_SingleBinary_NAME">
       <GroupIO Description="Default">
-        <BinaryOutput Name="Belt Conveyor (2m) 16" Address="313" Key="8d1d70cf-054d-450c-8a11-40c90cb8aa59" OpenCircuit="False" ShortCircuit="False" UseForcedValue="True" ForcedValue="True" />
+        <BinaryOutput Name="Belt Conveyor (2m) 16" Address="313" Key="8d1d70cf-054d-450c-8a11-40c90cb8aa59" OpenCircuit="False" ShortCircuit="False" UseForcedValue="False" ForcedValue="True" />
       </GroupIO>
     </OperatingMode>
     <Encoder Enabled="False" />
@@ -4647,7 +4647,7 @@
       <PointIOOffset BitInputOffset="0" BitOutputOffset="0" FloatInputOffset="0" FloatOutputOffset="0" IntInputOffset="0" IntOutputOffset="0" NumericInputOffset="100" NumericOutputOffset="100" />
     </MHJ>
     <ModbusTCPClient>
-      <PointIOCount BitInputCount="68" BitOutputCount="117" FloatInputCount="0" FloatOutputCount="0" IntInputCount="0" IntOutputCount="0" NumericInputCount="19" NumericOutputCount="12" />
+      <PointIOCount BitInputCount="68" BitOutputCount="131" FloatInputCount="0" FloatOutputCount="0" IntInputCount="0" IntOutputCount="0" NumericInputCount="19" NumericOutputCount="12" />
       <PointIOOffset BitInputOffset="0" BitOutputOffset="0" FloatInputOffset="0" FloatOutputOffset="0" IntInputOffset="0" IntOutputOffset="0" NumericInputOffset="0" NumericOutputOffset="0" />
       <BitInput0 PointIOKey="0441bf09-128c-4b54-b796-2e3c00f2971c" />
       <BitInput1 PointIOKey="e29bbbdc-a085-404b-a0f1-07d6aa122da6" />
@@ -4834,6 +4834,20 @@
       <BitOutput114 PointIOKey="e483da40-458f-4c16-8700-d5a213cf5bb0" />
       <BitOutput115 PointIOKey="0a135fbb-c1f7-4f18-a4f5-23f832df6d1c" />
       <BitOutput116 PointIOKey="f9c8024e-f467-4569-9ac9-190971b8ad3a" />
+      <BitOutput117 PointIOKey="78370e19-cfbb-4f73-91bb-5c7f389b21ed" />
+      <BitOutput118 PointIOKey="30c75776-23f9-457c-b086-2cde08951f22" />
+      <BitOutput119 PointIOKey="61c28591-e69d-4c87-acdb-23a5650ccffd" />
+      <BitOutput120 PointIOKey="7e4fc8d9-3de6-449c-bbf1-432ac10bc7ab" />
+      <BitOutput121 PointIOKey="34699b87-5ef6-42d1-ad6f-fb368df1b822" />
+      <BitOutput122 PointIOKey="c5bc03f1-45d6-4939-96ab-1d79f06ddf7d" />
+      <BitOutput123 PointIOKey="bce8f3df-6b12-4302-8baf-16c45f6658e8" />
+      <BitOutput124 PointIOKey="20d9f89b-060c-474c-9959-5089a9160b4d" />
+      <BitOutput125 PointIOKey="7c280346-255a-4a69-a6ad-62dea7d5760a" />
+      <BitOutput126 PointIOKey="52c97650-4c9a-459e-84dd-f4457d5a7c89" />
+      <BitOutput127 PointIOKey="5f419e78-222c-43a6-92b3-321c2a1b6e34" />
+      <BitOutput128 PointIOKey="ffdc90f2-d2c9-4821-9aec-3b5091e099a2" />
+      <BitOutput129 PointIOKey="c8e17e97-15a9-4c50-8e79-ab66dad1e14c" />
+      <BitOutput130 PointIOKey="8d1d70cf-054d-450c-8a11-40c90cb8aa59" />
       <NumericInput0 PointIOKey="709b202c-e8ff-4216-9905-feee4799f59d" />
       <NumericInput1 PointIOKey="15b8d3dd-0ba2-49b5-8c26-944512175d80" />
       <NumericInput2 PointIOKey="f52be890-d213-490b-b335-9beb381c7795" />

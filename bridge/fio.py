@@ -138,8 +138,10 @@ class FioModel:
         return [snap.raw.get(d, 0) for d in self.act_devs]
 
     def read_discrete_inputs(self, address, count):
-        self._check(address, count)
-        out = self.actuators() + [0] * (SIZE - self.act_count)
+        capacity = max(SIZE, self.act_count)
+        if address + count > capacity:
+            raise IndexError(address + count)
+        out = self.actuators() + [0] * (capacity - self.act_count)
         return out[address:address + count]
 
     def read_coils(self, address, count):

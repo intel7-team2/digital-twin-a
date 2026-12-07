@@ -7,7 +7,13 @@
 
 현재 계획서는 [v0.18 (hwp)](docs/plan_v0.18.hwp)다. 교수님 피드백(계획서는 hwp로 통일, 보고서처럼 너무 자세하지 않게)에 맞춰 과정 양식과 1조a 계획서 구성을 섞어 다시 썼다. 계획서에서 뺀 상세 규칙은 [설계 메모](docs/design-notes.md)에 있다. 팀 구분은 2A(후공정은 2B), 지도교수는 김유성 교수님이다. [검토·인계 노트](docs/handoff/HANDOFF_2026-11-17.md)에 문제 정의와 미확정 항목을 정리했다.
 
-## 이 PC에서 시연하기
+## 팀 최종 통합본 실행
+
+루트의 **[공통 브리지.pyw](공통%20브리지.pyw)**를 연다. **GX 프로젝트 열기**에서 `Team_2A.gxw`를 열고 Simulator A를 RUN으로 올린다. 한 CPU에서 투입·측정(MAIN), 분류(SORTER), 포장(PACKOUT)을 실행한다.
+
+**ON → 통합 씬 열기** 순서로 누른 뒤 Factory I/O에서 F4 → Connect → Play → 조작반의 초록 Start를 누른다. 포장 A/B/C 세 레인의 로봇과 셀 ID 추적을 공통 브리지 하나가 처리한다. 기본 실행은 로컬 시연이며 팀 DB 기록은 꺼져 있다. [실행 설정과 시운전 확인 항목](docs/final/packout3-integration.md)
+
+## 초기 소프트 PLC 시연
 
 1. 루트의 `START_LINE.cmd`를 더블클릭한다. 로컬 소프트 PLC와 Factory I/O가 준비된다.
 2. Factory I/O 상단 **▶**를 누른다. 입고 → 검사 → NG/A/B/C 분류를 시연한다. 4셀 공급은 추가 검증이 필요하다.

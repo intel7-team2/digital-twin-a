@@ -9,7 +9,8 @@ try {
     # one element, so ReadDeviceBlock would write past it. ActUtlType ships an interop assembly;
     # ActProgType does not, so one is generated once from its type library into a cache folder.
     $cache = Join-Path $env:LOCALAPPDATA 'cellect-bridge'
-    $control = 'C:\MELSEC\Act\Control'
+    $control = Join-Path ${env:ProgramFiles(x86)} 'MELSOFT\ACT\Control'
+    if (-not (Test-Path -LiteralPath $control -PathType Container)) { $control = 'C:\MELSEC\Act\Control' }
     if ($cfg.target -eq 'station') {
         $dll = Join-Path $control 'ActUtlTypeLib.dll'; $cls = 'ActUtlTypeLib.ActUtlTypeClass'
     } else {
@@ -25,7 +26,9 @@ public static class Tlb {
     [DllImport("oleaut32.dll", CharSet=CharSet.Unicode, PreserveSig=false)]
     public static extern void LoadTypeLibEx(string file, int kind, [MarshalAs(UnmanagedType.Interface)] out object lib); }
 '@
-            $lib = $null; [Tlb]::LoadTypeLibEx((Join-Path $control 'ActProgType.dll'), 2, [ref]$lib)
+            $typeLibrary = Join-Path $control 'ActProgType.tlb'
+            if (-not (Test-Path -LiteralPath $typeLibrary -PathType Leaf)) { $typeLibrary = Join-Path $control 'ActProgType.dll' }
+            $lib = $null; [Tlb]::LoadTypeLibEx($typeLibrary, 2, [ref]$lib)
             $asm = (New-Object Runtime.InteropServices.TypeLibConverter).ConvertTypeLibToAssembly(
                 $lib, $dll, 0, (New-Object TlbSink), $null, $null, 'Interop.ActProgTypeLib', $null)
             $asm.Save('Interop.ActProgTypeLib.dll')

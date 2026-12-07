@@ -33,11 +33,14 @@ import copy
 import csv
 import re
 import subprocess
+import sys
 import uuid
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
+from plc.pil2ya_packout_io_mapping import GROUPS, load_assignments, mapped_ports
 SCENES = ROOT / "factoryio" / "scenes"
 SRC = {"1": "role1_pivot_arm_sorter", "2": "role2_sorter", "3": "pil2ya_packout"}
 OUT = SCENES / "line_2a_full.factoryio"
@@ -109,16 +112,19 @@ def role3_devices(root: ET.Element, names: dict[str, str]) -> dict[str, str]:
     constants = {node.targets[0].id: ast.literal_eval(node.value) for node in ast.parse(src).body
                  if isinstance(node, ast.Assign) and isinstance(node.targets[0], ast.Name)
                  and node.targets[0].id in wanted}
-    tables = {"BitInput": tuple(constants["INPUTS"].values()),
-              "BitOutput": tuple(constants["OUTPUTS"].values()),
-              "NumericInput": constants["NUMERIC_DEVICES"],
-              "NumericOutput": (*constants["TARGET_DEVICES"], constants["CONVEYOR_SPEED_DEVICE"])}
+    ports = mapped_ports({"coil": tuple(constants["INPUTS"].values()),
+                          "input": tuple(constants["OUTPUTS"].values()),
+                          "holding": constants["NUMERIC_DEVICES"],
+                          "register": (*constants["TARGET_DEVICES"], constants["CONVEYOR_SPEED_DEVICE"])},
+                         load_assignments())
+    tables = {GROUPS[group][-1]: devices for group, devices in ports.items()}
     out = {}
     for item in root.find("Drivers/ModbusTCPClient"):
         match = re.fullmatch(r"(BitInput|BitOutput|NumericInput|NumericOutput)(\d+)", item.tag)
         if not match:
             continue
-        device = tables[match[1]][int(match[2])]
+        table, port = tables[match[1]], int(match[2])
+        device = table[port] if port < len(table) else None
         if not device:
             continue
         if device.startswith("M") and 2500 <= int(device[1:]) <= 2599:

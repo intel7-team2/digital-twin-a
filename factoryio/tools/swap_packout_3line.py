@@ -37,6 +37,7 @@ SCENES = ROOT / "factoryio" / "scenes"
 PACKOUT = ROOT / "plc" / "pil2ya_packout_3line"
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from merge_line import IO_TAGS, io_names, near, pos, update_config  # noqa: E402
+from add_lane_vision import add_sensors  # noqa: E402
 
 KINDS = ("BitInput", "BitOutput", "NumericInput", "NumericOutput")
 PORT_GROUP = {"BitInput": "coil", "BitOutput": "input", "NumericInput": "holding", "NumericOutput": "register"}
@@ -203,6 +204,18 @@ def main() -> None:
         if dup:
             raise SystemExit(f"{k}: device used twice {sorted(dup)}")
 
+    # The team wired these formerly forced belts to the common run bit, in this port order.
+    belt_names = ["Belt Conveyor (4m) 10", "Curved Belt Conveyor 0 CW", "Curved Belt Conveyor 1 CW",
+                  *(f"Belt Conveyor (2m) {n}" for n in (5, *range(7, 17)))]
+    belts = {e.get("Name"): e for e in line.iter("BinaryOutput") if e.get("Name") in belt_names}
+    for name in belt_names:
+        belt = belts[name]
+        belt.set("UseForcedValue", "False")
+        new["BitOutput"].append((belt.get("Key"), "M2000"))
+    for key, name, word in add_sensors(line):
+        point_name[key] = name
+        new["NumericInput"].append((key, word))
+
     mb = line.find("Drivers/ModbusTCPClient")
     for c in list(mb):
         if re.fullmatch(r"(BitInput|BitOutput|NumericInput|NumericOutput)\d+", c.tag) or c.tag == "PointIOCount":
@@ -225,7 +238,8 @@ def main() -> None:
     with open(a.output, "w", encoding="utf-8-sig", newline="\r\n") as f:
         f.write(ET.tostring(line, encoding="unicode") + "\n")
 
-    rows = [{"kind": k, "index": n, "role": "", "name": point_name.get(key, ""), "device": dev}
+    rows = [{"kind": k, "index": n, "role": "role1" if k == "BitOutput" and dev == "M2000" else "",
+             "name": point_name.get(key, ""), "device": dev}
             for k in KINDS for n, (key, dev) in enumerate(new[k])]
     rows[len(new["BitInput"]) - 3]["name"] = "Running"
     with open(a.output.with_suffix(".io.csv"), "w", encoding="utf-8-sig", newline="") as f:

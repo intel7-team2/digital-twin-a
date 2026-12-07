@@ -384,17 +384,25 @@ if __name__ == "__main__":
 
 
 class ConfigLoadTest(unittest.TestCase):
+    def build_offline(self, cfg):
+        from bridge.app import Bridge
+        for section in ("fio", "hmi", "live"):
+            cfg[section]["port"] = 0
+        with mock.patch.dict("os.environ", {"BATTERY_API_URL": "", "BATTERY_API_KEY": ""}):
+            bridge = Bridge(cfg, driver_factory=MemoryDriver)
+        for server in (bridge.fio.server, bridge.mc, bridge.live.server):
+            self.addCleanup(server.server_close)
+        return bridge
+
     def test_packout3_wires_remeasure_and_lanes_into_the_collector(self):
         import tomllib
-        from bridge.app import Bridge
         root = Path(__file__).resolve().parents[2]
         cfg = tomllib.loads((root / "bridge/config/line_2a_packout3.toml").read_text(encoding="utf-8"))
         with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
             cfg["collector"] |= {"enabled": True, "outbox_path": str(Path(tmp) / "o.sqlite3")}
             cfg["rework"]["state_path"] = str(Path(tmp) / "rework.json")
             cfg.pop("sim", None)
-            with mock.patch.dict("os.environ", {"BATTERY_API_URL": "", "BATTERY_API_KEY": ""}):
-                bridge = Bridge(cfg, driver_factory=MemoryDriver)
+            bridge = self.build_offline(cfg)
             col = bridge.collector
             self.assertIs(col.remeasure, bridge.links.grade_id)
             self.assertIs(col.lanes, bridge.links.lanes)
@@ -403,15 +411,13 @@ class ConfigLoadTest(unittest.TestCase):
 
     def test_fixed_candidate_collector_builds(self):
         import tomllib
-        from bridge.app import Bridge
         root = Path(__file__).resolve().parents[2]
         cfg = tomllib.loads((root / "bridge/config/line_2a_fixed_candidate.toml").read_text(encoding="utf-8"))
         with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
             cfg["collector"] |= {"enabled": True, "outbox_path": str(Path(tmp) / "o.sqlite3")}
             cfg["rework"]["state_path"] = str(Path(tmp) / "rework.json")
             cfg.pop("sim", None)
-            with mock.patch.dict("os.environ", {"BATTERY_API_URL": "", "BATTERY_API_KEY": ""}):
-                bridge = Bridge(cfg, driver_factory=MemoryDriver)
+            bridge = self.build_offline(cfg)
             col = bridge.collector
             self.assertIs(col.rework, bridge.links.rework)
             self.assertEqual([(r.when, r.latch, r.cell_id) for r in col.rules],

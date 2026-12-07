@@ -23,23 +23,16 @@ LANES = (("L1", "cell ref sensor1", "D2603", 199), ("L2", "L2 cell pickup sensor
          ("L3", "L3 cell pickup sensor", "D2605", 101))
 
 
-def main():
-    ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--scene", type=Path, required=True)
-    a = ap.parse_args()
-    tree = ET.parse(a.scene)
-    root = tree.getroot()
+def add_sensors(root):
+    """Create the three pick visions and return their point keys, names and PLC words."""
     objs = root.findall("Object")
 
     def by_name(name):
         return next(o for o in objs if any(e.get("Name") == name for e in o.iter()))
 
     template = by_name("Exit Vision 2 (ID)")
-    drv = root.find("Drivers/ModbusTCPClient")
-    ports = sorted(int(c.tag[len("NumericInput"):]) for c in drv if c.tag.startswith("NumericInput"))
-    port = ports[-1] + 1
     addr = max(int(e.get("Address")) for e in root.iter("IntInput")) + 1
-    rows = []
+    points = []
     for lane, sensor, reg, belt_z in LANES:
         name = f"{lane} Pick Vision (ID)"
         if any(e.get("Name") == name for e in root.iter("IntInput")):
@@ -54,9 +47,23 @@ def main():
         io.set("Name", name)
         io.set("Address", str(addr)); addr += 1
         root.append(v)
-        ET.SubElement(drv, f"NumericInput{port}", PointIOKey=io.get("Key"))
+        points.append((io.get("Key"), name, reg))
+    return points
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--scene", type=Path, required=True)
+    a = ap.parse_args()
+    tree = ET.parse(a.scene)
+    root = tree.getroot()
+    drv = root.find("Drivers/ModbusTCPClient")
+    port = max(int(c.tag[len("NumericInput"):]) for c in drv if c.tag.startswith("NumericInput")) + 1
+    rows = []
+    for key, name, reg in add_sensors(root):
+        ET.SubElement(drv, f"NumericInput{port}", PointIOKey=key)
         rows.append(f"NumericInput,{port},,{name},{reg}")
-        print(f"{name}: x {sx - 2:g} z {belt_z} -> NumericInput{port} -> {reg}")
+        print(f"{name} -> NumericInput{port} -> {reg}")
         port += 1
     counts = drv.find("PointIOCount")
     if counts is not None:  # Factory I/O only sends this many numeric inputs

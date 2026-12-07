@@ -215,3 +215,17 @@ NumericOutput,11,,L3 cell conv,D2080
 NumericInput,16,,L1 Pick Vision (ID),D2603
 NumericInput,17,,L2 Pick Vision (ID),D2604
 NumericInput,18,,L3 Pick Vision (ID),D2605
+BitOutput,117,role1,Belt Conveyor (4m) 10,M2000
+BitOutput,118,role1,Curved Belt Conveyor 0 CW,M2000
+BitOutput,119,role1,Curved Belt Conveyor 1 CW,M2000
+BitOutput,120,role1,Belt Conveyor (2m) 5,M2000
+BitOutput,121,role1,Belt Conveyor (2m) 7,M2000
+BitOutput,122,role1,Belt Conveyor (2m) 8,M2000
+BitOutput,123,role1,Belt Conveyor (2m) 9,M2000
+BitOutput,124,role1,Belt Conveyor (2m) 10,M2000
+BitOutput,125,role1,Belt Conveyor (2m) 11,M2000
+BitOutput,126,role1,Belt Conveyor (2m) 12,M2000
+BitOutput,127,role1,Belt Conveyor (2m) 13,M2000
+BitOutput,128,role1,Belt Conveyor (2m) 14,M2000
+BitOutput,129,role1,Belt Conveyor (2m) 15,M2000
+BitOutput,130,role1,Belt Conveyor (2m) 16,M2000

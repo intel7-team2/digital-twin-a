@@ -1,4 +1,28 @@
-# 3라인 포장 통합 실행 (12/6)
+# 2A 통합 라인 실행
+
+## 기본 실행 · 팀 최종 단일 CPU (12/7)
+
+1. Windows에 GX Works2, GX Simulator2, MX Component, Factory I/O, Python 3.11 이상이 필요하다. 기존 브리지가 실행 중이면 해당 시연을 정상 종료한 뒤 전환한다. DB 기록 중이면 STOP 후 outbox 대기 0을 확인하고 기존 브리지를 종료해 회차를 닫는다.
+2. [공통 브리지](../../공통%20브리지.pyw)의 **GX 프로젝트 열기**로 [Team_2A.gxw](../../plc/team_single_cpu/Team_2A.gxw)를 연다. Debug → Start/Stop Simulation에서 **Simulator A 한 대**를 RUN으로 올린다. MAIN·SORTER·PACKOUT을 이 프로젝트가 함께 실행한다.
+3. **ON → 통합 씬 열기**로 [팀 씬](../../factoryio/scenes/line_2a_packout3.factoryio)을 연다. F4에서 Modbus TCP/IP Client, 127.0.0.1:502, Slave ID 1, Scale 100을 확인한다. Connect → Play → 초록 Start 순서로 시작한다.
+4. 공통 브리지 창에서 GX와 Factory I/O 연결, 세 로봇의 READY를 확인한다. 상태와 추적 카운터는 [로컬 상태 화면](http://127.0.0.1:8765/health)에서 볼 수 있다. CLI 실행은 `START_TEAM_FINAL.cmd`, 파일·포트 점검은 `START_TEAM_FINAL.cmd --check`, 기존 3 CPU 구성은 `START_TEAM_FINAL.cmd --split`을 사용한다. 팀 DB 기록은 CLI의 `--db`를 명시할 때 켜진다.
+
+| 항목 | 통합본에서 쓰는 설정 |
+|---|---|
+| 포장 레인 A/B/C | pil2ya의 L1/L2/L3. 공통 브리지가 레인별 XYZ 피드백, READY/ARM, Grab 응답 후 50 ms 대기를 처리한다. 포장 단독 GUI는 별도 시연에 사용한다. |
+| 컨베이어 | Factory I/O 디지털 출력 131개 중 117~130은 M2000을 따른다. STOP 시 해당 벨트 14개가 멈춰야 한다. |
+| 셀 ID | 숫자 입력 19개 중 16~18이 레인별 픽업 비전이다. D2603~D2605에서 실물을 읽고 M2828/M3036/M3056의 상승 시 적재를 기록한다. |
+| 속도 | 미픽업 수가 2개 이상이면 0.60 V, 그전에는 3.70 V. 단일 CPU GXW와 동봉 CSV는 PLC 팀 원본이다. 분리형 Simulator C에서도 같은 감속을 사용한다. |
+
+팀 ZIP의 GXW·SORTER.csv·PACKOUT.csv는 바이트 단위로 원본과 일치한다. 씬은 원본 객체 284개에 픽업 비전 3개를 추가했다. 메모리 PLC와 별도 로컬 포트에서 두 실행 설정 모두 출력 131개 읽기, M2000에 따른 벨트 14개 ON/OFF, 레인별 ID 수신, 로봇 3대 READY를 확인했다.
+
+### PLC 팀에 확인할 항목
+
+- **연속 적재와 셀 유실**. 이전 분리형 run 12에서 3.70 V 고정 시 비전이 적재 6건을 모두 식별했지만, 각 레인은 2셀 뒤 멈췄다. 감속을 쓰는 통합본에서는 같은 레인에 연속 투입해 4셀 팔레트 배출까지 확인한다. 피벗 암에서 셀이 떨어지는지, 픽업 센서가 셀 사이에 다시 열리는지, 실물 ID와 `cell.packed`·`by_vision`·`lost`가 맞는지 함께 본다.
+- **재측정**. 팀이 내보낸 SORTER.csv에는 D2588 순번과 D2590~D2592 측정값이 없다. 통합 GX에서 MC5 복귀 셀 한 개로 해당 값과 순번 갱신을 확인한다. 값이 게시되지 않으면 브리지는 복귀 셀을 NG로 처리한다. [PLC 재측정 계약](../role2/remeasure-contract.md)
+- **테스트 셀 에미터**. 단일 CPU PACKOUT.csv에는 M2850/M3002/M3016을 SET하는 명령이 남아 있다. 통합 씬의 3개 테스트 에미터는 제거되어 해당 출력은 연결되지 않는다. 원격의 `no_cell_emitter`는 단독 주소의 Q03UDV 사본이다. 단일 CPU 래더에서도 정리할 경우 팀 주소와 초기화 범위를 유지한다.
+
+## 기존 분리형 시운전 (12/6 기록)
 
 pil2ya 3라인 포장(`1db4ba6`)을 팀 라인에 붙인 판. 브랜치 `feat/packout-3line`.
 
@@ -114,6 +138,6 @@ PLC 담당이 확인할 것 3가지:
 브리지가 하는 일 (`bridge/lanes.py`):
 
 - ②에 등급을 넘길 때(D2030) `cell.sorted`를 보낸다. A/B/C는 `2A-LA/LB/LC`, 등급을 알던 NG는 `2A-RJ2`다. 이때 셀 ID를 그 레인의 대기 줄에 넣는다.
-- 놓음 비트가 ↑이면 대기 줄 맨 앞 셀로 `cell.packed`(`2A-BOX`)를 보낸다. 팔레트 번호는 `A-1`, `A-2`처럼 레인별로 매기고, 슬롯은 1~4다.
-- 레인 안에서는 순서로 셀을 맞춘다(포장에 셀 ID 비전 없음). 대기 줄이 비어 있는데 놓으면 `missing`으로 세고 아무것도 보내지 않는다.
+- 놓음 비트가 ↑이면 픽업 비전이 본 셀로 `cell.packed`(`2A-BOX`)를 보낸다. 팔레트 번호는 `A-1`, `A-2`처럼 레인별로 매기고, 슬롯은 1~4다.
+- 비전이 읽은 ID 앞에서 누락된 셀은 `lost`로 센다. 비전 판독이 없으면 분류 대기 순서를 따르고, 양쪽에 ID가 없으면 `missing`으로 센다.
 - 확인은 `/health`의 `links`에서 한다. `lanes`의 `sorted`·`packed`·`missing`·`queued`, `grade_id.remeasure`의 `paired`·`missing`을 본다.
