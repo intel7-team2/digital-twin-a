@@ -833,7 +833,7 @@ table.tb td.num { font-family: 'Barlow Semi Condensed', 'IBM Plex Sans KR', sans
 
     <div class="key a" style="--d:5">
       <b>한 줄 요약</b>
-      <span>라인은 89분 멈추지 않고 돌았고 모든 셀이 DB로 추적됨 · 품질 기준(편차·분류·유출)은 미달</span>
+      <span>89분 연속 운전 · 적재한 413셀 모두 DB로 추적 · 검증 기준 5개는 모두 미달</span>
     </div>
   </div>
   <div class="fo"><span>2A 배터리 셀 디지털 트윈 · 최종 발표 (12/8)</span><span>공정 설계 · 운전 결과 · 검증 (2026-12-07 run 16 기준)</span></div>
@@ -1083,7 +1083,7 @@ table.tb td.num { font-family: 'Barlow Semi Condensed', 'IBM Plex Sans KR', sans
           <div><h3 style="font-size:20px">3D 라인</h3><div class="mut" style="font-size:13.5px">Factory I/O</div></div>
         </div>
         <div style="margin-top:14px;display:flex;gap:6px;flex-wrap:wrap">
-          <span class="code-pill">입력 36</span><span class="code-pill">출력 87</span><span class="code-pill">로봇 XYZ</span>
+          <span class="code-pill">디지털 입력 68</span><span class="code-pill">출력 113</span><span class="code-pill">로봇 XYZ</span>
         </div>
       </div>
 
@@ -1159,7 +1159,7 @@ table.tb td.num { font-family: 'Barlow Semi Condensed', 'IBM Plex Sans KR', sans
       <!-- Measured latency box (1A + 2B style) -->
       <div class="card a" style="--d:9;position:absolute;right:20px;top:532px;width:348px;height:86px;padding:12px 18px;display:flex;flex-direction:column;justify-content:center;border-left:4px solid var(--nv)">
         <div class="k">run 16 기록 (12/7 · 89분)</div>
-        <div style="font-size:14.5px;font-weight:700;color:var(--nv);margin-top:4px">이벤트 <span style="color:var(--ac)">1,398건</span> · 전송 대기·실패 <span style="color:var(--good)">0건</span></div>
+        <div style="font-size:14.5px;font-weight:700;color:var(--nv);margin-top:4px">DB 이벤트 <span style="color:var(--ac)">1,398건</span> (event_log)</div>
         <div class="mut" style="font-size:12.5px;margin-top:2px">outbox 경유 · 같은 셀 ID로 측정→적재 연결</div>
       </div>
     </div>
@@ -1567,7 +1567,7 @@ table.tb td.num { font-family: 'Barlow Semi Condensed', 'IBM Plex Sans KR', sans
 
     <div class="key a" style="--d:4">
       <b>run 16</b>
-      <span>측정 · 판정 · 분류 · 레인 진입 · 팔레트 적재 이벤트 <strong>1,398건</strong> · 전송 대기·실패 <strong>0건</strong> · 적재 셀 413개 모두 측정 기록까지 연결</span>
+      <span>측정 · 판정 · 분류 · 레인 진입 · 팔레트 적재 이벤트 <strong>1,398건</strong> (event_log) · 적재 셀 <strong>413개 모두</strong> 측정 기록까지 연결</span>
     </div>
   </div>
   <div class="fo"><span>2A 배터리 셀 디지털 트윈 · 최종 발표 (12/8)</span><span>검증 쿼리: docs/final/acceptance.sql · 결과 docs/final/run-16.txt</span></div>
@@ -1576,7 +1576,7 @@ table.tb td.num { font-family: 'Barlow Semi Condensed', 'IBM Plex Sans KR', sans
 <section class="slide">
   <div class="hd">
     <div class="hd-top"><div class="no">03 운전 결과</div><div class="pg-top"></div></div>
-    <h1>run 16 — <em>89분 연속 운전</em>, 셀 473개를 끝까지</h1>
+    <h1>run 16 — <em>89분 연속 운전</em>, 검사 473 → 팔레트 104</h1>
   </div>
   <div class="bd">
     <div class="row grow" style="gap:22px;align-items:stretch">
@@ -1589,7 +1589,7 @@ table.tb td.num { font-family: 'Barlow Semi Condensed', 'IBM Plex Sans KR', sans
         </div>
         <div class="row" style="gap:14px;flex:1">
           <div class="card kpi a" style="--d:5;flex:1"><div class="v" style="color:var(--good)">100<small>%</small></div><div class="l">적재 셀 ID ↔ 측정 기록</div></div>
-          <div class="card kpi a" style="--d:6;flex:1"><div class="v">17</div><div class="l">재측정 후 복귀 셀</div></div>
+          <div class="card kpi a" style="--d:6;flex:1"><div class="v">17</div><div class="l">재측정 셀</div></div>
         </div>
       </div>
     </div>
@@ -1632,11 +1632,11 @@ table.tb td.num { font-family: 'Barlow Semi Condensed', 'IBM Plex Sans KR', sans
       <div class="media  a" style="--d:1;width:960px"><video src="media/sorter.mp4" poster="media/sorter.jpg" muted loop playsinline preload="auto"></video><div class="media-cap"><i></i>빨간 상자 = 비전 ID 판독</div><div class="speed">×1.5</div></div>
       <div class="col grow" style="gap:14px">
         <div class="card kpi a" style="--d:2;flex:1"><div class="v">467</div><div class="l">분류 셀 (run 16)</div></div>
-        <div class="card kpi a" style="--d:3;flex:1"><div class="v" style="color:var(--good)">464</div><div class="l">판정 등급 = 진입 레인</div></div>
+        <div class="card kpi a" style="--d:3;flex:1"><div class="v" style="color:var(--good)">464</div><div class="l">판정 등급 = 분류 요청 레인</div></div>
         <div class="card kpi a" style="--d:4;flex:1"><div class="v" style="color:var(--ng)">3</div><div class="l">오류 · 재측정 합격 셀이 NG 레인으로</div></div>
       </div>
     </div>
-    <div class="key warn a" style="--d:5"><b>확인된 문제</b><span>오류 3건 모두 <strong>2A-RT 재측정 후 합격 판정</strong>을 받은 셀 · 분류 요청이 NG로 나감 (원인 추적 중)</span></div>
+    <div class="key warn a" style="--d:5"><b>확인된 문제</b><span>요청 오류 3건 = <strong>2A-RT 재측정 합격 셀</strong>이 NG 요청 · 적재 레인 불일치 <strong>9건</strong> (B 요청 7 · 요청 없음 1 · NG 요청 1이 C 팔레트)</span></div>
   </div>
   <div class="fo"><span>2A 배터리 셀 디지털 트윈 · 최종 발표 (12/8)</span><span>acceptance.sql 2 · 판정 등급과 분류 요청 레인 대조</span></div>
 </section>
@@ -1654,7 +1654,7 @@ table.tb td.num { font-family: 'Barlow Semi Condensed', 'IBM Plex Sans KR', sans
       </div>
       <div class="col" style="flex:1;gap:14px">
         <div class="media grow a" style="--d:3;"><video src="media/pack.mp4" poster="media/pack.jpg" muted loop playsinline preload="auto"></video><div class="media-cap"><i></i>레인별 갠트리 · 4셀 적재 → 출고</div><div class="speed">×2</div></div>
-        <div class="card pad-sm a" style="--d:4;display:flex;align-items:center;justify-content:space-between;gap:0"><div style="flex:1;padding:0 16px"><div class="scale-v" style="font-size:36px;font-weight:700;color:var(--nv);line-height:1">104<small style="font-family:'IBM Plex Sans KR';font-size:15px;color:var(--g2);margin-left:3px">개</small></div><div class="mut" style="font-size:13px;margin-top:4px">출고 팔레트</div></div><div class="vl"></div><div style="flex:1;padding:0 16px"><div class="scale-v" style="font-size:36px;font-weight:700;color:var(--nv);line-height:1">17<small style="font-family:'IBM Plex Sans KR';font-size:15px;color:var(--g2);margin-left:3px">셀</small></div><div class="mut" style="font-size:13px;margin-top:4px">재측정 후 복귀</div></div><div class="vl"></div><div style="flex:1;padding:0 16px"><div class="scale-v" style="font-size:36px;font-weight:700;color:var(--nv);line-height:1">6<small style="font-family:'IBM Plex Sans KR';font-size:15px;color:var(--g2);margin-left:3px">개</small></div><div class="mut" style="font-size:13px;margin-top:4px">등급 혼합 팔레트</div></div></div>
+        <div class="card pad-sm a" style="--d:4;display:flex;align-items:center;justify-content:space-between;gap:0"><div style="flex:1;padding:0 16px"><div class="scale-v" style="font-size:36px;font-weight:700;color:var(--nv);line-height:1">104<small style="font-family:'IBM Plex Sans KR';font-size:15px;color:var(--g2);margin-left:3px">개</small></div><div class="mut" style="font-size:13px;margin-top:4px">출고 팔레트</div></div><div class="vl"></div><div style="flex:1;padding:0 16px"><div class="scale-v" style="font-size:36px;font-weight:700;color:var(--nv);line-height:1">17<small style="font-family:'IBM Plex Sans KR';font-size:15px;color:var(--g2);margin-left:3px">셀</small></div><div class="mut" style="font-size:13px;margin-top:4px">재측정 셀</div></div><div class="vl"></div><div style="flex:1;padding:0 16px"><div class="scale-v" style="font-size:36px;font-weight:700;color:var(--nv);line-height:1">6<small style="font-family:'IBM Plex Sans KR';font-size:15px;color:var(--g2);margin-left:3px">개</small></div><div class="mut" style="font-size:13px;margin-top:4px">등급 혼합 팔레트</div></div></div>
       </div>
     </div>
   </div>
@@ -1747,7 +1747,7 @@ table.tb td.num { font-family: 'Barlow Semi Condensed', 'IBM Plex Sans KR', sans
       <div class="media fit a" style="--d:1;width:760px"><video src="media/alarm.mp4" poster="media/alarm.jpg" muted loop playsinline preload="auto"></video><div class="media-cap"><i></i>run 17 · Factory I/O 연결 끊김 → 알람 배너 (빨간 상자)</div></div>
       <div class="card a" style="--d:2;flex:1;overflow:hidden"><table class="tb"><tr><th>No</th><th>상황</th><th>기대 동작</th><th>결과</th></tr><tr><td class="num">1</td><td>센서 신호 안 들어옴</td><td class="txt">타임아웃 알람, 구역 정지</td><td><span class="verdict na">미시험</span></td></tr><tr><td class="num">2</td><td>센서 계속 켜짐</td><td class="txt">잔류 감지 알람, 투입 금지</td><td><span class="verdict na">미시험</span></td></tr><tr><td class="num">3</td><td>셀 걸림(잼)</td><td class="txt">구역 정지, 상류 대기</td><td><span class="verdict na">미시험</span></td></tr><tr><td class="num">4</td><td>비상정지</td><td class="txt">전 구역 정지 → 리셋 → 재기동</td><td><span class="verdict na">미시험</span></td></tr><tr><td class="num">5</td><td>레인 가득 참</td><td class="txt">그 구간 투입 대기</td><td><span class="verdict na">미시험</span></td></tr><tr><td class="num">6</td><td>LOT 불량 반복</td><td class="txt">LOT 보류, 공급 차단</td><td><span class="verdict na">미시험</span></td></tr><tr><td class="num">7</td><td>조립 설비 미준비</td><td class="txt">세트 공급 대기</td><td><span class="verdict na">미시험</span></td></tr><tr><td class="num">8</td><td>통신 끊김</td><td class="txt">전 구역 정지, 재연결 후 복구</td><td><span class="pill ok">알람 20 발생·해제</span></td></tr></table></div>
     </div>
-    <div class="key warn a" style="--d:3"><b>범위</b><span>알람은 브리지 통신 알람만 기록 (22:47:20 발생 → 22:47:27 해제) · <strong>PLC 알람 워드(D2910~) 미구현</strong>으로 나머지 7건은 시험 못 함</span></div>
+    <div class="key warn a" style="--d:3"><b>범위</b><span>run 17 알람 20 발생 22:47:20 → 해제 22:47:27 (run-17.txt) · 전 구역 정지·복구 동작은 기록 없음 · <strong>PLC 알람 워드(D2910~) 미구현</strong>으로 7건 미시험</span></div>
   </div>
   <div class="fo"><span>2A 배터리 셀 디지털 트윈 · 최종 발표 (12/8)</span><span>계획서 v0.18 비정상 8건 · DB alarm.raised / alarm.cleared</span></div>
 </section>
@@ -1755,13 +1755,13 @@ table.tb td.num { font-family: 'Barlow Semi Condensed', 'IBM Plex Sans KR', sans
 <section class="slide">
   <div class="hd">
     <div class="hd-top"><div class="no">04 검증과 남은 과제</div><div class="pg-top"></div></div>
-    <h1>검증 기준 대비 — <em>추적은 달성</em>, 편차 · 분류 · 유출은 미달</h1>
+    <h1>검증 기준 대비 — ID 추적은 100%, <em>기준 5개는 모두 미달</em></h1>
   </div>
   <div class="bd">
     <div class="card a" style="--d:1;overflow:hidden"><table class="tb" style="font-size:16px">
-      <tr><th>기준 (계획서 v0.18)</th><th>목표</th><th>run 16 · 89분 · 473셀</th><th>run 19 · 21분 · 114셀</th><th>판정</th></tr><tr><td><b>세트 전압 편차 감소</b></td><td>50% 이상</td><td class="verdict ng">15.1% (202.8 → 172.3 mV)</td><td class="verdict ng">13.9% (190.0 → 163.6 mV)</td><td><span class="pill wip">미달</span></td></tr><tr><td><b>분류 오류</b></td><td>0건</td><td class="verdict ng">3건 / 467셀</td><td class="verdict ng">1건 / 107셀</td><td><span class="pill wip">미달</span></td></tr><tr><td><b>NG · 재측정 셀 유출</b></td><td>0건</td><td class="verdict ng">NG 1 · 재측정 1</td><td class="verdict ng">재측정 1</td><td><span class="pill wip">미달</span></td></tr><tr><td><b>팔레트 셀 ID 추적</b></td><td>100%</td><td class="verdict ok">100% (413/413)</td><td class="verdict ok">100% (102/102)</td><td><span class="pill ok">달성</span></td></tr><tr><td><b>비정상 8건</b></td><td>8건 일치</td><td class="verdict ng">1건 시험 (run 17)</td><td class="verdict na">—</td><td><span class="pill wip">미달</span></td></tr>
+      <tr><th>기준 (계획서 v0.18)</th><th>목표</th><th>run 16 · 89분 · 473셀</th><th>run 19 · 21분 · 114셀</th><th>판정</th></tr><tr><td><b>세트 전압 편차 감소</b></td><td>50% 이상</td><td class="verdict ng">15.1% (202.8 → 172.3 mV)</td><td class="verdict ng">13.9% (190.0 → 163.6 mV)</td><td><span class="pill wip">미달</span></td></tr><tr><td><b>분류 오류</b></td><td>0건</td><td class="verdict ng">3건 / 467셀</td><td class="verdict ng">1건 / 107셀</td><td><span class="pill wip">미달</span></td></tr><tr><td><b>NG · 재측정 셀 유출</b></td><td>0건</td><td class="verdict ng">NG 1 · 재측정 1</td><td class="verdict ng">재측정 1</td><td><span class="pill wip">미달</span></td></tr><tr><td><b>셀 ID 추적 · 혼합 팔레트 0</b></td><td>100% · 0개</td><td class="verdict ng">100% (413/413) · 혼합 6</td><td class="verdict ng">100% (102/102) · 혼합 1</td><td><span class="pill wip">미달</span></td></tr><tr><td><b>비정상 8건</b></td><td>8건 일치</td><td class="verdict ng">1건 시험 (run 17)</td><td class="verdict na">—</td><td><span class="pill wip">미달</span></td></tr>
     </table></div>
-    <div class="card pad-sm a" style="--d:2;display:flex;align-items:center;justify-content:space-between;gap:0"><div style="flex:1;padding:0 16px"><div class="scale-v" style="font-size:36px;font-weight:700;color:var(--nv);line-height:1">1<small style="font-family:'IBM Plex Sans KR';font-size:15px;color:var(--g2);margin-left:3px">/ 5</small></div><div class="mut" style="font-size:13px;margin-top:4px">기준 달성</div></div><div class="vl"></div><div style="flex:1;padding:0 16px"><div class="scale-v" style="font-size:36px;font-weight:700;color:var(--nv);line-height:1">6<small style="font-family:'IBM Plex Sans KR';font-size:15px;color:var(--g2);margin-left:3px">개</small></div><div class="mut" style="font-size:13px;margin-top:4px">등급 혼합 팔레트 (run 16)</div></div><div class="vl"></div><div style="flex:1;padding:0 16px"><div class="scale-v" style="font-size:36px;font-weight:700;color:var(--nv);line-height:1">2<small style="font-family:'IBM Plex Sans KR';font-size:15px;color:var(--g2);margin-left:3px">개</small></div><div class="mut" style="font-size:13px;margin-top:4px">4셀 아닌 팔레트 (run 16)</div></div><div class="vl"></div><div style="flex:1;padding:0 16px"><div class="scale-v" style="font-size:36px;font-weight:700;color:var(--nv);line-height:1">0<small style="font-family:'IBM Plex Sans KR';font-size:15px;color:var(--g2);margin-left:3px">건</small></div><div class="mut" style="font-size:13px;margin-top:4px">운전 중 알람 (run 16 · 19)</div></div></div>
+    <div class="card pad-sm a" style="--d:2;display:flex;align-items:center;justify-content:space-between;gap:0"><div style="flex:1;padding:0 16px"><div class="scale-v" style="font-size:36px;font-weight:700;color:var(--nv);line-height:1">0<small style="font-family:'IBM Plex Sans KR';font-size:15px;color:var(--g2);margin-left:3px">/ 5</small></div><div class="mut" style="font-size:13px;margin-top:4px">기준 달성</div></div><div class="vl"></div><div style="flex:1;padding:0 16px"><div class="scale-v" style="font-size:36px;font-weight:700;color:var(--nv);line-height:1">6<small style="font-family:'IBM Plex Sans KR';font-size:15px;color:var(--g2);margin-left:3px">개</small></div><div class="mut" style="font-size:13px;margin-top:4px">등급 혼합 팔레트 (run 16)</div></div><div class="vl"></div><div style="flex:1;padding:0 16px"><div class="scale-v" style="font-size:36px;font-weight:700;color:var(--nv);line-height:1">2<small style="font-family:'IBM Plex Sans KR';font-size:15px;color:var(--g2);margin-left:3px">개</small></div><div class="mut" style="font-size:13px;margin-top:4px">4셀 아닌 팔레트 (run 16)</div></div><div class="vl"></div><div style="flex:1;padding:0 16px"><div class="scale-v" style="font-size:36px;font-weight:700;color:var(--nv);line-height:1">0<small style="font-family:'IBM Plex Sans KR';font-size:15px;color:var(--g2);margin-left:3px">건</small></div><div class="mut" style="font-size:13px;margin-top:4px">운전 중 알람 (run 16 · 19)</div></div></div>
     <div class="key a" style="--d:3"><b>계산</b><span>공용 DB에서 <strong>같은 쿼리</strong>(acceptance.sql)로 두 회차 계산 · 편차는 같은 셀을 투입 순서 4개 묶음과 실제 팔레트 4개 묶음으로 비교</span></div>
   </div>
   <div class="fo"><span>2A 배터리 셀 디지털 트윈 · 최종 발표 (12/8)</span><span>docs/final/run-16.txt · run-19.txt</span></div>
@@ -1789,7 +1789,7 @@ table.tb td.num { font-family: 'Barlow Semi Condensed', 'IBM Plex Sans KR', sans
   <div class="bd">
     <div class="grow" style="display:flex;flex-direction:column;justify-content:center">
       <div class="pcr-row pcr-head"><div>증상</div><div></div><div>원인 · 근거</div><div></div><div>다음 조치</div></div>
-      <div class="pcr-row a" style="--d:1"><div class="pcr-cell pcr-p">B 레인 픽업 정체 → 혼합 팔레트 6 · 셀 누락</div><div class="ba-arw">→</div><div class="pcr-cell pcr-c">픽업 센서가 비었을 때 1 (active-low) · 셀이 붙어 오면 센서가 계속 막혀 픽업 신호(상승 에지)가 안 나옴</div><div class="ba-arw">→</div><div class="pcr-cell pcr-f wip"><span>두 번째 센서 또는 타이머</span><span class="pill wip">미해결</span></div></div><div class="pcr-row a" style="--d:2"><div class="pcr-cell pcr-p">재측정 합격 셀이 NG 레인으로</div><div class="ba-arw">→</div><div class="pcr-cell pcr-c">run 16 3건 · run 19 1건 · 모두 2A-RT 합격 판정 셀</div><div class="ba-arw">→</div><div class="pcr-cell pcr-f wip"><span>재측정 결과 → 분류 요청 경로 추적</span><span class="pill wip">원인 미확인</span></div></div><div class="pcr-row a" style="--d:3"><div class="pcr-cell pcr-p">세트 전압 편차 감소 15%</div><div class="ba-arw">→</div><div class="pcr-cell pcr-c">목표 50% · run 16에 혼합 팔레트 6개 포함</div><div class="ba-arw">→</div><div class="pcr-cell pcr-f part"><span>등급 폭 재검토 · 혼합 해소 후 재측정</span><span class="pill part">미달</span></div></div><div class="pcr-row a" style="--d:4"><div class="pcr-cell pcr-p">PLC 알람 · HMI 연동</div><div class="ba-arw">→</div><div class="pcr-cell pcr-c">알람은 브리지 통신 알람만 · PLC 알람 워드 미구현 · WinGP 실접속 미확인</div><div class="ba-arw">→</div><div class="pcr-cell pcr-f part"><span>알람 워드 구현 후 비정상 7건 시험</span><span class="pill part">미완</span></div></div>
+      <div class="pcr-row a" style="--d:1"><div class="pcr-cell pcr-p">B 레인 픽업 정체 → 혼합 팔레트 6 · 적재 레인 불일치 9</div><div class="ba-arw">→</div><div class="pcr-cell pcr-c">픽업 센서가 비었을 때 1 (active-low) · 셀이 붙어 오면 센서가 계속 막혀 픽업 신호(상승 에지)가 안 나옴</div><div class="ba-arw">→</div><div class="pcr-cell pcr-f wip"><span>두 번째 센서 또는 타이머</span><span class="pill wip">미해결</span></div></div><div class="pcr-row a" style="--d:2"><div class="pcr-cell pcr-p">재측정 합격 셀이 NG 레인으로</div><div class="ba-arw">→</div><div class="pcr-cell pcr-c">run 16 3건 · run 19 1건 · 모두 2A-RT 합격 판정 셀</div><div class="ba-arw">→</div><div class="pcr-cell pcr-f wip"><span>재측정 결과 → 분류 요청 경로 추적</span><span class="pill wip">원인 미확인</span></div></div><div class="pcr-row a" style="--d:3"><div class="pcr-cell pcr-p">세트 전압 편차 감소 15%</div><div class="ba-arw">→</div><div class="pcr-cell pcr-c">목표 50% · run 16에 혼합 팔레트 6개 포함</div><div class="ba-arw">→</div><div class="pcr-cell pcr-f part"><span>등급 폭 재검토 · 혼합 해소 후 재측정</span><span class="pill part">미달</span></div></div><div class="pcr-row a" style="--d:4"><div class="pcr-cell pcr-p">PLC 알람 · HMI 연동</div><div class="ba-arw">→</div><div class="pcr-cell pcr-c">알람은 브리지 통신 알람만 · PLC 알람 워드 미구현 · WinGP 실접속 미확인</div><div class="ba-arw">→</div><div class="pcr-cell pcr-f part"><span>알람 워드 구현 후 비정상 7건 시험</span><span class="pill part">미완</span></div></div>
     </div>
     <div class="key warn a" style="--d:5"><b>시도</b><span>픽업 조건을 에지 → 레벨로 바꾼 패치는 <strong>모든 레인을 멈추게 해서 되돌림</strong> · 센서가 비었을 때 켜지는 구조라 레벨 조건은 항상 참</span></div>
   </div>
@@ -1812,7 +1812,7 @@ table.tb td.num { font-family: 'Barlow Semi Condensed', 'IBM Plex Sans KR', sans
           <li>89분 연속 운전 <span class="mut" style="font-size:14px">(run 16 · 알람 0)</span></li>
           <li>검사 473 → 팔레트 104 <span class="mut" style="font-size:14px">(3레인)</span></li>
           <li>적재 셀 ID 추적 <span class="mut" style="font-size:14px">(100% · 413/413)</span></li>
-          <li>DB 이벤트 유실 0 <span class="mut" style="font-size:14px">(1,398건)</span></li>
+          <li>DB 이벤트 기록 <span class="mut" style="font-size:14px">(1,398건)</span></li>
           <li>통신 끊김 알람 발생·해제 <span class="mut" style="font-size:14px">(run 17)</span></li>
         </ul>
         <div class="card soft pad-sm" style="margin-top:auto;font-size:13.5px;color:var(--good);font-weight:700;background:var(--good-bg);border-color:var(--good-bd)">
@@ -1823,11 +1823,11 @@ table.tb td.num { font-family: 'Barlow Semi Condensed', 'IBM Plex Sans KR', sans
       <div class="card pad a" style="--d:2;flex:1;border-top:5px solid #D97706;display:flex;flex-direction:column;gap:14px">
         <div style="display:flex;justify-content:space-between;align-items:center">
           <div><div class="k">MISSED</div><h3 style="font-size:24px;color:var(--warn);margin-top:2px">미달 · 미완</h3></div>
-          <span class="pill part">미달 4/5</span>
+          <span class="pill part">미달 5/5</span>
         </div>
         <ul class="b a-st" style="font-size:18.5px;line-height:1.95;margin-top:6px">
           <li>세트 전압 편차 감소 15% <span class="mut" style="font-size:14px">(목표 50%)</span></li>
-          <li>분류 오류 3 · 유출 2 <span class="mut" style="font-size:14px">(목표 0)</span></li>
+          <li>분류 오류 3 · 유출 2 · 혼합 팔레트 6 <span class="mut" style="font-size:14px">(목표 0)</span></li>
           <li>비정상 8건 중 1건 시험</li>
           <li>HMI WinGP 실접속 미확인</li>
         </ul>
@@ -1855,7 +1855,7 @@ table.tb td.num { font-family: 'Barlow Semi Condensed', 'IBM Plex Sans KR', sans
 
     <div class="key a" style="--d:4;padding:20px 28px;font-size:19px">
       <b>한 줄 요약</b>
-      <span>가상 라인이 <strong>89분 동안 멈추지 않고</strong> 셀을 팔레트까지 보냈고, 모든 셀을 DB로 추적합니다. 다음은 <strong>품질 기준</strong>입니다.</span>
+      <span>가상 라인이 <strong>89분 동안 알람 없이</strong> 셀을 팔레트까지 보냈고, 적재한 셀은 모두 DB로 추적합니다. 다음은 <strong>품질 기준</strong>입니다.</span>
     </div>
   </div>
   <div class="fo"><span>2A 배터리 셀 디지털 트윈 · 최종 발표 (12/8)</span><b>감사합니다 · Q &amp; A</b></div>
@@ -1874,26 +1874,26 @@ table.tb td.num { font-family: 'Barlow Semi Condensed', 'IBM Plex Sans KR', sans
 <script>
 const NOTES = [
   "표지: 디지털 트윈 2A팀 최종 발표입니다. 배터리 셀을 측정하고 등급별로 나눠 4셀 팔레트로 포장하는 전공정을 가상 라인으로 만들고, 12월 7일 89분 연속 운전 결과로 말씀드리겠습니다.",
-  "목차: 라인 소개, 동작 원리, 운전 결과, 검증과 남은 과제 순서입니다. 결론부터 말씀드리면 라인은 89분 동안 멈추지 않고 돌았고 모든 셀이 DB로 추적됩니다. 품질 기준은 아직 미달입니다.",
+  "목차: 라인 소개, 동작 원리, 운전 결과, 검증과 남은 과제 순서입니다. 결론부터 말씀드리면 라인은 89분 연속 운전했고 적재한 셀은 모두 DB로 추적됩니다. 계획서 검증 기준 다섯 개는 모두 미달입니다.",
   "팀 구성입니다. PLC는 공정별로 세 명이 나눠 맡았고, 정연우님이 HMI와 Grafana, 제가 브리지와 공용 DB를 맡았습니다. 세 PLC 프로젝트는 12월 7일 단일 CPU 프로젝트 하나로 합쳐 2,037스텝입니다.",
   "공정 흐름: 셀은 투입, 측정기 4대 병렬 측정, 판정·합류, 등급별 분류, 로봇 포장 순서로 흐릅니다. 재측정 대상은 RT에서 다시 측정한 뒤 본선으로 돌아가고, NG는 따로 배출합니다.",
   "이것이 저희가 만든 라인입니다. 왼쪽에 측정기 4대, 가운데 A·B·C 세 포장 레인, 오른쪽 아래가 재측정 RT입니다. 12월 7일 run 16에서 89분 동안 473셀을 검사해 팔레트 104개를 출고했습니다.",
-  "시스템 구조: 가운데 Python 브리지가 Factory I/O(Modbus), HMI(MC 3E), GX Simulator2의 단일 CPU(MX Component), 공용 DB API를 연결합니다. 중간보고 때 PLC 3대였던 것을 단일 CPU 한 프로젝트로 합쳤고, run 16에서 이벤트 1,398건을 대기·실패 없이 DB에 넣었습니다.",
+  "시스템 구조: 가운데 Python 브리지가 Factory I/O(Modbus), HMI(MC 3E), GX Simulator2의 단일 CPU(MX Component), 공용 DB API를 연결합니다. 중간보고 때 PLC 3대였던 것을 단일 CPU 한 프로젝트로 합쳤고, run 16에서 이벤트 1,398건이 DB에 기록됐습니다.",
   "신호 흐름: 센서 감지, PLC 입력, 래더 판단, 출력, 3D 구동을 브리지 주기마다 반복합니다. 예시는 측정기 1 출구입니다.",
   "합류 제어 이유: 측정기 4대가 합류 벨트 1개를 공유하므로 동시 배출 시 충돌합니다. 철도 단선 통표처럼 공용 플래그 M2450 하나를 잡은 측정기만 진입하도록 설계했습니다.",
   "합류 제어 래더: 앞 장 순서도를 4개 렁으로 옮긴 실제 코드입니다. 오른쪽은 운전 중 GX Works2 모니터와 Factory I/O를 나란히 찍은 화면으로, 래더 비트가 켜지는 순간 벨트가 같이 움직입니다.",
-  "데이터 흐름: 측정값과 판정, 분류, 적재 이벤트를 브리지가 셀 ID와 회차 번호로 묶어 outbox를 거쳐 공용 API로 보냅니다. run 16에서 1,398건 중 대기나 실패로 남은 것은 0건이었습니다.",
-  "운전 결과 요약입니다. 12월 7일 run 16에서 89분 동안 멈추지 않고 473셀을 검사해 팔레트 104개를 출고했습니다. 중간보고 때 1셀 적재였던 것이 3레인 팔레트 출고까지 왔고, 적재한 413셀 모두 측정 기록까지 추적됩니다.",
+  "데이터 흐름: 측정값과 판정, 분류, 적재 이벤트를 브리지가 셀 ID와 회차 번호로 묶어 outbox를 거쳐 공용 API로 보냅니다. run 16에서 1,398건이 기록됐고, 적재한 413셀 모두 측정 기록까지 이어집니다.",
+  "운전 결과 요약입니다. 12월 7일 run 16에서 89분 동안 알람 없이 473셀을 검사해 팔레트 104개를 출고했습니다. 중간보고 때 1셀 적재였던 것이 3레인 팔레트 출고까지 왔고, 적재한 413셀 모두 측정 기록까지 추적됩니다.",
   "검사입니다. run 16에서 측정기 네 대가 112~125셀씩 고르게 나눠 검사했고, 측정기별 평균 OCV 차이는 최대 11 mV, IR 차이는 최대 2.5 mΩ입니다. RT는 재측정 전용으로 17셀을 다시 측정했습니다.",
-  "분류입니다. 빨간 상자가 비전 판독 위치로, 셀 ID를 읽어 DB의 판정 등급대로 A·B·C 레인에 넣습니다. 467셀 중 464셀이 일치했고, 틀린 3건은 모두 재측정에서 합격한 셀이 NG로 간 경우입니다.",
+  "분류입니다. 빨간 상자가 비전 판독 위치로, 셀 ID를 읽어 DB의 판정 등급대로 A·B·C 레인에 넣습니다. 467셀 중 464셀은 판정 등급과 분류 요청 레인이 일치했고, 틀린 3건은 모두 재측정에서 합격한 셀이 NG로 요청된 경우입니다. 또 B 레인 정체 때문에 9셀이 요청과 다른 C 팔레트에 적재됐습니다.",
   "재측정과 포장입니다. 재측정 대상 셀은 RT에서 다시 측정한 뒤 본선으로 돌아가고, 아래 영상은 한 셀을 따라 비전 판독을 거쳐 포장 레인까지 가는 모습입니다. 레인마다 갠트리가 같은 등급 셀 네 개를 팔레트에 올려 출고합니다. 등급이 섞인 팔레트 6개가 나왔고, 원인은 B 레인 픽업 정체입니다.",
   "SCADA입니다. 왼쪽 라인에서 팔레트가 출고되면 DB에 적재 이벤트가 기록되고, 10초 안에 오른쪽 관제 화면의 완료 Kit 숫자가 95에서 96으로 올라갑니다. 아래는 회차 총괄, 공정 평면도, 품질·설비, 알람 화면입니다.",
   "HMI입니다. GP-Pro EX로 운전 화면 8장을 작화했고 브리지 쪽 MC 3E 서버는 준비돼 있습니다. 발표 PC에서 WinGP로 실제 접속해 기동·정지하는 것은 확인하지 못했습니다.",
-  "비정상 상황입니다. 계획서의 8건 중 통신 끊김 1건만 시험했습니다. Factory I/O 연결을 끊자 브리지가 알람 20을 띄우고 출력을 멈췄고, 7초 뒤 해제가 DB에 기록됐습니다. PLC 쪽 알람 워드를 구현하지 못해 나머지 7건은 시험하지 못했습니다.",
-  "검증 기준 대비 결과입니다. 셀 ID 추적은 두 회차 모두 100%로 달성했습니다. 전압 편차 감소는 15.1%와 13.9%로 목표 50%에 못 미쳤고, 분류 오류와 재측정 셀 유출이 남았습니다. 두 회차 모두 같은 쿼리로 DB에서 계산했습니다.",
+  "비정상 상황입니다. 계획서의 8건 중 통신 끊김 1건만 시험했습니다. Factory I/O 연결을 끊자 브리지 알람 20이 발생했고 7초 뒤 해제가 DB에 기록됐습니다. 전 구역 정지와 복구 동작은 따로 기록하지 못했습니다. PLC 쪽 알람 워드를 구현하지 못해 나머지 7건은 시험하지 못했습니다.",
+  "검증 기준 대비 결과입니다. 셀 ID 추적은 두 회차 모두 100%지만, 등급이 섞인 팔레트가 있어 기준 4도 미달입니다. 전압 편차 감소는 15.1%와 13.9%로 목표 50%에 못 미쳤고, 분류 오류와 재측정 셀 유출이 남았습니다. 두 회차 모두 같은 쿼리로 DB에서 계산했습니다.",
   "중간보고 이후 해결한 문제입니다. 재측정 복귀 셀 충돌은 대기 스토퍼로, 포장 픽업 정체는 비전을 레인 벨트로 옮겨 해결했고, 분류와 적재 이벤트 규칙을 추가해 DB 추적이 가능해졌습니다. PLC 세 개는 단일 CPU 프로젝트로 합쳤습니다.",
   "남은 문제입니다. 가장 큰 것은 B 레인 픽업 정체입니다. 픽업 센서가 비었을 때 켜지는 방식이라 셀이 붙어 들어오면 픽업 신호가 나오지 않습니다. 레벨 조건으로 바꾼 패치는 모든 레인을 멈추게 해서 되돌렸고, 두 번째 센서나 타이머가 필요합니다. 재측정 합격 셀이 NG로 가는 문제는 원인을 아직 찾지 못했습니다.",
-  "정리하면, 가상 라인이 89분 동안 멈추지 않고 셀을 팔레트까지 보냈고 모든 셀을 DB에서 측정 기록까지 추적합니다. 품질 기준은 아직 미달이며, 다음 조치는 B 레인 픽업 보완, 재측정 결과 반영 경로 수정, 비정상 시험입니다. 감사합니다."
+  "정리하면, 가상 라인이 89분 동안 알람 없이 셀을 팔레트까지 보냈고 적재한 셀은 모두 DB에서 측정 기록까지 추적합니다. 검증 기준 다섯 개는 모두 미달이며, 다음 조치는 B 레인 픽업 보완, 재측정 결과 반영 경로 수정, 비정상 시험입니다. 감사합니다."
 ];
 
 // Gantt chart builder (refined executive style)
