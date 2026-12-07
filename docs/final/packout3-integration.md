@@ -7,6 +7,8 @@
 3. **ON → 통합 씬 열기**로 [팀 씬](../../factoryio/scenes/line_2a_packout3.factoryio)을 연다. F4에서 Modbus TCP/IP Client, 127.0.0.1:502, Slave ID 1, Scale 100을 확인한다. Connect → Play → 초록 Start 순서로 시작한다.
 4. 공통 브리지 창에서 GX와 Factory I/O 연결, 세 로봇의 READY를 확인한다. 상태와 추적 카운터는 [로컬 상태 화면](http://127.0.0.1:8765/health)에서 볼 수 있다. CLI 실행은 `START_TEAM_FINAL.cmd`, 파일·포트 점검은 `START_TEAM_FINAL.cmd --check`, 기존 3 CPU 구성은 `START_TEAM_FINAL.cmd --split`을 사용한다. 팀 DB 기록은 CLI의 `--db`를 명시할 때 켜진다.
 
+GXW를 더블클릭할 때 GX Works2가 종료되면 이미 열린 GX Works2에서 Project → Open으로 통합 프로젝트를 연다. `.factoryio` 파일 연결이 없는 PC에서는 `\` 키로 Factory I/O 콘솔을 열고 `scene.load_from_path(r"D:\se4nchoi\digital-twin-a\factoryio\scenes\line_2a_packout3.factoryio")`를 실행한다. F4 → Configuration에서 디지털 출력 **131**, 숫자 입력 **19**를 확인하면 이전 씬과 구별할 수 있다. [Factory I/O 콘솔 문서](https://docs.factoryio.com/manual/console/)
+
 | 항목 | 통합본에서 쓰는 설정 |
 |---|---|
 | 포장 레인 A/B/C | pil2ya의 L1/L2/L3. 공통 브리지가 레인별 XYZ 피드백, READY/ARM, Grab 응답 후 50 ms 대기를 처리한다. 포장 단독 GUI는 별도 시연에 사용한다. |
@@ -15,6 +17,12 @@
 | 속도 | 미픽업 수가 2개 이상이면 0.60 V, 그전에는 3.70 V. 단일 CPU GXW와 동봉 CSV는 PLC 팀 원본이다. 분리형 Simulator C에서도 같은 감속을 사용한다. |
 
 팀 ZIP의 GXW·SORTER.csv·PACKOUT.csv는 바이트 단위로 원본과 일치한다. 씬은 원본 객체 284개에 픽업 비전 3개를 추가했다. 메모리 PLC와 별도 로컬 포트에서 두 실행 설정 모두 출력 131개 읽기, M2000에 따른 벨트 14개 ON/OFF, 레인별 ID 수신, 로봇 3대 READY를 확인했다.
+
+### 12/7 단일 CPU 실제 시운전
+
+12:57에 DB를 끄고 새 씬에서 START했다. GX Simulator2 A에 MAIN·SORTER·PACKOUT을 쓰고 PLC 및 Factory I/O ONLINE, 포장 로봇 3대 READY를 확인했다. 13:03 기준 A/B/C에 각각 2셀을 적재했고 6건 전부 픽업 비전으로 ID를 확인했다. B/C 벨트 속도는 대기 수가 2에 이르자 0.60 V로 내려갔다. MC5 복귀 2건은 D2588 순번이 0인 상태에서 재측정값 없이 들어왔다.
+
+13:03:38에도 적재는 2/2/2였고 분류 대기열은 3/4/5였다. 약 27초간 읽은 스냅샷에서 A/B 픽업 센서는 0과 1이 모두 관측됐지만 세 레인의 클램프 입력은 계속 1이었다. 공용 배출 After 센서 M3075/M3076에서는 통과를 확인하지 못했다. 감속 동작과 별개로 세 번째 픽업에서 클램프 해제와 로봇 단계 비트를 GX에서 추적해야 한다.
 
 ### PLC 팀에 확인할 항목
 
