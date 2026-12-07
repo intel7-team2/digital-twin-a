@@ -74,6 +74,45 @@ class LaneTest(unittest.TestCase):
         self.place("M2828")
         self.assertEqual(self.t.missing, 1)
 
+    def test_pick_vision_skips_a_cell_knocked_off_the_lane_entry(self):
+        t = LaneTracker({"enabled": True, "lanes": [dict(LANES["lanes"][0], vision="D2603")]}, self.grades,
+                        self.rework)
+        raw = self.engine.snapshot.raw
+        raw[Device.parse("D2603")] = 0
+        t.step(self.engine)
+        for c in (101, 102, 103):
+            self.grades.route_total += 1
+            self.grades.routes.append((self.grades.route_total, c, 1, True, 1.0))
+        t.step(self.engine)
+        raw[Device.parse("D2603")] = 102      # 101 was knocked off; 102 reaches the pick point
+        t.step(self.engine)
+        raw[Device.parse("D2603")] = 0
+        t.step(self.engine)
+        for cell in (None, 103):
+            if cell:
+                raw[Device.parse("D2603")] = cell
+                t.step(self.engine)
+            raw[Device.parse("M2828")] = 1
+            t.step(self.engine)
+            raw[Device.parse("M2828")] = 0
+            t.step(self.engine)
+        packed = [(e["original"], e["payload"]["slot"]) for e in t.events if e["event"] == "cell.packed"]
+        self.assertEqual(packed, [(102, 1), (103, 2)])
+        self.assertEqual((t.lost, t.by_vision, t.missing, list(t.queues["A"])), (1, 2, 0, []))
+
+    def test_vision_miss_falls_back_to_sort_order(self):
+        t = LaneTracker({"enabled": True, "lanes": [dict(LANES["lanes"][0], vision="D2603")]}, self.grades,
+                        self.rework)
+        raw = self.engine.snapshot.raw
+        raw[Device.parse("D2603")] = 0
+        t.step(self.engine)
+        self.grades.route_total += 1
+        self.grades.routes.append((self.grades.route_total, 201, 1, True, 1.0))
+        t.step(self.engine)
+        raw[Device.parse("M2828")] = 1
+        t.step(self.engine)
+        self.assertEqual([e["original"] for e in t.events if e["event"] == "cell.packed"], [201])
+
     def test_offline_does_nothing(self):
         self.engine.snapshot.link = Link.OFFLINE
         self.route(1, 1)

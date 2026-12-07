@@ -15,11 +15,17 @@ The queue is order-based inside one lane (single file belt between role2's pivot
 A release with an empty queue is counted as `missing` and sends nothing. An operator rework reset clears
 the queues (part IDs start again).
 
+Lane pick vision (`vision = "D2603"`, 12/7): an all-ID vision just before each pick clamp. Every new ID it
+reads joins that lane's `seen` list; a release takes the oldest seen ID instead of the queue head. Sorted
+cells ahead of it in the queue never reached the pick point (the role2 pivot arm knocked them off the
+lane entry) and are dropped as `lost`, so they no longer shift every later cell's ID. With nothing seen
+(vision missed it) the queue head is used as before.
+
     [lanes]
     enabled = true
     ng_station = "2A-RJ2"
     slots = 4
-    lanes = [ { name = "A", grade = 1, station = "2A-LA", placed = "M2828" }, ... ]
+    lanes = [ { name = "A", grade = 1, station = "2A-LA", placed = "M2828", vision = "D2603" }, ... ]
 """
 from __future__ import annotations
 
@@ -40,7 +46,8 @@ class LaneTracker:
         self.ng_grade = int(cfg.get("ng_grade", 9))
         self.slots = int(cfg.get("slots", 4))
         self.lanes = [{"name": str(l["name"]), "grade": int(l["grade"]), "station": l["station"],
-                       "placed": Device.parse(l["placed"])} for l in cfg["lanes"]]
+                       "placed": Device.parse(l["placed"]),
+                       "vision": Device.parse(l["vision"]) if l.get("vision") else None} for l in cfg["lanes"]]
         if len({l["grade"] for l in self.lanes}) != len(self.lanes):
             raise ValueError("[lanes]: one lane per grade")
         self.by_grade = {l["grade"]: l for l in self.lanes}
@@ -49,11 +56,13 @@ class LaneTracker:
         self.prev: dict[Device, int] = {}
         self.routes_seen = grades.route_total
         self.resets = getattr(rework, "resets", 0)
+        self.seen: dict[str, deque[int]] = {l["name"]: deque(maxlen=16) for l in self.lanes}
+        self.last_seen: dict[str, int] = {}
         self.events: deque[dict] = deque(maxlen=512)   # for the collector
-        self.sorted = self.ng = self.packed = self.missing = 0
+        self.sorted = self.ng = self.packed = self.missing = self.lost = self.by_vision = 0
 
     def devices(self) -> set[Device]:
-        return {l["placed"] for l in self.lanes}
+        return {l["placed"] for l in self.lanes} | {l["vision"] for l in self.lanes if l["vision"]}
 
     def step(self, engine) -> None:
         snap = engine.snapshot
@@ -61,8 +70,9 @@ class LaneTracker:
             return
         if self.rework is not None and self.rework.resets != self.resets:
             self.resets = self.rework.resets
-            for q in self.queues.values():
+            for q in list(self.queues.values()) + list(self.seen.values()):
                 q.clear()
+            self.last_seen.clear()
         for n, original, grade, known, at in list(self.grades.routes):
             if n <= self.routes_seen:
                 continue
@@ -79,17 +89,36 @@ class LaneTracker:
                                     "payload": {"grade": grade}, "at": at})
         raw = snap.raw
         for lane in self.lanes:
+            name = lane["name"]
+            v = lane["vision"]
+            if v is not None and raw.get(v):
+                phys = int(raw[v])
+                if self.last_seen.get(name) != phys:
+                    self.last_seen[name] = phys
+                    original = getattr(self.rework, "identities", {}).get(phys, phys)
+                    self.seen[name].append(original)
             d = lane["placed"]
             if d not in raw:
                 continue
             now = int(bool(raw[d]))
             if self.prev.get(d) == 0 and now:
-                q = self.queues[lane["name"]]
-                if not q:
-                    self.missing += 1
-                    log.warning("lane %s placed a cell with no cell ID queued", lane["name"])
-                else:
+                q = self.queues[name]
+                original = None
+                if self.seen[name]:
+                    original = self.seen[name].popleft()
+                    self.by_vision += 1
+                    if original in q:
+                        while q[0] != original:   # sorted into this lane but never reached the pick point
+                            gone = q.popleft()
+                            self.lost += 1
+                            log.warning("lane %s: cell %s never reached the pick point (knocked off?)", name, gone)
+                        q.popleft()
+                elif q:
                     original = q.popleft()
+                if original is None:
+                    self.missing += 1
+                    log.warning("lane %s placed a cell with no cell ID queued", name)
+                else:
                     k = self.placed[lane["name"]]
                     self.placed[lane["name"]] = k + 1
                     self.packed += 1
@@ -100,5 +129,5 @@ class LaneTracker:
 
     def status(self) -> dict:
         return {"lanes": True, "sorted": self.sorted, "ng": self.ng, "packed": self.packed,
-                "missing": self.missing, "queued": {k: len(q) for k, q in self.queues.items()},
+                "missing": self.missing, "lost": self.lost, "by_vision": self.by_vision, "queued": {k: len(q) for k, q in self.queues.items()},
                 "placed": dict(self.placed)}

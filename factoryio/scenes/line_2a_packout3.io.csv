@@ -212,3 +212,6 @@ NumericOutput,8,,L3 Pick & Place X Set Point (V),D2077
 NumericOutput,9,,L3 Pick & Place Y Set Point (V),D2078
 NumericOutput,10,,L3 Pick & Place Z Set Point (V),D2079
 NumericOutput,11,,L3 cell conv,D2080
+NumericInput,16,,L1 Pick Vision (ID),D2603
+NumericInput,17,,L2 Pick Vision (ID),D2604
+NumericInput,18,,L3 Pick Vision (ID),D2605
