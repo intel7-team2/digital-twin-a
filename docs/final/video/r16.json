@@ -1,0 +1,1 @@
+{"run": 16, "minutes": 89, "tested": "473", "sorted": "467", "packed": "413", "pallets": "104", "traced": "100%", "events": "1,398", "reworked": "17", "alarm": "7초", "iss1": "run 16 70분 이후 레인 B 픽업 정지 → B 셀 8개가 C 팔레트에 적재", "iss2": "run 16 3건: A·B·C 판정 셀이 NG 레인으로", "spread": "15.1", "wrong": "3", "leak": "NG 1 · 재검 1"}
