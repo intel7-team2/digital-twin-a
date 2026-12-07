@@ -17,7 +17,7 @@ from pathlib import Path
 import uuid
 import xml.etree.ElementTree as ET
 
-# lane -> (pick sensor name, register); the vision goes 2 units before the pick sensor, over the belt
+# lane -> (pick sensor name, register); the vision goes 12 units before the pick sensor, outside the Pick & Place gantry, over the belt
 # centre line, like the tester exit visions (sensor x 137, vision x 135).
 LANES = (("L1", "cell ref sensor1", "D2603", 199), ("L2", "L2 cell pickup sensor", "D2604", 148),
          ("L3", "L3 cell pickup sensor", "D2605", 101))
@@ -42,7 +42,7 @@ def add_sensors(root):
         for e in v.iter():
             if "Key" in e.attrib:
                 e.set("Key", str(uuid.uuid4()))
-        v.find("Proxy/Position").attrib.update(X=f"{sx - 2:g}", Y="16", Z=f"{belt_z:g}")
+        v.find("Proxy/Position").attrib.update(X=f"{sx - 12:g}", Y="16", Z=f"{belt_z:g}")
         io = next(v.iter("IntInput"))
         io.set("Name", name)
         io.set("Address", str(addr)); addr += 1
