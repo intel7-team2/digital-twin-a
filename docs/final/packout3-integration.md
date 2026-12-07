@@ -34,6 +34,20 @@ pil2ya 3라인 포장(`1db4ba6`)을 팀 라인에 붙인 판. 브랜치 `feat/pa
 6. 라인 시작: 씬 Start 버튼 또는 `POST /commands {"action":"START"}`.
 7. 끝낼 때: STOP → `/health`의 `collector.outbox.pending` 0 → 브리지 Ctrl+C (run 종료가 DB에 기록됨).
 
+### 기록·촬영 run 전에 깨끗하게 리셋 (12/7)
+
+라인을 중간에 건드렸거나(셀·팔레트를 옮김) 브리지를 재시작했으면 기록 run 전에 전부 초기화한다.
+
+1. STOP → `outbox.pending` 0 → 브리지 Ctrl+C (탭을 ✕로 닫지 말 것: run 종료가 안 남는다).
+2. PLC 3대: GX Works2 창마다 Online › Remote Operation → STOP 실행 → RESET 실행 (A, B, C 순서). RESET 후 자동으로 RUN으로 돌아온다.
+   - Debug › Start/Stop Simulation으로 껐다 켜면 시뮬레이터가 안 꺼지고 "working simulator에 연결" 질문만 나온다. 그때는 예(Y)로 연결한 뒤 Remote Operation을 쓴다.
+   - 시뮬레이터 프로세스를 강제로 끄면 GX가 "System start-up failed"를 띄운다. `ECMonitoringLogger`도 끈 뒤 GX를 다시 열면 된다.
+3. Factory I/O: 씬 리셋(⟲). 셀·팔레트가 처음 위치로 돌아온다.
+4. 브리지 다시 시작 (새 DB run). `bridge/logs/`의 rework 상태 파일은 지워도 된다.
+5. `/health` 확인 후 START.
+
+GX Simulator2 창(왼쪽 위)이 Factory I/O의 FILE 메뉴를 가린다. Factory I/O에서는 Ctrl+O로 씬을 연다.
+
 ## 주소 (팀 ↔ 래더)
 
 래더는 고치지 않았다. 브리지가 주소를 옮긴다.
