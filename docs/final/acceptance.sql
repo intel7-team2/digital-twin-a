@@ -35,6 +35,20 @@ SELECT entity_id AS cell_id, occurred_at,
        CASE station_code WHEN '2A-LA' THEN 'A' WHEN '2A-LB' THEN 'B' WHEN '2A-LC' THEN 'C' WHEN '2A-RJ2' THEN 'NG' END AS lane
 FROM event_log WHERE run_id = :run AND event_type = 'cell.sorted';
 
+-- 분류 요청마다 그 시점의 마지막 측정 결과. 1차 NG → 재검 합격 셀은 분류 요청이 두 번 나오는데
+-- (NG 출구 → 재검 뒤 등급 레인), 각 요청을 최종 결과가 아니라 요청 당시 결과와 비교해야 한다
+CREATE OR REPLACE TEMP VIEW t_sorted_judged AS
+SELECT s.cell_id, s.lane, s.occurred_at, j.cell_id IS NOT NULL AS has_test, j.judged, j.expected, j.tester
+FROM t_sorted s
+LEFT JOIN LATERAL (
+    SELECT entity_id AS cell_id, station_code AS tester,
+           CASE (payload->>'result_code')::int WHEN 1 THEN 'A' WHEN 2 THEN 'B' WHEN 3 THEN 'C' WHEN 9 THEN 'NG' WHEN 5 THEN 'RETEST' END AS judged,
+           CASE (payload->>'result_code')::int WHEN 1 THEN 'A' WHEN 2 THEN 'B' WHEN 3 THEN 'C' WHEN 9 THEN 'NG' WHEN 5 THEN 'NG' END AS expected
+    FROM event_log
+    WHERE run_id = :run AND event_type = 'cell.test_end' AND entity_id = s.cell_id AND occurred_at <= s.occurred_at
+    ORDER BY occurred_at DESC LIMIT 1
+) j ON true;
+
 CREATE OR REPLACE TEMP VIEW t_packed AS
 SELECT entity_id AS cell_id, payload->>'lane' AS lane, payload->>'pallet' AS pallet,
        nullif(payload->>'slot', '')::int AS slot, occurred_at
@@ -73,20 +87,29 @@ SELECT (SELECT count(*) FROM by_pallet) AS sets,
             WHEN 100 * (1 - (SELECT avg(spread) FROM by_pallet) / nullif((SELECT avg(spread) FROM by_order), 0)) >= 50 THEN 'PASS'
             ELSE 'FAIL' END AS verdict;
 
-\echo '== 2. 분류 요청: 판정 등급과 요청 레인 일치 (목표 100셀 중 오류 0). 재측정 한도 초과 셀은 NG 레인이 정답'
+\echo '== 2. 분류 요청: 요청 당시 판정 등급과 요청 레인 일치 (목표 100셀 중 오류 0). 재측정 한도 초과 셀은 NG 레인이 정답'
 SELECT count(*) AS sorted,
-       count(*) FILTER (WHERE f.expected = s.lane) AS match,
-       count(*) FILTER (WHERE f.cell_id IS NULL) AS no_test_record,
-       count(*) FILTER (WHERE f.expected IS DISTINCT FROM s.lane AND f.cell_id IS NOT NULL) AS wrong_lane,
+       count(*) FILTER (WHERE expected = lane) AS match,
+       count(*) FILTER (WHERE NOT has_test) AS no_test_record,
+       count(*) FILTER (WHERE expected IS DISTINCT FROM lane AND has_test) AS wrong_lane,
        CASE WHEN count(*) = 0 THEN 'NO DATA (cell.sorted 없음)'
-            WHEN count(*) FILTER (WHERE f.expected IS DISTINCT FROM s.lane) > 0 THEN 'FAIL'
+            WHEN count(*) FILTER (WHERE expected IS DISTINCT FROM lane) > 0 THEN 'FAIL'
             WHEN count(*) < 100 THEN 'SHORT (' || count(*) || '셀, 오류 0)'
             ELSE 'PASS' END AS verdict
-FROM t_sorted s LEFT JOIN t_final f USING (cell_id);
--- 틀린 셀
-SELECT s.cell_id, f.judged, s.lane, f.tester, s.occurred_at::time(0)
-FROM t_sorted s LEFT JOIN t_final f USING (cell_id)
-WHERE f.expected IS DISTINCT FROM s.lane ORDER BY s.occurred_at LIMIT 20;
+FROM t_sorted_judged;
+-- 틀린 요청
+SELECT cell_id, judged, lane, tester, occurred_at::time(0)
+FROM t_sorted_judged
+WHERE expected IS DISTINCT FROM lane ORDER BY occurred_at LIMIT 20;
+
+\echo '== 2b. 분류 뒤에 측정 기록이 붙은 셀 (목표 0). 이미 레인으로 간 셀에 재검 결과가 오면 ID가 다른 셀 것일 수 있다'
+SELECT t.entity_id AS cell_id, t.station_code AS tester, t.payload->>'result_code' AS rc,
+       s.lane AS sorted_lane, s.occurred_at::time(0) AS sorted_at, t.occurred_at::time(0) AS tested_at
+FROM event_log t
+JOIN LATERAL (SELECT lane, occurred_at FROM t_sorted WHERE cell_id = t.entity_id AND occurred_at < t.occurred_at
+              ORDER BY occurred_at DESC LIMIT 1) s ON s.lane IN ('A', 'B', 'C')
+WHERE t.run_id = :run AND t.event_type = 'cell.test_end'
+ORDER BY t.occurred_at LIMIT 20;
 
 \echo '== 2a. 분류 요청·적재 레인 대조: 같은 셀의 적재 직전 분류 요청과 다른 기록'
 SELECT p.cell_id, s.lane AS requested_lane, p.lane AS packed_lane, p.pallet, p.slot,
