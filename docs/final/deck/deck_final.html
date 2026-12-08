@@ -1525,14 +1525,14 @@ table.tb td.num { font-family: 'Barlow Semi Condensed', 'IBM Plex Sans KR', sans
   <div class="hd">
     <div class="hd-top"><div class="no">03 운전 결과</div><div class="pg-top"></div></div>
     <h1>재측정 · 포장</h1>
-    <p>재측정 셀을 셀 ID로 추적 · RT → 본선 복귀 → 등급 레인 → 4셀 팔레트</p>
+    <p>재측정 셀을 셀 ID로 추적 · 1차 NG → RT 재측정 → 등급 레인 → 4셀 팔레트</p>
   </div>
   <div class="bd">
     <div class="row grow" style="gap:18px;align-items:stretch;padding-bottom:4px">
       <div class="col" style="flex:1;gap:14px">
         <div class="media grow a" style="--d:1;"><video id="rw-clip" src="media/rework_track.mp4" poster="media/rework_track.jpg" muted loop playsinline preload="auto"></video>
-          <span class="vt" style="--tc:#2563EB;left:3%;bottom:6%">R0016-001160 · T3 NG → RT B 합격 → 팔레트 B-25</span>
-          <div class="media-cap"><i></i>① 재측정 셀 추적 · RT → 본선 복귀</div><div class="speed">×3</div></div>
+          <span class="vt" style="--tc:#15803D;left:3%;bottom:6%">R0016-001150 · T1 NG → RT A 합격 → 팔레트 A-24 · 3번 칸</span>
+          <div class="media-cap"><i></i>① 재측정 셀 추적 · 비전 → A 레인 → 팔레트</div><div class="speed">×2</div></div>
         <div class="media grow a" style="--d:2;"><video src="media/sorter.mp4" poster="media/sorter.jpg" muted loop playsinline preload="auto"></video>
           <span class="vt" style="--tc:#D97706;left:3%;bottom:6%">R0016-001170 · 재검 합격 → C 레인</span>
           <div class="media-cap"><i></i>② 같은 셀 ID로 등급 레인 진입</div><div class="speed">×1.5</div></div>
@@ -1805,7 +1805,7 @@ const NOTES = [
   "데이터: 측정이 끝나면 브리지가 셀 ID로 이벤트를 만들고 outbox를 거쳐 공용 API로 보냅니다. DB가 셀, 측정, 알람 테이블로 나누고 Grafana가 조회합니다.",
   "결과: 앞에서 말씀드린 Why가 실제로 됐는지입니다. 89분 연속 운전에서 473셀을 검사해 팔레트 104개를 출고했고, 적재한 413셀은 모두 측정 기록까지 셀 ID로 추적됩니다. 재측정한 17셀도 같은 ID를 유지했고, 팔레트 104개 중 98개가 같은 등급 4셀로 묶였습니다.",
   "분류: 비전이 셀 ID를 읽고 DB 판정 등급 레인으로 보냅니다. 467셀 모두 요청 당시 판정 등급과 분류 요청이 일치했고, ID를 못 읽은 셀은 없었습니다.",
-  "재측정과 포장: 파란 태그 셀 R0016-001160은 T3에서 1차 NG, RT에서 B로 재판정된 뒤 같은 ID로 본선에 돌아가 B-25 팔레트에 적재됐습니다. 오른쪽은 갠트리가 4셀을 팔레트에 올려 출고하는 모습입니다.",
+  "재측정과 포장: 초록 태그 셀 R0016-001150은 T1에서 1차 NG, RT에서 A로 재판정된 뒤 같은 ID로 비전을 지나 A 레인으로 가서 A-24 팔레트 3번 칸에 적재됐습니다. 오른쪽은 갠트리가 4셀을 팔레트에 올려 출고하는 모습입니다.",
   "SCADA: 팔레트가 출고되면 DB에 기록되고 Grafana의 완료 Kit 숫자가 95에서 96으로 올라갑니다. 영상은 3배속입니다.",
   "HMI: GP-Pro EX로 기본 화면 8장과 창 2장을 작화했습니다. 메인 화면에는 run 16 종료 값을 넣어 운전 중 모습을 보여드렸습니다.",
   "알람: 비정상 시나리오 8건을 계획했지만 세 PLC를 하나로 합치는 데 일정이 쓰여, 지금은 통신 끊김을 알리는 알람만 구현했습니다. 연결을 끊자 22시 47분 20초에 알람이 뜨고 7초 뒤 해제가 DB에 남았습니다. 나머지 7건은 다음 단계입니다.",
