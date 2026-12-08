@@ -123,6 +123,18 @@ LEFT JOIN LATERAL (
 WHERE p.lane IS NOT NULL AND s.lane IS DISTINCT FROM p.lane
 ORDER BY p.occurred_at;
 
+\echo '== 2a. 분류 요청·적재 레인 대조: 같은 셀의 적재 직전 분류 요청과 다른 기록'
+SELECT p.cell_id, s.lane AS requested_lane, p.lane AS packed_lane, p.pallet, p.slot,
+       s.occurred_at::time(0) AS requested_at, p.occurred_at::time(0) AS packed_at
+FROM t_packed p
+LEFT JOIN LATERAL (
+    SELECT t.lane, t.occurred_at FROM t_sorted t
+    WHERE t.cell_id = p.cell_id AND t.occurred_at <= p.occurred_at
+    ORDER BY t.occurred_at DESC LIMIT 1
+) s ON true
+WHERE p.lane IS NOT NULL AND s.lane IS DISTINCT FROM p.lane
+ORDER BY p.occurred_at;
+
 \echo '== 3. NG 차단: NG·재측정 미완료 셀이 팔레트에 놓인 수 (목표 0). LOT 보류는 2A 가상 라인에 LOT 없음'
 SELECT count(*) AS packed,
        count(*) FILTER (WHERE f.rc = 9) AS ng_packed,
