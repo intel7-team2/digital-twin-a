@@ -922,31 +922,25 @@ table.tb td.num { font-family: 'Barlow Semi Condensed', 'IBM Plex Sans KR', sans
         </div>
       </div>
 
-      <div class="card nv a" style="--d:4;flex:1;padding:24px 28px;display:flex;flex-direction:column;gap:16px">
-        <div class="k">2A에서 하는 일</div>
-        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:15px;font-weight:700">
-          <span class="code-pill dark">셀 투입</span>→<span class="code-pill dark">ID 부여</span>→<span class="code-pill dark">OCV · IR 측정</span>→<span class="code-pill dark">판정</span>→<span class="code-pill dark">같은 등급 4셀 Kit</span>→<span class="code-pill dark">DB 이력</span>
+      <div class="card a" style="--d:4;flex:1;padding:26px 28px;display:flex;flex-direction:column;justify-content:space-between;gap:20px;border-top:5px solid var(--nv)">
+        <div>
+          <div class="k">2A에서 하는 일</div>
+          <div style="display:flex;align-items:flex-start;margin-top:14px"><div style="display:flex;flex-direction:column;align-items:center;gap:8px;flex:1"><div style="width:46px;height:46px;border-radius:50%;background:var(--good);display:flex;align-items:center;justify-content:center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></div><div style="font-size:15px;font-weight:700;color:var(--nv);text-align:center">ID 부여</div></div><div style="color:#94A3B8;font-size:20px;margin-top:10px">→</div><div style="display:flex;flex-direction:column;align-items:center;gap:8px;flex:1"><div style="width:46px;height:46px;border-radius:50%;background:var(--good);display:flex;align-items:center;justify-content:center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></div><div style="font-size:15px;font-weight:700;color:var(--nv);text-align:center">OCV · IR 측정</div></div><div style="color:#94A3B8;font-size:20px;margin-top:10px">→</div><div style="display:flex;flex-direction:column;align-items:center;gap:8px;flex:1"><div style="width:46px;height:46px;border-radius:50%;background:var(--good);display:flex;align-items:center;justify-content:center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></div><div style="font-size:15px;font-weight:700;color:var(--nv);text-align:center">등급 판정</div></div><div style="color:#94A3B8;font-size:20px;margin-top:10px">→</div><div style="display:flex;flex-direction:column;align-items:center;gap:8px;flex:1"><div style="width:46px;height:46px;border-radius:50%;background:var(--good);display:flex;align-items:center;justify-content:center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></div><div style="font-size:15px;font-weight:700;color:var(--nv);text-align:center">같은 등급<br>4셀 Kit</div></div><div style="color:#94A3B8;font-size:20px;margin-top:10px">→</div><div style="display:flex;flex-direction:column;align-items:center;gap:8px;flex:1"><div style="width:46px;height:46px;border-radius:50%;background:var(--good);display:flex;align-items:center;justify-content:center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></div><div style="font-size:15px;font-weight:700;color:var(--nv);text-align:center">DB 기록</div></div></div>
         </div>
-        <div style="border-top:1px solid #1E4976;padding-top:14px">
-          <h3 style="font-size:20px">왜 OCV · IR인가</h3>
-          <ul style="list-style:none;font-size:15px;line-height:1.75;color:#CBD5E1;margin-top:8px">
-            <li><b style="color:#7DD3FC">OCV (개방 전압)</b> · 충전 상태 · 자가 방전 이상을 봄</li>
-            <li><b style="color:#7DD3FC">IR (내부 저항)</b> · 출력 · 발열 · 노화 정도를 봄</li>
-          </ul>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+          <div style="background:var(--sky-bg);border-radius:12px;padding:14px 18px"><div style="font-size:22px;font-weight:700;color:#0369A1">OCV <span style="font-size:14px;font-weight:600">개방 전압</span></div><div style="font-size:15px;margin-top:4px;color:var(--g)">충전 상태 · 자가 방전</div></div>
+          <div style="background:var(--sky-bg);border-radius:12px;padding:14px 18px"><div style="font-size:22px;font-weight:700;color:#0369A1">IR <span style="font-size:14px;font-weight:600">내부 저항</span></div><div style="font-size:15px;margin-top:4px;color:var(--g)">출력 · 발열 · 노화</div></div>
         </div>
-        <div style="border-top:1px solid #1E4976;padding-top:14px">
-          <h3 style="font-size:20px">판정 기준 (PLC MAIN)</h3>
-          <table style="width:100%;border-collapse:collapse;font-size:15px;margin-top:8px;color:#E2E8F0">
-            <tr><td style="padding:5px 0;width:90px"><span class="pill wip">NG</span></td><td>전압 &lt; 3.50 V 또는 &gt; 3.80 V · 저항 &gt; 60 mΩ</td></tr>
-            <tr><td style="padding:5px 0"><span class="pill part">재측정</span></td><td>측정 실패 (저항 0 = 접촉 불량) → RT에서 한 번 더</td></tr>
-            <tr><td style="padding:5px 0"><span class="pill ok">A · B · C</span></td><td>점수 = 전압(0.01 V) × 저항(mΩ)<br>A &lt; 11,000 · B &lt; 16,500 · C ≥ 16,500</td></tr>
-          </table>
-          <div style="font-size:12.5px;color:#8FB4D8;margin-top:10px">측정값은 PLC가 만든 시뮬레이션 값 (3.50~3.80 V · 15~60 mΩ)</div>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <div class="k">판정</div>
+          <div style="display:flex;align-items:center;gap:16px;padding:12px 18px;border-radius:12px;background:#FEF2F2;border:1.5px solid #FECACA"><span style="min-width:96px;text-align:center;font-size:17px;font-weight:700;color:#DC2626">NG</span><span style="font-size:16px;color:var(--ink)">3.50 ~ 3.80 V · 60 mΩ 범위 밖</span></div>
+          <div style="display:flex;align-items:center;gap:16px;padding:12px 18px;border-radius:12px;background:#FFFBEB;border:1.5px solid #FDE68A"><span style="min-width:96px;text-align:center;font-size:17px;font-weight:700;color:#B45309">재측정</span><span style="font-size:16px;color:var(--ink)">측정 실패 (저항 0) → RT에서 다시</span></div>
+          <div style="display:flex;align-items:center;gap:16px;padding:12px 18px;border-radius:12px;background:#ECFDF3;border:1.5px solid #A7F3D0"><span style="min-width:96px;text-align:center;font-size:17px;font-weight:700;color:#15803D">A · B · C</span><span style="font-size:16px;color:var(--ink)">전압 × 저항 점수로 3등급</span></div>
         </div>
       </div>
     </div>
   </div>
-  <div class="fo"><span>CELLECT · 2A Digital Twin</span><span>EU Regulation 2023/1542 · docs/role1/측정값_생성_정리.md</span></div>
+  <div class="fo"><span>CELLECT · 2A Digital Twin</span><span>EU Regulation 2023/1542 · 측정값은 PLC 시뮬레이션 (3.50~3.80 V · 15~60 mΩ)</span></div>
 </section>
 
 <section class="slide">
@@ -1692,7 +1686,7 @@ table.tb td.num { font-family: 'Barlow Semi Condensed', 'IBM Plex Sans KR', sans
           <td class="txt">픽업 센서가 비었을 때 1 (active-low) · 셀이 붙어 오면 상승 에지가 안 나옴 · 레벨 조건 패치는 전 레인 정지로 되돌림</td>
           <td class="txt">두 번째 센서 또는 체류 타이머로 픽업 트리거</td>
           <td><span class="tag-chip">④ 혼합 팔레트 0</span> <span class="tag-chip">① 편차</span></td>
-          <td><span class="tag-chip">PLC ③</span></td>
+          <td><span class="tag-chip">PACKOUT</span></td>
         </tr>
         <tr>
           <td class="num"><b>2</b></td>
@@ -1700,13 +1694,13 @@ table.tb td.num { font-family: 'Barlow Semi Condensed', 'IBM Plex Sans KR', sans
           <td class="txt">3셀 모두 1번과 같은 C 팔레트 · 2셀은 분류 요청 없이, 1셀은 NG 요청인데 C에 적재</td>
           <td class="txt">C 레인 픽업 직전 셀 ID · 판정 확인 → 맞지 않으면 배출</td>
           <td><span class="tag-chip">③ 유출 0</span></td>
-          <td><span class="tag-chip">PLC ② · 브리지</span></td>
+          <td><span class="tag-chip">SORTER · 브리지</span></td>
         </tr>
         <tr>
           <td class="num"><b>3</b></td>
           <td><b>세트 전압 편차 감소 15%</b><div class="mut" style="font-size:13px">목표 50% · 202.8 → 172.3 mV</div></td>
-          <td class="txt">run 16 팔레트에 혼합 6개 포함 · 등급 폭 조정 전</td>
-          <td class="txt">1 해결 후 재측정 · 등급 폭(OCV 경계) 재검토</td>
+          <td class="txt">기준은 <b>전압</b> 편차인데 등급은 전압×저항 점수 → 저항 범위(15~60)가 커서 사실상 저항으로 나뉨</td>
+          <td class="txt">전압(OCV) 3구간으로 Kit 구성 · run 16 같은 셀로 다시 묶으면 206 → 65 mV (<b>−69%</b>)</td>
           <td><span class="tag-chip">① 편차 50%</span></td>
           <td><span class="tag-chip">판정 기준</span></td>
         </tr>
