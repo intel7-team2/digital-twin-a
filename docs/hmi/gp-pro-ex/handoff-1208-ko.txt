@@ -1,8 +1,45 @@
-﻿2A HMI 인계 (12/7)
-Cellect-2A-PCAT.prxe = 회색 기본 화면 8개를 반영한 GP-Pro EX 4.09 원본.
-2A-HMI-gray = 배경 10개와 버튼 배치표 layout.csv.
-집의 4.09에서 원본 열기 → Project > Save As → Save as type: Project File (*.prx) → Save as version: 4.08을 포함하는 항목 선택 → Cellect-2A-PCAT-v408.prx로 저장. 원본 보관.
-4.08에서 변환본 열기 → Conversion Results 확인 → F12에서 메인/설비/검사/포장/알람 순서로 점검.
-4.09에서 하단 라벨과 기존 터치 영역 불일치 확인. layout.csv에 맞춰 Footer 1 버튼과 메인/상세 부품 위치 조정.
-저장 시 Global D-Script [0] Warning 1509가 표시됨. WinGP 실제 연결 및 4.08 실행은 미검증.
-공식 변환 안내: https://www.pro-face.com/otasuke/files/manual/gpproex/new/refer/mergedProjects/starttoquit/starttoquit_ov_versiondown.htm
+﻿2A 디지털트윈 HMI 인수인계
+2026-12-08
+
+1. 열어볼 파일
+
+  Cellect-2A-PCAT-v408.prx
+    GP-Pro EX 4.08용 변환본. 4.09.600의 Save As에서 Project File (*.prx)와
+    V4.08 - V4.09를 선택해 저장했다. 파일 열기 화면의 Created in Version이
+    4.08.000으로 표시되고, 4.09.600에서 다시 열리는 것을 확인했다.
+    4.08 호환성을 유지하려면 4.09에서 이 파일을 덮어쓰지 않는다.
+
+  Cellect-2A-PCAT-working.prxe
+    4.09.600 작업 사본. 다음 수정은 이 파일에서 이어간다.
+
+  Cellect-2A-PCAT.prxe
+    4.09 원본. 변경 전 상태를 보관한 파일이다.
+
+  Cellect-2A-PCAT-v408_org.prx
+    버전 변환 과정에서 GP-Pro EX가 자동 생성한 변환 전 사본이다.
+
+  2A-HMI-gray\layout.csv 및 PNG 10개
+    기본 화면 8개와 창 화면 2개의 배경, 부품 위치 및 동작 설계 자료다.
+    layout.csv의 B100 등은 설계 화면 ID이며, GP-Pro EX 화면 번호와 다르다.
+
+2. 반영 및 검증
+
+  Footer 1의 화면 이동 버튼 5개에서 실제로 눌리는 영역을 회색 배경의
+  버튼 라벨 위치와 크기에 맞췄다.
+  GP-Pro EX 4.09.600에서 F12 시뮬레이션을 1회 실행했다.
+  화면 하단에서 메인(B0001) → 설비(B0003) → 검사·분류(B0005) →
+  포장·인계(B0006) → 알람(B0007) → 메인(B0001) 순으로 이동을 확인했다.
+  변환본을 4.09.600에서 다시 열었을 때 Error Check에 오류 0건,
+  경고 1509 1건이 표시됐다.
+
+3. 남은 작업
+
+  - 메인·상세 화면의 값 표시와 RESET·STOP 동작은 미완료다.
+    layout.csv의 화면 항목을 실제 PLC·브리지 주소와 연결하는 표를 확보한 뒤,
+    기존 프로젝트의 주소와 동작을 대조하고 작업 사본에 반영한다.
+  - Global D-Script [0]은 1초마다 실행하도록 등록됐으나 실행 코드가
+    비어 있다. 이 때문에 경고 1509(invalid expression)가 표시된다.
+    빈 스크립트 항목은 작업 사본과 변환본에 남아 있다.
+  - 실제 GP-Pro EX 4.08에서 변환본을 열어 변환 관련 메시지가 나오면 확인하고,
+    F12로 위 화면 이동 순서를 다시 점검한다.
+  - WinGP와 PLC·브리지의 실제 연결 및 제어 동작은 검증하지 않았다.
