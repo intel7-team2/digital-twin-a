@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>2A 최종 발표 — 배터리 셀 디지털 트윈</title>
+<title>CELLECT 2A 최종 발표</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=Barlow+Semi+Condensed:wght@500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap">
@@ -464,7 +464,7 @@ ul.b b { color: var(--ink); font-weight: 700; }
 }
 .hmi-bar span.dot-w { display: inline-flex; align-items: center; gap: 7px; }
 .hmi-bar span.dot-w i { width: 7px; height: 7px; border-radius: 50%; background: #FBBF24; display: inline-block; }
-.hmi-frame img { flex: 1; min-height: 0; width: 100%; object-fit: contain; display: block; }
+.hmi-frame img { flex: 1; min-height: 0; width: 100%; object-fit: contain; display: block; background: #C9CCCA; }
 .media img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .media-cap {
   position: absolute;
@@ -553,6 +553,14 @@ table.tb tr:nth-child(even) td { background: #FAFBFD; }
 .cv-bar { width: 58px; height: 4px; background: var(--sky); margin: 26px 0 28px; transform-origin: left; animation: dx 0.7s 0.15s both cubic-bezier(.6,0,.2,1); }
 .cv-title { font-size: 52px; font-weight: 700; line-height: 1.22; letter-spacing: -1.2px; animation: fu 0.6s 0.08s both cubic-bezier(.2,.7,.2,1); }
 .cv-title em { font-style: normal; color: var(--sky); }
+.cv-logo { width: 380px; display: block; margin: 0 0 6px -6px; animation: fu 0.6s 0.05s both cubic-bezier(.2,.7,.2,1); }
+.cv-title { font-family: 'Barlow Semi Condensed', 'IBM Plex Sans KR', sans-serif; letter-spacing: 0.5px; }
+/* tag labels over clips */
+.vt { position: absolute; z-index: 3; font-size: 13.5px; font-weight: 700; padding: 4px 10px; border-radius: 5px; background: var(--tc, #0B1F3A); color: #fff; box-shadow: 0 3px 10px rgba(0,0,0,.35); white-space: nowrap; }
+.vt.out { background: rgba(11,31,58,.92); border: 1.5px solid var(--tc, #38BDF8); }
+.vt-box { position: absolute; z-index: 2; border: 3px solid var(--tc, #FACC15); border-radius: 6px; box-shadow: 0 0 0 2px rgba(0,0,0,.25); }
+.thumb { border-radius: 6px; border: 1px solid var(--ln); object-fit: cover; display: block; background: #0B1628; }
+.ag-logo { width: 190px; }
 .cv-sub { font-size: 19px; color: #C3D0E0; line-height: 1.6; margin-top: 24px; animation: fi 0.7s 0.3s both; }
 .cv-badge-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 24px; }
 .cv-pill { font-size: 13px; font-weight: 600; color: #BAE6FD; border: 1px solid rgba(125,211,252,0.3); background: rgba(56,189,248,0.08); padding: 4px 11px; border-radius: 4px; }
@@ -736,13 +744,14 @@ table.tb td.num { font-family: 'Barlow Semi Condensed', 'IBM Plex Sans KR', sans
   <div class="cv-l">
     <div class="cv-k">[인텔] AI 융합 DX 마스터 클래스 · 디지털 트윈 2A</div>
     <div class="cv-bar"></div>
-    <div class="cv-title">배터리 셀<br><em>측정 · 분류 · 포장</em><br>디지털 트윈</div>
-    <p class="cv-sub">단일 CPU PLC · 3D 라인 · 공용 DB를 브리지 하나로 연결</p>
+    <img class="cv-logo" src="img/cellect-wordmark-white.svg" alt="CELLECT">
+    <div class="cv-title"><em>Digital Twin</em></div>
+    <p class="cv-sub">배터리 셀 측정 · 분류 · 포장 라인</p>
     <div class="cv-badge-row a" style="--d:2">
       <span class="cv-pill">최종 발표</span>
       <span class="cv-pill">GX Simulator2 · Q03UDE</span>
       <span class="cv-pill">Factory I/O</span>
-      <span class="cv-pill">공용 PostgreSQL · Grafana</span>
+      <span class="cv-pill">Oracle Cloud · PostgreSQL · Grafana</span>
     </div>
     <svg class="cv-grid" viewBox="0 0 320 320" aria-hidden="true">
       <path class="dr" pathLength="1" style="--d:1" d="M32 320V296" stroke="#7DD3FC" stroke-width="1.5" fill="none"/>
@@ -757,131 +766,171 @@ table.tb td.num { font-family: 'Barlow Semi Condensed', 'IBM Plex Sans KR', sans
     </svg>
     <div class="cv-meta">
       <b>2026. 12. 08 (화)</b> · 최종 발표<br>
-      기준 운전: run 16 (12/7 · 89분 연속)
+      Team Cellect · 디지털 트윈 2A
     </div>
   </div>
   <div class="cv-r">
-    <div class="media  a" style="--d:1;height:445px;"><video src="media/line_overview.mp4" poster="media/line_overview.jpg" muted loop playsinline preload="auto"></video><div class="media-cap"><i></i>Factory I/O 통합 라인 · 운전 화면 (12/7)</div></div>
+    <div class="media  a" style="--d:1;height:560px;"><video src="media/line_overview.mp4" poster="media/line_overview.jpg" muted loop playsinline preload="auto"></video><div class="media-cap"><i></i>Factory I/O · 2A 라인 운전 화면</div></div>
     <table class="cv-info a" style="--d:2">
-      <tr><th>프로젝트</th><td><b>B 프로젝트 전공정 (2A)</b> — 2A 셀 전공정 → 팩 조립(실물) → 2B 후공정 · 공용 DB 연동</td></tr>
-      <tr><th>규모</th><td>PLC 래더 <b>2,037스텝</b>(단일 CPU) · I/O <b>209점</b> · HMI <b>8화면</b> · Grafana 관제 화면</td></tr>
+      <tr><th>프로젝트</th><td><b>2A 셀 전공정</b> → 팩 조립(실물) → 2B 후공정 · 공용 DB 연동</td></tr>
+      <tr><th>구성</th><td>PLC 래더 <b>2,037스텝</b>(단일 CPU) · I/O <b>209점</b> · HMI <b>8화면</b> · Grafana 관제</td></tr>
       <tr><th>결과</th><td>89분 연속 운전 · 검사 <b>473셀</b> · 팔레트 <b>104개</b> · 셀 ID 추적 <b>100%</b></td></tr>
     </table>
-    <div class="team-grid a" style="--d:3">
-      <div class="tm-card" style="--tc:#2563EB"><div class="tm-role">PLC ① 투입·측정</div><div class="tm-name">박해준</div><div class="tm-scope">투입 · 측정 · 합류</div></div>
-      <div class="tm-card" style="--tc:#15803D"><div class="tm-role">PLC ② 합류·분류</div><div class="tm-name">김동혁</div><div class="tm-scope">분류 · 재측정</div></div>
-      <div class="tm-card" style="--tc:#6D28D9"><div class="tm-role">PLC ③ 포장</div><div class="tm-name">이순필</div><div class="tm-scope">3레인 포장 · 로봇 3대</div></div>
-      <div class="tm-card" style="--tc:#0F766E"><div class="tm-role">HMI · SCADA</div><div class="tm-name">정연우</div><div class="tm-scope">HMI 8화면 · Grafana</div></div>
-      <div class="tm-card" style="--tc:#0B1F3A"><div class="tm-role">DB · 브리지</div><div class="tm-name">최예현</div><div class="tm-scope">통합 중계 · 공용 DB</div></div>
-    </div>
   </div>
 </section>
 
 <section class="slide">
   <div class="hd">
     <div class="hd-top"><div class="no">AGENDA</div><div class="pg-top"></div></div>
-    <h1>최종 발표 <em>목차</em></h1>
+    <h1>목차</h1>
+    <p>B 프로젝트 전체 흐름 속 2A 위치와 발표 순서</p>
   </div>
   <div class="bd">
-    <!-- 전체 B 프로젝트 구도 미니 리본 (2B 벤치마크) -->
-    <div class="row a" style="--d:0;align-items:center;gap:12px">
-      <div class="card nv pad-sm" style="flex:1.25;display:flex;align-items:center;justify-content:space-between;border:2px solid var(--sky)">
-        <div><div class="k" style="color:#7DD3FC">PART 2A · 이번 발표</div><div style="font-size:18px;font-weight:700;margin-top:2px">셀 측정 · 분류 · 포장 디지털 트윈</div></div>
-        <span class="code-pill dark">우리 범위</span>
+    <div class="row grow" style="gap:28px;align-items:stretch;padding-bottom:6px">
+      <!-- LEFT: project overview 2A -> C -> 2B -->
+      <div class="card pad a" style="--d:1;width:690px;display:flex;flex-direction:column;gap:14px">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <img class="ag-logo" src="img/cellect-wordmark.svg" alt="CELLECT">
+          <span class="tag-chip">B 프로젝트 · 배터리 팩</span>
+        </div>
+        <svg width="640" height="520" viewBox="0 0 640 520" style="flex:1">
+          <defs>
+            <marker id="ag-ar" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,1 L9,5 L0,9z" fill="#13325A"/></marker>
+            <marker id="ag-te" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,1 L9,5 L0,9z" fill="#0F766E"/></marker>
+          </defs>
+          <!-- 2A -->
+          <rect x="0" y="0" width="470" height="128" rx="12" fill="#0B1F3A"/>
+          <rect x="0" y="0" width="8" height="128" rx="4" fill="#38BDF8"/>
+          <text x="30" y="40" font-size="15" font-weight="700" fill="#7DD3FC" letter-spacing="1.5">2A · 셀 전공정 (디지털 트윈)</text>
+          <text x="30" y="78" font-size="26" font-weight="700" fill="#FFFFFF">셀 측정 · 분류 · 포장</text>
+          <text x="30" y="108" font-size="14.5" fill="#CBD5E1">Factory I/O + GX Simulator2 · 이번 발표</text>
+          <g transform="translate(392,30)">
+            <rect x="0" y="8" width="18" height="52" rx="3" fill="#38BDF8"/><rect x="5" y="2" width="8" height="7" rx="1.5" fill="#38BDF8"/>
+            <rect x="26" y="8" width="18" height="52" rx="3" fill="#22B573"/><rect x="31" y="2" width="8" height="7" rx="1.5" fill="#22B573"/>
+            <rect x="52" y="8" width="18" height="52" rx="3" fill="#38BDF8" opacity=".6"/><rect x="57" y="2" width="8" height="7" rx="1.5" fill="#38BDF8" opacity=".6"/>
+          </g>
+          <!-- arrow kit -->
+          <path class="dr" pathLength="1" style="--d:2" d="M235,130 L235,184" stroke="#13325A" stroke-width="3" fill="none" marker-end="url(#ag-ar)"/>
+          <rect x="252" y="142" width="150" height="30" rx="15" fill="#E0F2FE" stroke="#7DD3FC"/>
+          <text x="327" y="162" text-anchor="middle" font-size="14" font-weight="700" fill="#0369A1">4셀 Kit 인계</text>
+          <!-- C -->
+          <rect x="0" y="192" width="470" height="110" rx="12" fill="#FFFFFF" stroke="#C3CEDC" stroke-width="1.5"/>
+          <rect x="0" y="192" width="8" height="110" rx="4" fill="#94A3B8"/>
+          <text x="30" y="228" font-size="15" font-weight="700" fill="#64748B" letter-spacing="1.5">C · 팩 조립 (실물 라인)</text>
+          <text x="30" y="264" font-size="24" font-weight="700" fill="#0B1F3A">배터리 팩 조립</text>
+          <text x="30" y="290" font-size="14" fill="#64748B">4셀 Kit → 팩</text>
+          <g transform="translate(398,214)" fill="none" stroke="#64748B" stroke-width="3">
+            <rect x="0" y="6" width="58" height="58" rx="6"/><path d="M14 6v-6M44 6v-6M12 34h12M38 28v12M32 34h12"/>
+          </g>
+          <path class="dr" pathLength="1" style="--d:3" d="M235,304 L235,358" stroke="#13325A" stroke-width="3" fill="none" marker-end="url(#ag-ar)"/>
+          <rect x="252" y="316" width="110" height="30" rx="15" fill="#F1F5F9" stroke="#CBD5E1"/>
+          <text x="307" y="336" text-anchor="middle" font-size="14" font-weight="700" fill="#334155">팩 인계</text>
+          <!-- 2B -->
+          <rect x="0" y="366" width="470" height="110" rx="12" fill="#FFFFFF" stroke="#C3CEDC" stroke-width="1.5"/>
+          <rect x="0" y="366" width="8" height="110" rx="4" fill="#94A3B8"/>
+          <text x="30" y="402" font-size="15" font-weight="700" fill="#64748B" letter-spacing="1.5">2B · 후공정 (디지털 트윈)</text>
+          <text x="30" y="438" font-size="24" font-weight="700" fill="#0B1F3A">팩 보관 · 검사 · 출하</text>
+          <text x="30" y="464" font-size="14" fill="#64748B">다른 팀</text>
+          <g transform="translate(398,388)" fill="none" stroke="#64748B" stroke-width="3">
+            <path d="M0 22 L29 6 L58 22 L58 62 L0 62 Z"/><path d="M14 62V36h30v26"/>
+          </g>
+          <!-- shared DB rail -->
+          <rect x="510" y="0" width="128" height="476" rx="12" fill="#F0FDFA" stroke="#99F6E4" stroke-width="1.5"/>
+          <g transform="translate(548,26)" fill="none" stroke="#0F766E" stroke-width="2.6">
+            <ellipse cx="26" cy="8" rx="24" ry="8"/><path d="M2 8v34c0 4.4 10.7 8 24 8s24-3.6 24-8V8"/><path d="M2 25c0 4.4 10.7 8 24 8s24-3.6 24-8"/>
+          </g>
+          <text x="574" y="112" text-anchor="middle" font-size="16" font-weight="700" fill="#115E59">공용 DB</text>
+          <text x="574" y="134" text-anchor="middle" font-size="12.5" fill="#0F766E">Oracle Cloud</text>
+          <text x="574" y="152" text-anchor="middle" font-size="12.5" fill="#0F766E">PostgreSQL</text>
+          <g stroke="#0F766E" stroke-width="2.2" stroke-dasharray="5 4" fill="none" marker-end="url(#ag-te)">
+            <path class="f" style="--d:4" d="M472,64 L506,64"/>
+            <path class="f" style="--d:5" d="M472,420 L506,420"/>
+          </g>
+          <text x="574" y="430" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0F766E">셀 · 팩 이력</text>
+        </svg>
       </div>
-      <svg width="34" height="20" viewBox="0 0 34 20" style="flex:none"><path d="M2 10H28M22 4l7 6-7 6" fill="none" stroke="#64748B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      <div class="card soft pad-sm" style="flex:0.9;opacity:0.78">
-        <div class="k">팩 조립 라인 (실물)</div>
-        <div style="font-size:16px;font-weight:700;color:var(--g);margin-top:2px">4셀 Kit 인계 · 배터리 팩 생산</div>
-      </div>
-      <svg width="34" height="20" viewBox="0 0 34 20" style="flex:none"><path d="M2 10H28M22 4l7 6-7 6" fill="none" stroke="#64748B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      <div class="card soft pad-sm" style="flex:0.9;opacity:0.78">
-        <div class="k">PART 2B · 후공정</div>
-        <div style="font-size:16px;font-weight:700;color:var(--g);margin-top:2px">팩 보관 · 검사 · 출하 (공용 DB 연계)</div>
-      </div>
-    </div>
 
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:18px 22px;flex:1;align-content:stretch">
-      <div class="card pad a" style="--d:1;display:flex;align-items:center;gap:22px;border-left:5px solid var(--nv)">
-        <div class="step-n" style="width:58px;height:58px;border-radius:10px;background:var(--nv);color:#fff;font-size:28px;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none">01</div>
-        <div class="grow">
-          <div style="display:flex;justify-content:space-between;align-items:center"><h3>라인 소개</h3><span class="tag-chip">P.03 – 05</span></div>
-          <div class="txt" style="font-size:16px;margin-top:6px">팀 구성 · 5단계 공정 흐름 · 실제 운전 화면</div>
+      <!-- RIGHT: agenda list -->
+      <div class="col grow" style="gap:16px;justify-content:center">
+        <div class="card pad a" style="--d:2;display:flex;align-items:center;gap:22px;border-left:5px solid var(--nv)">
+          <div class="step-n" style="width:58px;height:58px;border-radius:10px;background:var(--nv);color:#fff;font-size:28px;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none">01</div>
+          <div class="grow"><div style="display:flex;justify-content:space-between;align-items:center"><h3>라인</h3><span class="tag-chip">P.03 – 05</span></div>
+          <div class="txt" style="font-size:16px;margin-top:6px">팀 · 공정 · Factory I/O 라인</div></div>
+        </div>
+        <div class="card pad a" style="--d:3;display:flex;align-items:center;gap:22px;border-left:5px solid var(--ac)">
+          <div class="step-n" style="width:58px;height:58px;border-radius:10px;background:var(--ac);color:#fff;font-size:28px;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none">02</div>
+          <div class="grow"><div style="display:flex;justify-content:space-between;align-items:center"><h3>동작 원리</h3><span class="tag-chip">P.06 – 10</span></div>
+          <div class="txt" style="font-size:16px;margin-top:6px">아키텍처 · 신호 · 합류 제어 · 래더 · 데이터</div></div>
+        </div>
+        <div class="card pad a" style="--d:4;display:flex;align-items:center;gap:22px;border-left:5px solid var(--good)">
+          <div class="step-n" style="width:58px;height:58px;border-radius:10px;background:var(--good);color:#fff;font-size:28px;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none">03</div>
+          <div class="grow"><div style="display:flex;justify-content:space-between;align-items:center"><h3>운전 결과</h3><span class="tag-chip">P.11 – 17</span></div>
+          <div class="txt" style="font-size:16px;margin-top:6px">결과 · 검사 · 분류 · 재측정 · 포장 · SCADA · HMI · 알람</div></div>
+        </div>
+        <div class="card pad a" style="--d:5;display:flex;align-items:center;gap:22px;border-left:5px solid #D97706">
+          <div class="step-n" style="width:58px;height:58px;border-radius:10px;background:#D97706;color:#fff;font-size:28px;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none">04</div>
+          <div class="grow"><div style="display:flex;justify-content:space-between;align-items:center"><h3>검증 · 다음</h3><span class="tag-chip">P.18 – 21</span></div>
+          <div class="txt" style="font-size:16px;margin-top:6px">기준 판정 · 개선 · 남은 과제 · 정리</div></div>
         </div>
       </div>
-      <div class="card pad a" style="--d:2;display:flex;align-items:center;gap:22px;border-left:5px solid var(--ac)">
-        <div class="step-n" style="width:58px;height:58px;border-radius:10px;background:var(--ac);color:#fff;font-size:28px;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none">02</div>
-        <div class="grow">
-          <div style="display:flex;justify-content:space-between;align-items:center"><h3>동작 원리</h3><span class="tag-chip">P.06 – 10</span></div>
-          <div class="txt" style="font-size:16px;margin-top:6px">단일 CPU 시스템 구조 · 신호 흐름 · 합류 제어(순서도/래더) · 데이터 파이프라인</div>
-        </div>
-      </div>
-      <div class="card pad a" style="--d:3;display:flex;align-items:center;gap:22px;border-left:5px solid var(--good)">
-        <div class="step-n" style="width:58px;height:58px;border-radius:10px;background:var(--good);color:#fff;font-size:28px;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none">03</div>
-        <div class="grow">
-          <div style="display:flex;justify-content:space-between;align-items:center"><h3>운전 결과</h3><span class="tag-chip">P.11 – 17</span></div>
-          <div class="txt" style="font-size:16px;margin-top:6px">run 16 요약 · 검사 · 분류 · 재측정·포장 · SCADA · HMI · 비정상</div>
-        </div>
-      </div>
-      <div class="card pad a" style="--d:4;display:flex;align-items:center;gap:22px;border-left:5px solid var(--warn)">
-        <div class="step-n" style="width:58px;height:58px;border-radius:10px;background:#D97706;color:#fff;font-size:28px;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none">04</div>
-        <div class="grow">
-          <div style="display:flex;justify-content:space-between;align-items:center"><h3>검증과 남은 과제</h3><span class="tag-chip">P.18 – 21</span></div>
-          <div class="txt" style="font-size:16px;margin-top:6px">기준 대비 결과 · 중간보고 이후 해결 · 남은 문제 · 정리</div>
-        </div>
-      </div>
-    </div>
-
-    <div class="key a" style="--d:5">
-      <b>한 줄 요약</b>
-      <span>89분 연속 운전 · 적재한 413셀 모두 DB로 추적 · 검증 기준 5개는 모두 미달</span>
     </div>
   </div>
-  <div class="fo"><span>2A 배터리 셀 디지털 트윈 · 최종 발표 (12/8)</span><span>공정 설계 · 운전 결과 · 검증 (2026-12-07 run 16 기준)</span></div>
+  <div class="fo"><span>CELLECT · 2A Digital Twin</span><span>최종 발표 · 2026-12-08</span></div>
 </section>
 
 <section class="slide">
   <div class="hd">
-    <div class="hd-top"><div class="no">01 라인 소개</div><div class="pg-top"></div></div>
-    <h1>팀 구성 — <em>PLC 3명 · 화면 1명 · 데이터 1명</em></h1>
+    <div class="hd-top"><div class="no">01 라인</div><div class="pg-top"></div></div>
+    <h1>Team Cellect</h1>
+    <p>PLC 3명 · HMI/SCADA 1명 · DB/브리지 1명</p>
   </div>
   <div class="bd">
-    <div class="row grow" style="gap:16px;align-items:stretch"><div class="card pad a" style="--d:1;flex:1;border-top:5px solid #2563EB;display:flex;flex-direction:column;gap:10px">
+    <div class="row grow" style="gap:16px;align-items:stretch;padding-bottom:6px">
+      <div class="card pad a" style="--d:1;flex:1;border-top:5px solid #2563EB;display:flex;flex-direction:column;justify-content:flex-start;gap:16px;padding:70px 26px 30px">
         <div class="k" style="color:#2563EB">PLC ①</div>
-        <div style="font-size:30px;font-weight:700;color:var(--nv)">박해준</div>
-        <div style="font-size:16px;font-weight:700;color:var(--g)">투입 · 측정 · 합류</div>
-        <ul class="b sm" style="--c:#2563EB;margin-top:6px;padding-top:12px;border-top:1px solid var(--ln)"><li>측정기 4대 투입·배출</li><li>합류 인터록 M2450</li></ul>
-      </div><div class="card pad a" style="--d:2;flex:1;border-top:5px solid #15803D;display:flex;flex-direction:column;gap:10px">
+        <div style="font-size:40px;font-weight:700;color:var(--nv)">박해준</div>
+        <div style="font-size:19px;font-weight:700;color:var(--g)">투입 · 측정 · 합류</div>
+        <ul class="b" style="font-size:17.5px;--c:#2563EB;margin-top:8px;padding-top:14px;border-top:1px solid var(--ln);line-height:1.9">
+          <li>측정기 4대 투입 · 배출 래더</li><li>합류 인터록 M2450</li></ul>
+      </div>
+      <div class="card pad a" style="--d:2;flex:1;border-top:5px solid #15803D;display:flex;flex-direction:column;justify-content:flex-start;gap:16px;padding:70px 26px 30px">
         <div class="k" style="color:#15803D">PLC ②</div>
-        <div style="font-size:30px;font-weight:700;color:var(--nv)">김동혁</div>
-        <div style="font-size:16px;font-weight:700;color:var(--g)">분류 · 재측정</div>
-        <ul class="b sm" style="--c:#15803D;margin-top:6px;padding-top:12px;border-top:1px solid var(--ln)"><li>ID 판독 · A/B/C 분류</li><li>재측정 RT 복귀</li></ul>
-      </div><div class="card pad a" style="--d:3;flex:1;border-top:5px solid #6D28D9;display:flex;flex-direction:column;gap:10px">
+        <div style="font-size:40px;font-weight:700;color:var(--nv)">김동혁</div>
+        <div style="font-size:19px;font-weight:700;color:var(--g)">분류 · 재측정</div>
+        <ul class="b" style="font-size:17.5px;--c:#15803D;margin-top:8px;padding-top:14px;border-top:1px solid var(--ln);line-height:1.9">
+          <li>비전 ID 판독 · 대기열 추적</li><li>A/B/C 피벗 분류</li><li>재측정 RT · 본선 복귀</li></ul>
+      </div>
+      <div class="card pad a" style="--d:3;flex:1;border-top:5px solid #6D28D9;display:flex;flex-direction:column;justify-content:flex-start;gap:16px;padding:70px 26px 30px">
         <div class="k" style="color:#6D28D9">PLC ③</div>
-        <div style="font-size:30px;font-weight:700;color:var(--nv)">이순필</div>
-        <div style="font-size:16px;font-weight:700;color:var(--g)">포장</div>
-        <ul class="b sm" style="--c:#6D28D9;margin-top:6px;padding-top:12px;border-top:1px solid var(--ln)"><li>3레인 갠트리 · 로봇 3대</li><li>4셀 팔레트 출고</li></ul>
-      </div><div class="card pad a" style="--d:4;flex:1;border-top:5px solid #0F766E;display:flex;flex-direction:column;gap:10px">
+        <div style="font-size:40px;font-weight:700;color:var(--nv)">이순필</div>
+        <div style="font-size:19px;font-weight:700;color:var(--g)">포장</div>
+        <ul class="b" style="font-size:17.5px;--c:#6D28D9;margin-top:8px;padding-top:14px;border-top:1px solid var(--ln);line-height:1.9">
+          <li>3레인 갠트리 · 로봇 3대</li><li>4셀 팔레트 적재</li><li>팔레트 출고</li></ul>
+      </div>
+      <div class="card pad a" style="--d:4;flex:1;border-top:5px solid #0F766E;display:flex;flex-direction:column;justify-content:flex-start;gap:16px;padding:70px 26px 30px">
         <div class="k" style="color:#0F766E">HMI · SCADA</div>
-        <div style="font-size:30px;font-weight:700;color:var(--nv)">정연우</div>
-        <div style="font-size:16px;font-weight:700;color:var(--g)">운전 · 관제 화면</div>
-        <ul class="b sm" style="--c:#0F766E;margin-top:6px;padding-top:12px;border-top:1px solid var(--ln)"><li>GP-Pro EX 8화면</li><li>Grafana 관제 화면</li></ul>
-      </div><div class="card pad a" style="--d:5;flex:1;border-top:5px solid #0B1F3A;display:flex;flex-direction:column;gap:10px">
+        <div style="font-size:40px;font-weight:700;color:var(--nv)">정연우</div>
+        <div style="font-size:19px;font-weight:700;color:var(--g)">운전 · 관제 화면</div>
+        <ul class="b" style="font-size:17.5px;--c:#0F766E;margin-top:8px;padding-top:14px;border-top:1px solid var(--ln);line-height:1.9">
+          <li>GP-Pro EX 운전 화면</li><li>Grafana 관제 대시보드</li><li>알람 표시 설계</li></ul>
+      </div>
+      <div class="card pad a" style="--d:5;flex:1;border-top:5px solid #0B1F3A;display:flex;flex-direction:column;justify-content:flex-start;gap:16px;padding:70px 26px 30px">
         <div class="k" style="color:#0B1F3A">DB · 브리지</div>
-        <div style="font-size:30px;font-weight:700;color:var(--nv)">최예현</div>
-        <div style="font-size:16px;font-weight:700;color:var(--g)">통합 중계 · 공용 DB</div>
-        <ul class="b sm" style="--c:#0B1F3A;margin-top:6px;padding-top:12px;border-top:1px solid var(--ln)"><li>Python 브리지 · 셀 ID 추적</li><li>공용 DB 기록 · 검증 쿼리</li></ul>
-      </div></div>
-    <div class="card pad-sm a" style="--d:6;display:flex;align-items:center;justify-content:space-between;gap:0"><div style="flex:1;padding:0 16px"><div class="scale-v" style="font-size:36px;font-weight:700;color:var(--nv);line-height:1">2,037<small style="font-family:'IBM Plex Sans KR';font-size:15px;color:var(--g2);margin-left:3px">스텝</small></div><div class="mut" style="font-size:13px;margin-top:4px">단일 CPU 래더 (MAIN 624 · SORTER 328 · PACKOUT 1,085)</div></div><div class="vl"></div><div style="flex:1;padding:0 16px"><div class="scale-v" style="font-size:36px;font-weight:700;color:var(--nv);line-height:1">209<small style="font-family:'IBM Plex Sans KR';font-size:15px;color:var(--g2);margin-left:3px">점</small></div><div class="mut" style="font-size:13px;margin-top:4px">Factory I/O 입출력</div></div><div class="vl"></div><div style="flex:1;padding:0 16px"><div class="scale-v" style="font-size:36px;font-weight:700;color:var(--nv);line-height:1">8<small style="font-family:'IBM Plex Sans KR';font-size:15px;color:var(--g2);margin-left:3px">화면</small></div><div class="mut" style="font-size:13px;margin-top:4px">HMI 작화</div></div><div class="vl"></div><div style="flex:1;padding:0 16px"><div class="scale-v" style="font-size:36px;font-weight:700;color:var(--nv);line-height:1">1,398<small style="font-family:'IBM Plex Sans KR';font-size:15px;color:var(--g2);margin-left:3px">건</small></div><div class="mut" style="font-size:13px;margin-top:4px">run 16 DB 이벤트</div></div></div>
-    <div class="key a" style="--d:7"><b>통합</b><span>세 명이 따로 만든 PLC 프로젝트를 12/7 <strong>단일 CPU 프로젝트 하나</strong>(Team_2A.gxw)로 합쳐 운전했습니다.</span></div>
+        <div style="font-size:40px;font-weight:700;color:var(--nv)">최예현</div>
+        <div style="font-size:19px;font-weight:700;color:var(--g)">통합 · 공용 DB</div>
+        <ul class="b" style="font-size:17.5px;--c:#0B1F3A;margin-top:8px;padding-top:14px;border-top:1px solid var(--ln);line-height:1.9">
+          <li>Python 브리지 · 셀 ID 추적</li><li>Oracle Cloud 공용 DB</li><li>단일 CPU 통합 · 검증 쿼리</li></ul>
+      </div>
+    </div>
   </div>
-  <div class="fo"><span>2A 배터리 셀 디지털 트윈 · 최종 발표 (12/8)</span><span>역할은 중간보고 분담 기준</span></div>
+  <div class="fo"><span>CELLECT · 2A Digital Twin</span><span>역할: 중간보고 분담 기준</span></div>
 </section>
 
 <section class="slide">
   <div class="hd">
-    <div class="hd-top"><div class="no">01 라인 소개</div><div class="pg-top"></div></div>
-    <h1>공정 흐름 — <em>5단계</em> · 재측정 루프 1개 · 포장 레인 3개</h1>
+    <div class="hd-top"><div class="no">01 라인</div><div class="pg-top"></div></div>
+    <h1>공정</h1>
+    <p>투입 → 측정 → 판정·합류 → 분류 → 포장 · 재측정 루프 · NG 배출</p>
   </div>
   <div class="bd">
     <div class="card grow a" style="--d:1;padding:22px 26px;display:flex;align-items:center;justify-content:center">
@@ -976,19 +1025,15 @@ table.tb td.num { font-family: 'Barlow Semi Condensed', 'IBM Plex Sans KR', sans
         </g>
       </svg>
     </div>
-
-    <div class="key a" style="--d:3">
-      <b>목표</b>
-      <span>실물 PLC 없이 동일한 Q-시리즈 래더로 라인을 먼저 시운전하고, 셀마다 측정·판정 이력을 공용 DB와 화면에 남깁니다.</span>
-    </div>
   </div>
-  <div class="fo"><span>2A 배터리 셀 디지털 트윈 · 최종 발표 (12/8)</span><span>세 공정 모두 단일 CPU 프로젝트 Team_2A.gxw 안에서 동작</span></div>
+  <div class="fo"><span>CELLECT · 2A Digital Twin</span><span>세 공정 모두 단일 CPU 프로젝트 Team_2A.gxw 안에서 동작</span></div>
 </section>
 
 <section class="slide">
   <div class="hd">
-    <div class="hd-top"><div class="no">01 라인 소개</div><div class="pg-top"></div></div>
-    <h1>이것이 우리가 만든 <em>라인</em> — Factory I/O 실제 운전</h1>
+    <div class="hd-top"><div class="no">01 라인</div><div class="pg-top"></div></div>
+    <h1>라인</h1>
+    <p>Factory I/O line_2a_packout3 · run 16 (12/7) 운전 화면</p>
   </div>
   <div class="bd">
     <div class="row grow" style="gap:28px;align-items:stretch">
@@ -1025,13 +1070,14 @@ table.tb td.num { font-family: 'Barlow Semi Condensed', 'IBM Plex Sans KR', sans
     <!-- spec strip -->
     <div class="card pad-sm a" style="--d:8;display:flex;align-items:center;justify-content:space-between;gap:0"><div style="flex:1;padding:0 16px"><div class="scale-v" style="font-size:36px;font-weight:700;color:var(--nv);line-height:1">89<small style="font-family:'IBM Plex Sans KR';font-size:15px;color:var(--g2);margin-left:3px">분</small></div><div class="mut" style="font-size:13px;margin-top:4px">run 16 연속 운전</div></div><div class="vl"></div><div style="flex:1;padding:0 16px"><div class="scale-v" style="font-size:36px;font-weight:700;color:var(--nv);line-height:1">473<small style="font-family:'IBM Plex Sans KR';font-size:15px;color:var(--g2);margin-left:3px">셀</small></div><div class="mut" style="font-size:13px;margin-top:4px">검사</div></div><div class="vl"></div><div style="flex:1;padding:0 16px"><div class="scale-v" style="font-size:36px;font-weight:700;color:var(--nv);line-height:1">467<small style="font-family:'IBM Plex Sans KR';font-size:15px;color:var(--g2);margin-left:3px">셀</small></div><div class="mut" style="font-size:13px;margin-top:4px">분류</div></div><div class="vl"></div><div style="flex:1;padding:0 16px"><div class="scale-v" style="font-size:36px;font-weight:700;color:var(--nv);line-height:1">413<small style="font-family:'IBM Plex Sans KR';font-size:15px;color:var(--g2);margin-left:3px">셀</small></div><div class="mut" style="font-size:13px;margin-top:4px">팔레트 적재</div></div><div class="vl"></div><div style="flex:1;padding:0 16px"><div class="scale-v" style="font-size:36px;font-weight:700;color:var(--nv);line-height:1">104<small style="font-family:'IBM Plex Sans KR';font-size:15px;color:var(--g2);margin-left:3px">개</small></div><div class="mut" style="font-size:13px;margin-top:4px">출고 팔레트</div></div><div class="vl"></div><div style="flex:1;padding:0 16px"><div class="scale-v" style="font-size:36px;font-weight:700;color:var(--nv);line-height:1">100<small style="font-family:'IBM Plex Sans KR';font-size:15px;color:var(--g2);margin-left:3px">%</small></div><div class="mut" style="font-size:13px;margin-top:4px">적재 셀 ID 추적</div></div></div>
   </div>
-  <div class="fo"><span>2A 배터리 셀 디지털 트윈 · 최종 발표 (12/8)</span><span>I/O: line_2a_packout3 · 디지털 입력 68 · 출력 113 · 아날로그 입력 16 · 출력 12</span></div>
+  <div class="fo"><span>CELLECT · 2A Digital Twin</span><span>I/O: line_2a_packout3 · 디지털 입력 68 · 출력 113 · 아날로그 입력 16 · 출력 12</span></div>
 </section>
 
 <section class="slide">
   <div class="hd">
     <div class="hd-top"><div class="no">02 동작 원리</div><div class="pg-top"></div></div>
-    <h1>시스템 구조 — <em>브리지 하나</em>가 라인 · 단일 CPU · HMI · DB를 연결</h1>
+    <h1>아키텍처</h1>
+    <p>Python 브리지가 Factory I/O · 단일 CPU PLC · HMI · Oracle Cloud DB를 연결</p>
   </div>
   <div class="bd">
     <div class="a" style="--d:1;position:relative;height:638px">
@@ -1040,7 +1086,7 @@ table.tb td.num { font-family: 'Barlow Semi Condensed', 'IBM Plex Sans KR', sans
         <div class="k" style="color:var(--ac)">현장 (가상 설비 · 운전반)</div>
       </div>
       <div class="card soft" style="position:absolute;right:0;top:0;width:320px;height:444px;padding:14px 18px">
-        <div class="k" style="color:var(--good)">제어 (GX Simulator2 · Q03UDE 단일 CPU)</div>
+        <div class="k" style="color:var(--good)">제어 (GX Simulator2 · 단일 CPU)</div>
       </div>
       <div class="card soft" style="position:absolute;left:0;right:0;top:486px;height:150px;padding:12px 18px">
         <div class="k" style="color:var(--te)">데이터 · 관제 파이프라인 (팀 공용)</div>
@@ -1080,7 +1126,7 @@ table.tb td.num { font-family: 'Barlow Semi Condensed', 'IBM Plex Sans KR', sans
       <!-- Left cards: FIO & HMI -->
       <div class="card pad-sm a" style="--d:1;position:absolute;left:20px;top:54px;width:276px;height:146px;display:flex;flex-direction:column;justify-content:center;border-left:4px solid var(--ac)">
         <div style="display:flex;align-items:center;gap:12px">
-          <div class="ico"><svg viewBox="0 0 24 24"><path d="M12 2l9 5v10l-9 5-9-5V7z"/><path d="M12 22V12M21 7l-9 5-9-5"/></svg></div>
+          <img class="thumb" src="media/line_overview.jpg" style="width:96px;height:58px" alt="">
           <div><h3 style="font-size:20px">3D 라인</h3><div class="mut" style="font-size:13.5px">Factory I/O</div></div>
         </div>
         <div style="margin-top:14px;display:flex;gap:6px;flex-wrap:wrap">
@@ -1090,10 +1136,10 @@ table.tb td.num { font-family: 'Barlow Semi Condensed', 'IBM Plex Sans KR', sans
 
       <div class="card pad-sm a" style="--d:2;position:absolute;left:20px;top:254px;width:276px;height:140px;display:flex;flex-direction:column;justify-content:center;border-left:4px solid var(--ac)">
         <div style="display:flex;align-items:center;gap:12px">
-          <div class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></div>
+          <img class="thumb" src="img/B100.png" style="width:96px;height:58px" alt="">
           <div><h3 style="font-size:20px">운전 화면</h3><div class="mut" style="font-size:13.5px">HMI · GP-Pro EX</div></div>
         </div>
-        <div style="margin-top:12px"><span class="code-pill">8화면 · 실연결 미검증</span></div>
+        <div style="margin-top:12px"><span class="code-pill">8화면 · WinGP 연결 미검증</span></div>
       </div>
 
       <!-- Center Hub: Bridge (Tier 1 Navy) -->
@@ -1145,16 +1191,15 @@ table.tb td.num { font-family: 'Barlow Semi Condensed', 'IBM Plex Sans KR', sans
 
       <!-- Bottom DB chain (y=532..618, center y=575) -->
       <div class="card pad-sm a" style="--d:6;position:absolute;left:262px;top:532px;width:212px;height:86px;border-top:3px solid var(--te);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center">
-        <h4 style="font-size:17px">공용 API</h4>
+        <h4 style="font-size:17px">공용 API</h4><div class="mut" style="font-size:12px">Oracle Cloud VM</div>
         <div class="mono mut" style="font-size:12.5px;margin-top:4px">POST /events</div>
       </div>
       <div class="card pad-sm a" style="--d:7;position:absolute;left:552px;top:532px;width:216px;height:86px;border-top:3px solid var(--te);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center">
-        <h4 style="font-size:17px">공용 DB</h4>
-        <div class="mono mut" style="font-size:12.5px;margin-top:4px">PostgreSQL · 회차(run)별</div>
+        <div style="display:flex;align-items:center;gap:8px"><svg width="30" height="22" viewBox="0 0 30 22" fill="none" stroke="#C74634" stroke-width="2.2"><path d="M8 20h15a6 6 0 0 0 .6-12A8 8 0 0 0 8.3 9 5.5 5.5 0 0 0 8 20z"/></svg><h4 style="font-size:17px">Oracle Cloud</h4></div>
+        <div class="mono mut" style="font-size:12.5px;margin-top:4px">공용 PostgreSQL · 회차별</div>
       </div>
       <div class="card pad-sm a" style="--d:8;position:absolute;left:846px;top:532px;width:216px;height:86px;border-top:3px solid var(--good);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center">
-        <h4 style="font-size:17px">SCADA 대시보드</h4>
-        <div class="mono mut" style="font-size:12.5px;margin-top:4px">Grafana · 관제 화면</div>
+        <div style="display:flex;align-items:center;gap:10px"><img class="thumb" src="img/graf_main.jpg" style="width:70px;height:46px;object-position:top" alt=""><div style="text-align:left"><h4 style="font-size:17px">Grafana</h4><div class="mono mut" style="font-size:12.5px">SCADA 관제</div></div></div>
       </div>
 
       <!-- Measured latency box (1A + 2B style) -->
@@ -1165,114 +1210,78 @@ table.tb td.num { font-family: 'Barlow Semi Condensed', 'IBM Plex Sans KR', sans
       </div>
     </div>
   </div>
-  <div class="fo"><span>2A 배터리 셀 디지털 트윈 · 최종 발표 (12/8)</span><span>실행 환경: GX Simulator2 (Q03UDE) · Python 브리지 · 라이브 API (:8765) · 설정 주기 50 ms</span></div>
+  <div class="fo"><span>CELLECT · 2A Digital Twin</span><span>실행 환경: GX Simulator2 (Q03UDE) · Python 브리지 · 라이브 API (:8765) · 설정 주기 50 ms</span></div>
 </section>
 
 <section class="slide">
   <div class="hd">
     <div class="hd-top"><div class="no">02 동작 원리</div><div class="pg-top"></div></div>
-    <h1>신호 흐름 — 브리지 주기마다 반복되는 <em>제어 루프</em></h1>
+    <h1>신호 흐름</h1>
+    <p>센서 → PLC 입력 → 래더 판단 → 장비 동작, 브리지 50 ms 주기로 반복 · 예: 측정기 1 출구</p>
   </div>
   <div class="bd">
-    <!-- Top 4-step cyclic cards -->
-    <div style="position:relative;padding-bottom:68px">
+    <div style="position:relative;padding-bottom:54px">
       <div class="row" style="gap:0;align-items:stretch">
-        <div class="card pad a" style="--d:1;flex:1;display:flex;flex-direction:column;gap:10px;border-top:4px solid var(--ac)">
-          <div style="display:flex;justify-content:space-between;align-items:center">
-            <span class="step-n" style="width:34px;height:34px;border-radius:8px;background:var(--sky-bg);color:var(--ac);font-size:20px;font-weight:700;display:flex;align-items:center;justify-content:center">01</span>
-            <span class="tag-chip">3D 라인</span>
+        <div class="card a" style="--d:1;flex:1;overflow:hidden;border-top:4px solid var(--ac);display:flex;flex-direction:column">
+          <div style="position:relative;height:170px"><img src="img/fio_testers.jpg" style="width:100%;height:100%;object-fit:cover;object-position:50% 60%"><span class="vt" style="--tc:#0284C7;left:10px;top:10px">Factory I/O</span></div>
+          <div style="padding:12px 16px;display:flex;flex-direction:column;gap:6px;flex:1">
+            <div style="display:flex;justify-content:space-between;align-items:center"><h3 style="font-size:20px">01 센서 감지</h3><span class="code-pill">센서 ON</span></div>
+            <p class="txt" style="font-size:14.5px">측정 끝난 셀이 출구 센서에 도착</p>
           </div>
-          <h3 style="font-size:22px;margin-top:4px">센서 감지</h3>
-          <p class="txt" style="font-size:15.5px;line-height:1.5">측정을 마친 셀이 출구 끝 센서에 도달</p>
-          <div style="margin-top:auto;padding-top:10px;border-top:1px solid var(--ln)"><span class="code-pill">센서 = ON</span></div>
         </div>
-
-        <svg width="46" height="220" viewBox="0 0 46 220" style="flex:none"><path class="dr" pathLength="1" style="--d:2" d="M6 110H38M31 103l8 7-8 7" fill="none" stroke="#13325A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-
-        <div class="card pad a" style="--d:2;flex:1;display:flex;flex-direction:column;gap:10px;border-top:4px solid var(--nv2)">
-          <div style="display:flex;justify-content:space-between;align-items:center">
-            <span class="step-n" style="width:34px;height:34px;border-radius:8px;background:var(--bg2);color:var(--nv);font-size:20px;font-weight:700;display:flex;align-items:center;justify-content:center">02</span>
-            <span class="tag-chip">브리지 → PLC</span>
+        <svg width="40" height="250" viewBox="0 0 40 250" style="flex:none"><path class="dr" pathLength="1" style="--d:2" d="M4 125H32M25 118l8 7-8 7" fill="none" stroke="#13325A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <div class="card a" style="--d:2;flex:1;overflow:hidden;border-top:4px solid var(--nv2);display:flex;flex-direction:column">
+          <div style="position:relative;height:170px;background:#fff"><img src="img/ladder_in.jpg" style="width:100%;height:100%;object-fit:contain;padding:6px 0 40px"><span class="vt" style="--tc:#13325A;left:10px;bottom:10px">GX Works2 · 입력 접점</span></div>
+          <div style="padding:12px 16px;display:flex;flex-direction:column;gap:6px;flex:1">
+            <div style="display:flex;justify-content:space-between;align-items:center"><h3 style="font-size:20px">02 PLC 입력</h3><span class="code-pill">X1041 = 1</span></div>
+            <p class="txt" style="font-size:14.5px">브리지가 Modbus 입력을 PLC X 비트로 기록</p>
           </div>
-          <h3 style="font-size:22px;margin-top:4px">PLC 입력 전달</h3>
-          <p class="txt" style="font-size:15.5px;line-height:1.5">브리지가 Modbus 입력을 읽어 PLC 비트에 기록</p>
-          <div style="margin-top:auto;padding-top:10px;border-top:1px solid var(--ln)"><span class="code-pill">X1041 = 1</span></div>
         </div>
-
-        <svg width="46" height="220" viewBox="0 0 46 220" style="flex:none"><path class="dr" pathLength="1" style="--d:3" d="M6 110H38M31 103l8 7-8 7" fill="none" stroke="#13325A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-
-        <div class="card nv pad a" style="--d:3;flex:1.08;display:flex;flex-direction:column;gap:10px;border-top:4px solid var(--sky)">
-          <div style="display:flex;justify-content:space-between;align-items:center">
-            <span class="step-n" style="width:34px;height:34px;border-radius:8px;background:var(--sky);color:var(--nv);font-size:20px;font-weight:700;display:flex;align-items:center;justify-content:center">03</span>
-            <span class="code-pill dark">PLC 래더</span>
+        <svg width="40" height="250" viewBox="0 0 40 250" style="flex:none"><path class="dr" pathLength="1" style="--d:3" d="M4 125H32M25 118l8 7-8 7" fill="none" stroke="#13325A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <div class="card nv a" style="--d:3;flex:1;overflow:hidden;border-top:4px solid var(--sky);display:flex;flex-direction:column">
+          <div style="position:relative;height:170px;background:#fff"><img src="img/ladder_out.jpg" style="width:100%;height:100%;object-fit:cover"><span class="vt" style="--tc:#0284C7;left:10px;bottom:10px">SET M2403 실행 (파란색 = ON)</span></div>
+          <div style="padding:12px 16px;display:flex;flex-direction:column;gap:6px;flex:1">
+            <div style="display:flex;justify-content:space-between;align-items:center"><h3 style="font-size:20px">03 래더 판단</h3><span class="code-pill dark">M2450 = 0</span></div>
+            <p style="font-size:14.5px;color:#CBD5E1">합류 벨트가 비었으면 배출 시작</p>
           </div>
-          <h3 style="font-size:22px;margin-top:4px">래더 판단 · 계산</h3>
-          <p style="font-size:15.5px;line-height:1.5;color:#CBD5E1">합류 벨트가 비었는지(<span class="mono" style="color:#7DD3FC">M2450</span>) 확인 후 배출 결정</p>
-          <div style="margin-top:auto;padding-top:10px;border-top:1px solid #1E4976"><span class="code-pill dark">Y101A = 1</span></div>
         </div>
-
-        <svg width="46" height="220" viewBox="0 0 46 220" style="flex:none"><path class="dr" pathLength="1" style="--d:4" d="M6 110H38M31 103l8 7-8 7" fill="none" stroke="#13325A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-
-        <div class="card pad a" style="--d:4;flex:1;display:flex;flex-direction:column;gap:10px;border-top:4px solid var(--good)">
-          <div style="display:flex;justify-content:space-between;align-items:center">
-            <span class="step-n" style="width:34px;height:34px;border-radius:8px;background:var(--good-bg);color:var(--good);font-size:20px;font-weight:700;display:flex;align-items:center;justify-content:center">04</span>
-            <span class="tag-chip">브리지 → 3D</span>
+        <svg width="40" height="250" viewBox="0 0 40 250" style="flex:none"><path class="dr" pathLength="1" style="--d:4" d="M4 125H32M25 118l8 7-8 7" fill="none" stroke="#13325A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <div class="card a" style="--d:4;flex:1;overflow:hidden;border-top:4px solid var(--good);display:flex;flex-direction:column">
+          <div style="position:relative;height:170px"><img src="img/fio_merge.jpg" style="width:100%;height:100%;object-fit:cover;object-position:80% 60%"><span class="vt" style="--tc:#15803D;left:10px;top:10px">출구 벨트 → 합류</span></div>
+          <div style="padding:12px 16px;display:flex;flex-direction:column;gap:6px;flex:1">
+            <div style="display:flex;justify-content:space-between;align-items:center"><h3 style="font-size:20px">04 장비 동작</h3><span class="code-pill">Y101A = 1</span></div>
+            <p class="txt" style="font-size:14.5px">출력 비트가 Factory I/O 벨트를 구동</p>
           </div>
-          <h3 style="font-size:22px;margin-top:4px">장비 동작</h3>
-          <p class="txt" style="font-size:15.5px;line-height:1.5">출력 비트를 Factory I/O 구동기로 전달해 벨트 회전</p>
-          <div style="margin-top:auto;padding-top:10px;border-top:1px solid var(--ln)"><span class="code-pill">출구 벨트 회전</span></div>
         </div>
       </div>
-
-      <!-- Loop back arrow SVG -->
-      <svg width="1456" height="64" viewBox="0 0 1456 64" style="position:absolute;left:0;bottom:0">
+      <svg width="1456" height="50" viewBox="0 0 1456 50" style="position:absolute;left:0;bottom:0">
         <defs><marker id="m6-ret" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,1 L9,5 L0,9z" fill="#0284C7"/></marker></defs>
-        <path class="f" style="--d:5" d="M1290,4 L1290,34 Q1290,44 1280,44 L176,44 Q166,44 166,34 L166,10" fill="none" stroke="#0284C7" stroke-width="2.6" stroke-dasharray="7 5" marker-end="url(#m6-ret)"/>
-        <rect x="520" y="29" width="416" height="30" rx="15" fill="#E0F2FE" stroke="#7DD3FC"/>
-        <text x="728" y="49" text-anchor="middle" font-size="14" font-weight="700" fill="#0369A1">다음 주기 (설정 50 ms) · 다시 01번부터 반복</text>
+        <path class="f" style="--d:5" d="M1290,2 L1290,24 Q1290,34 1280,34 L176,34 Q166,34 166,24 L166,8" fill="none" stroke="#0284C7" stroke-width="2.6" stroke-dasharray="7 5" marker-end="url(#m6-ret)"/>
+        <rect x="560" y="19" width="336" height="30" rx="15" fill="#E0F2FE" stroke="#7DD3FC"/>
+        <text x="728" y="39" text-anchor="middle" font-size="14" font-weight="700" fill="#0369A1">다음 주기 (50 ms) · 01부터 반복</text>
       </svg>
     </div>
 
-    <!-- Bottom 3 PLC Device cards -->
-    <div style="margin-top:4px">
-      <div class="k a" style="--d:5;margin-bottom:10px">PLC 디바이스 구분 (MELSEC-Q 기준)</div>
-      <div class="row" style="gap:20px">
-        <div class="card pad a" style="--d:6;flex:1;display:flex;align-items:center;gap:20px;border-left:4px solid var(--bl)">
-          <div class="num-font" style="font-size:46px;font-weight:700;color:var(--bl);width:68px;text-align:center;flex:none">X</div>
-          <div>
-            <h4>입력 디바이스 (Input)</h4>
-            <p class="mut" style="font-size:14.5px;margin-top:4px;line-height:1.55">센서 · 버튼 → PLC<br><span class="code-pill">X1041</span> 측정기 1 출구 센서</p>
-          </div>
-        </div>
-        <div class="card pad a" style="--d:7;flex:1;display:flex;align-items:center;gap:20px;border-left:4px solid var(--pu)">
-          <div class="num-font" style="font-size:46px;font-weight:700;color:var(--pu);width:68px;text-align:center;flex:none">M·T</div>
-          <div>
-            <h4>내부 릴레이 · 타이머</h4>
-            <p class="mut" style="font-size:14.5px;margin-top:4px;line-height:1.55">PLC 내부 상태 기억 · 시간 제어<br><span class="code-pill">M2403</span> 배출 중 &nbsp;<span class="code-pill">M2450</span> 합류 사용 중</p>
-          </div>
-        </div>
-        <div class="card pad a" style="--d:8;flex:1;display:flex;align-items:center;gap:20px;border-left:4px solid var(--good)">
-          <div class="num-font" style="font-size:46px;font-weight:700;color:var(--good);width:68px;text-align:center;flex:none">Y</div>
-          <div>
-            <h4>출력 디바이스 (Output)</h4>
-            <p class="mut" style="font-size:14.5px;margin-top:4px;line-height:1.55">PLC → 컨베이어 · 로봇 구동기<br><span class="code-pill">Y101A</span> 측정기 1 출구 벨트</p>
-          </div>
-        </div>
+    <div class="row grow a" style="--d:6;gap:18px;align-items:stretch;padding-bottom:4px">
+      <div class="card" style="flex:none;width:620px;overflow:hidden;position:relative;background:#fff">
+        <img src="img/ladder_cap.jpg" style="width:100%;height:100%;object-fit:cover;object-position:top left">
+        <span class="vt" style="--tc:#0B1F3A;right:10px;top:10px">GX Works2 모니터 · MAIN 205~218</span>
+      </div>
+      <div class="col grow" style="gap:10px;justify-content:center">
+        <div class="card pad-sm" style="display:flex;align-items:center;gap:16px;border-left:4px solid var(--bl)"><div class="num-font" style="font-size:34px;font-weight:700;color:var(--bl);width:60px;text-align:center">X</div><div><h4>입력</h4><div class="mut" style="font-size:14px">센서 → PLC · <span class="code-pill">X1041</span> 측정기 1 출구 센서</div></div></div>
+        <div class="card pad-sm" style="display:flex;align-items:center;gap:16px;border-left:4px solid var(--pu)"><div class="num-font" style="font-size:30px;font-weight:700;color:var(--pu);width:60px;text-align:center;white-space:nowrap">M·T</div><div><h4>내부 비트 · 타이머</h4><div class="mut" style="font-size:14px"><span class="code-pill">M2403</span> 배출 중 · <span class="code-pill">M2450</span> 합류 사용 중 · <span class="code-pill">T250</span> 3초</div></div></div>
+        <div class="card pad-sm" style="display:flex;align-items:center;gap:16px;border-left:4px solid var(--good)"><div class="num-font" style="font-size:34px;font-weight:700;color:var(--good);width:60px;text-align:center">Y</div><div><h4>출력</h4><div class="mut" style="font-size:14px">PLC → 구동기 · <span class="code-pill">Y101A</span> 측정기 1 출구 벨트</div></div></div>
       </div>
     </div>
-
-    <div class="key a" style="--d:9;margin-top:auto">
-      <b>핵심</b>
-      <span>3D 라인 · 단일 CPU · HMI가 브리지의 <strong>단일 루프</strong>로 동기화되어, 입력·출력이 충돌 없이 순서대로 처리됩니다.</span>
-    </div>
   </div>
-  <div class="fo"><span>2A 배터리 셀 디지털 트윈 · 최종 발표 (12/8)</span><span>설정 주기 50 ms · 쓰기는 단일 큐로 직렬화</span></div>
+  <div class="fo"><span>CELLECT · 2A Digital Twin</span><span>Modbus TCP (Factory I/O) · MX Component (GX Simulator2) · 주기 50 ms</span></div>
 </section>
 
 <section class="slide">
   <div class="hd">
     <div class="hd-top"><div class="no">02 동작 원리</div><div class="pg-top"></div></div>
-    <h1>합류 제어 — 공용 비트 <em>M2450</em> 하나로 한 대씩 진입</h1>
+    <h1>합류 제어</h1>
+    <p>측정기 4대 출구 → 합류 벨트 1개 · 공용 비트 M2450으로 한 대씩 진입</p>
   </div>
   <div class="bd">
     <div class="row grow" style="gap:22px;align-items:stretch">
@@ -1280,34 +1289,16 @@ table.tb td.num { font-family: 'Barlow Semi Condensed', 'IBM Plex Sans KR', sans
       <div class="card pad a" style="--d:1;width:610px;display:flex;flex-direction:column;justify-content:space-between">
         <div>
           <div style="display:flex;justify-content:space-between;align-items:center">
-            <h3>문제 · 4대가 벨트 1개를 공유</h3>
+            <h3>문제 · 출구 4개, 합류 벨트 1개</h3>
             <span class="pill wip">충돌 위험</span>
           </div>
-          <svg width="560" height="295" viewBox="0 0 560 295" style="margin-top:14px">
-            <defs><marker id="m7-nv" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,1 L9,5 L0,9z" fill="#13325A"/></marker></defs>
-            <g text-anchor="middle">
-              <rect x="6" y="14" width="118" height="58" rx="8" fill="#FFFFFF" stroke="#2563EB" stroke-width="2"/><text x="65" y="49" font-size="16" font-weight="700" fill="#0B1F3A">측정기 1</text>
-              <rect x="148" y="14" width="118" height="58" rx="8" fill="#FFFFFF" stroke="#2563EB" stroke-width="2"/><text x="207" y="49" font-size="16" font-weight="700" fill="#0B1F3A">측정기 2</text>
-              <rect x="290" y="14" width="118" height="58" rx="8" fill="#FFFFFF" stroke="#2563EB" stroke-width="2"/><text x="349" y="49" font-size="16" font-weight="700" fill="#0B1F3A">측정기 3</text>
-              <rect x="432" y="14" width="118" height="58" rx="8" fill="#FFFFFF" stroke="#2563EB" stroke-width="2"/><text x="491" y="49" font-size="16" font-weight="700" fill="#0B1F3A">측정기 4</text>
-
-              <g stroke="#13325A" stroke-width="2.8" fill="none" marker-end="url(#m7-nv)">
-                <path class="dr" pathLength="1" style="--d:2" d="M65,74 L65,212"/>
-                <path class="dr" pathLength="1" style="--d:3" d="M207,74 L207,212"/>
-                <path class="dr" pathLength="1" style="--d:4" d="M349,74 L349,212"/>
-                <path class="dr" pathLength="1" style="--d:5" d="M491,74 L491,212"/>
-              </g>
-              <text x="116" y="148" font-size="13" fill="#64748B">출구 벨트</text>
-
-              <!-- Collision highlight (cleanly between arrows 2 & 3) -->
-              <rect x="218" y="136" width="120" height="58" rx="10" fill="#FEF2F2" stroke="#DC2626" stroke-width="2.2"/>
-              <text x="278" y="162" font-size="18" font-weight="700" fill="#DC2626">! 충돌</text>
-              <text x="278" y="182" font-size="12" font-weight="600" fill="#B91C1C">동시 진입 위험</text>
-
-              <rect x="6" y="222" width="548" height="52" rx="8" fill="#0B1F3A"/>
-              <text x="280" y="254" font-size="17" font-weight="700" fill="#FFFFFF">합류 벨트 (단일) → 본선 이송</text>
-            </g>
-          </svg>
+          <div class="media a" style="--d:1;height:440px;margin-top:14px"><video src="media/testers.mp4" poster="media/testers.jpg" muted loop playsinline preload="auto"></video>
+            <span class="vt" style="--tc:#2563EB;left:33%;top:14%">측정기 1</span>
+            <span class="vt" style="--tc:#2563EB;left:38%;top:25%">측정기 2</span>
+            <span class="vt" style="--tc:#2563EB;left:45%;top:36%">측정기 3</span>
+            <span class="vt" style="--tc:#2563EB;left:56%;top:50%">측정기 4</span>
+            <span class="vt" style="--tc:#DC2626;left:72%;top:30%">합류 벨트 1개 → 본선</span>
+            <div class="media-cap"><i></i>Factory I/O · 출구 4개가 벨트 하나로 합류</div></div>
         </div>
         <ul class="b sm r" style="padding-top:12px;border-top:1px solid var(--ln)">
           <li>두 셀이 동시에 합류하면 <b>충돌·낙하</b> 또는 ID 순서 꼬임 발생</li>
@@ -1318,7 +1309,7 @@ table.tb td.num { font-family: 'Barlow Semi Condensed', 'IBM Plex Sans KR', sans
       <!-- Right: Solution Flowchart -->
       <div class="card pad grow a" style="--d:2;display:flex;flex-direction:column">
         <div style="display:flex;justify-content:space-between;align-items:center">
-          <h3>해결 · 공용 “합류 사용 중” 플래그 1개 (<span class="mono" style="color:var(--ac)">M2450</span>)</h3>
+          <h3>해결 · 공용 플래그 <span class="mono" style="color:var(--ac)">M2450</span></h3>
           <span class="pill ok">상호 배제</span>
         </div>
         <div class="grow" style="display:flex;align-items:center;justify-content:center;margin-top:6px">
@@ -1366,119 +1357,60 @@ table.tb td.num { font-family: 'Barlow Semi Condensed', 'IBM Plex Sans KR', sans
         </div>
       </div>
     </div>
-
-    <div class="key a" style="--d:3">
-      <b>핵심</b>
-      <span>철도의 단선 구간 통표처럼, <span class="code-pill dark">M2450</span> 플래그를 잡은 측정기 1대만 합류 벨트에 진입해 동시 배출이 구조적으로 불가능합니다.</span>
-    </div>
   </div>
-  <div class="fo"><span>2A 배터리 셀 디지털 트윈 · 최종 발표 (12/8)</span><span>GX A 실측 검증: 출구 센서 24초 유지 시 배출 시작 1회 · 4대 순차 배출 최소 간격 3.2초</span></div>
+  <div class="fo"><span>CELLECT · 2A Digital Twin</span><span>GX A 실측 검증: 출구 센서 24초 유지 시 배출 시작 1회 · 4대 순차 배출 최소 간격 3.2초</span></div>
 </section>
 
 <section class="slide">
   <div class="hd">
     <div class="hd-top"><div class="no">02 동작 원리</div><div class="pg-top"></div></div>
-    <h1>합류 제어 · <em>PLC 래더</em>와 실제 동작</h1>
+    <h1>래더</h1>
+    <p>합류 제어 래더 (MAIN 205~218)와 Factory I/O 동작 · 같은 순간 녹화</p>
   </div>
   <div class="bd">
-    <div class="row grow" style="gap:20px;align-items:stretch">
-      <!-- Left: Ladder blueprint -->
-      <div class="card a" style="--d:1;width:820px;padding:16px 20px;display:flex;flex-direction:column">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
-          <div class="k">GX WORKS2 LADDER · MAIN (합류부)</div>
-          <span class="code-pill">측정기 1 기준</span>
-        </div>
-        <svg width="780" height="510" viewBox="0 0 850 530" style="flex:1">
-          <!-- Alternating rung backgrounds -->
-          <rect x="24" y="14" width="802" height="114" rx="6" fill="#F8FAFC"/>
-          <rect x="24" y="138" width="802" height="134" rx="6" fill="#FFFFFF"/>
-          <rect x="24" y="282" width="802" height="106" rx="6" fill="#F8FAFC"/>
-          <rect x="24" y="398" width="802" height="114" rx="6" fill="#FFFFFF"/>
-
-          <!-- Power rails -->
-          <line x1="20" y1="10" x2="20" y2="516" stroke="#0B1F3A" stroke-width="4.5" stroke-linecap="round"/>
-          <line x1="830" y1="10" x2="830" y2="516" stroke="#0B1F3A" stroke-width="4.5" stroke-linecap="round"/>
-
-          <!-- Rung wires & contacts -->
-          <g stroke="#0F172A" stroke-width="2.4" fill="none" stroke-linecap="round">
-            <!-- Rung 1 -->
-            <line x1="20" y1="74" x2="122" y2="74"/><line x1="122" y1="56" x2="122" y2="92"/><line x1="142" y1="56" x2="142" y2="92"/>
-            <line x1="142" y1="74" x2="262" y2="74"/><line x1="262" y1="56" x2="262" y2="92"/><line x1="282" y1="56" x2="282" y2="92"/><line x1="258" y1="94" x2="286" y2="54" stroke="#DC2626"/>
-            <line x1="282" y1="74" x2="402" y2="74"/><line x1="402" y1="56" x2="402" y2="92"/><line x1="422" y1="56" x2="422" y2="92"/><line x1="398" y1="94" x2="426" y2="54" stroke="#DC2626"/>
-            <line x1="422" y1="74" x2="626" y2="74"/><rect x="626" y="55" width="182" height="38" rx="5" fill="#EFF6FF" stroke="#2563EB"/><line x1="808" y1="74" x2="830" y2="74"/>
-            <!-- Rung 2 -->
-            <line x1="20" y1="186" x2="122" y2="186"/><line x1="122" y1="168" x2="122" y2="204"/><line x1="142" y1="168" x2="142" y2="204"/>
-            <line x1="142" y1="186" x2="626" y2="186"/><rect x="626" y="167" width="182" height="38" rx="5" fill="#FFFBEB" stroke="#D97706"/><line x1="808" y1="186" x2="830" y2="186"/>
-            <line x1="588" y1="186" x2="588" y2="242"/><line x1="588" y1="242" x2="626" y2="242"/><rect x="626" y="223" width="182" height="38" rx="5" fill="#F5F3FF" stroke="#6D28D9"/><line x1="808" y1="242" x2="830" y2="242"/>
-            <!-- Rung 3 -->
-            <line x1="20" y1="334" x2="122" y2="334"/><line x1="122" y1="316" x2="122" y2="352"/><line x1="142" y1="316" x2="142" y2="352"/>
-            <line x1="142" y1="334" x2="626" y2="334"/><rect x="626" y="315" width="182" height="38" rx="5" fill="#FFFBEB" stroke="#D97706"/><line x1="808" y1="334" x2="830" y2="334"/>
-            <!-- Rung 4 -->
-            <line x1="20" y1="454" x2="122" y2="454"/><line x1="122" y1="436" x2="122" y2="472"/><line x1="142" y1="436" x2="142" y2="472"/>
-            <line x1="142" y1="454" x2="262" y2="454"/><line x1="262" y1="436" x2="262" y2="472"/><line x1="282" y1="436" x2="282" y2="472"/><line x1="258" y1="474" x2="286" y2="434" stroke="#DC2626"/>
-            <line x1="282" y1="454" x2="626" y2="454"/><rect x="626" y="435" width="182" height="38" rx="5" fill="#ECFDF3" stroke="#15803D"/><line x1="808" y1="454" x2="830" y2="454"/>
-          </g>
-
-          <!-- Device labels (Monospace) -->
-          <g class="mono" text-anchor="middle" font-size="15.5" font-weight="700" fill="#0B1F3A">
-            <text x="132" y="46">X1041</text><text x="272" y="46">M2450</text><text x="412" y="46">M2403</text><text x="717" y="80" fill="#1D4ED8">SET M2403</text>
-            <text x="132" y="158">M2403</text><text x="717" y="192" fill="#B45309">OUT T201 K7</text><text x="717" y="248" fill="#6D28D9">SET M2450</text>
-            <text x="132" y="306">M2450</text><text x="717" y="340" fill="#B45309">OUT T250 K30</text>
-            <text x="132" y="426">T201</text><text x="272" y="426">X1041</text><text x="717" y="460" fill="#15803D">RST M2403</text>
-          </g>
-
-          <!-- Annotations -->
-          <g text-anchor="middle" fill="#475569" font-size="13">
-            <text x="132" y="114">셀 도착</text><text x="272" y="114">합류 비어 있음</text><text x="412" y="114">배출 중 아님</text><text x="717" y="114">배출 시작</text>
-            <text x="132" y="226">배출 중</text><text x="717" y="218">0.7초 최소 유지</text><text x="717" y="274">합류 사용 중 ON</text>
-            <text x="132" y="374">합류 사용 중</text><text x="717" y="374">3.0초 후 자동 해제 (T250 → RST M2450)</text>
-            <text x="132" y="494">0.7초 경과</text><text x="272" y="494">센서 OFF 확인</text><text x="717" y="494">배출 완료 (1회만)</text>
-          </g>
-
-          <!-- Rung index badges -->
-          <g class="num-font" font-size="14" font-weight="700" fill="#FFFFFF" text-anchor="middle">
-            <rect x="34" y="26" width="28" height="24" rx="5" fill="#0B1F3A"/><text x="48" y="43">01</text>
-            <rect x="34" y="148" width="28" height="24" rx="5" fill="#0B1F3A"/><text x="48" y="165">02</text>
-            <rect x="34" y="294" width="28" height="24" rx="5" fill="#0B1F3A"/><text x="48" y="311">03</text>
-            <rect x="34" y="410" width="28" height="24" rx="5" fill="#0B1F3A"/><text x="48" y="427">04</text>
-          </g>
-        </svg>
-        <div class="mut" style="font-size:12.5px;padding-top:8px;border-top:1px solid var(--ln);display:flex;justify-content:space-between">
-          <span><b class="mono" style="color:var(--ink)">┤├</b> A접점 (ON 통과) &nbsp;·&nbsp; <b class="mono" style="color:var(--ng)">┤/├</b> B접점 (OFF 통과) &nbsp;·&nbsp; <b class="mono" style="color:var(--ink)">[ ]</b> 출력/명령 실행</span>
-          <span>측정기 2~4: M2413 / M2423 / M2433 확장</span>
-        </div>
-      </div>
-
-      <!-- Right: Address table + Timing waveform -->
-      <div class="col grow" style="gap:16px">
+    <div class="row grow" style="gap:20px;align-items:stretch;padding-bottom:4px">
+      <div class="media a" style="--d:1;width:1040px;flex:none"><video src="media/plc_monitor.mp4" poster="media/plc_monitor.jpg" muted loop playsinline preload="auto"></video>
+        <div class="vt-box" style="--tc:#38BDF8;left:3%;top:10.5%;width:46%;height:10%"></div>
+        <span class="vt" style="--tc:#0284C7;left:14%;top:21.5%">① 셀 도착 · 합류 비어 있음 → SET M2403</span>
+        <div class="vt-box" style="--tc:#A78BFA;left:3%;top:29%;width:46%;height:6%"></div>
+        <span class="vt" style="--tc:#6D28D9;left:14%;top:36%">② M2450 ON → T250 3초</span>
+        <div class="vt-box" style="--tc:#FB923C;left:3%;top:47%;width:46%;height:12%"></div>
+        <span class="vt" style="--tc:#D97706;left:14%;top:60%">③ 3초 뒤 RST M2450 · 다음 측정기</span>
+        <span class="vt" style="--tc:#15803D;left:64%;top:8%">Factory I/O · 측정기 4대</span>
+        <div class="media-cap"><i></i>왼쪽 GX Works2 모니터 (파란색 = ON) · 오른쪽 Factory I/O</div></div>
+      <div class="col grow" style="gap:14px">
         <div class="card a" style="--d:2;overflow:hidden">
           <table class="tb">
-            <tr><th>번지</th><th>구분</th><th>역할</th><th>설계 이유</th></tr>
-            <tr><td><span class="mono" style="font-weight:700;color:var(--nv)">X1041</span></td><td><span class="tag-chip ac" style="font-size:11.5px;padding:1px 7px">입력</span></td><td>출구 센서</td><td class="txt">셀 대기 여부 감지</td></tr>
-            <tr><td><span class="mono" style="font-weight:700;color:var(--nv)">M2403</span></td><td><span class="tag-chip" style="font-size:11.5px;padding:1px 7px;background:var(--pu-bg);border-color:var(--pu-bd);color:var(--pu)">내부</span></td><td>배출 중</td><td class="txt">셀 1개당 1회만 배출</td></tr>
-            <tr><td><span class="mono" style="font-weight:700;color:var(--nv)">M2450</span></td><td><span class="tag-chip" style="font-size:11.5px;padding:1px 7px;background:var(--pu-bg);border-color:var(--pu-bd);color:var(--pu)">내부</span></td><td>합류 사용 중</td><td class="txt"><b>4대 공용</b> · 동시 진입 차단</td></tr>
-            <tr><td><span class="mono" style="font-weight:700;color:var(--nv)">T201</span></td><td><span class="tag-chip" style="font-size:11.5px;padding:1px 7px;background:var(--warn-bg);border-color:var(--warn-bd);color:var(--warn)">타이머</span></td><td>0.7초 (K7)</td><td class="txt">배출 최소 구동 유지</td></tr>
-            <tr><td><span class="mono" style="font-weight:700;color:var(--nv)">T250</span></td><td><span class="tag-chip" style="font-size:11.5px;padding:1px 7px;background:var(--warn-bg);border-color:var(--warn-bd);color:var(--warn)">타이머</span></td><td>3.0초 (K30)</td><td class="txt">합류 구간 통과 시간 확보</td></tr>
-            <tr><td><span class="mono" style="font-weight:700;color:var(--nv)">Y101A</span></td><td><span class="tag-chip" style="font-size:11.5px;padding:1px 7px;background:var(--good-bg);border-color:var(--good-bd);color:var(--good)">출력</span></td><td>출구 벨트</td><td class="txt">대기 시 정지 · 배출 시 회전</td></tr>
+            <tr><th>번지</th><th>역할</th><th>이유</th></tr>
+            <tr><td><span class="mono" style="font-weight:700;color:var(--nv)">X1041</span></td><td>출구 센서</td><td class="txt">셀 대기 감지</td></tr>
+            <tr><td><span class="mono" style="font-weight:700;color:var(--nv)">M2403</span></td><td>배출 중</td><td class="txt">셀 1개당 1회</td></tr>
+            <tr><td><span class="mono" style="font-weight:700;color:var(--nv)">M2450</span></td><td>합류 사용 중</td><td class="txt"><b>4대 공용</b></td></tr>
+            <tr><td><span class="mono" style="font-weight:700;color:var(--nv)">T201</span></td><td>0.7초</td><td class="txt">최소 구동</td></tr>
+            <tr><td><span class="mono" style="font-weight:700;color:var(--nv)">T250</span></td><td>3.0초</td><td class="txt">합류 통과</td></tr>
+            <tr><td><span class="mono" style="font-weight:700;color:var(--nv)">Y101A</span></td><td>출구 벨트</td><td class="txt">대기 정지</td></tr>
           </table>
         </div>
-
-        <div class="media grow fit a" style="--d:3;"><video src="media/plc_monitor.mp4" poster="media/plc_monitor.jpg" muted loop playsinline preload="auto"></video><div class="media-cap"><i></i>GX Works2 모니터 + Factory I/O · 같은 신호</div></div>
+        <div class="card pad grow a" style="--d:3;display:flex;flex-direction:column;justify-content:center;gap:10px">
+          <div class="k">GX 실측</div>
+          <div style="font-size:15px;line-height:1.6;color:var(--g)">센서 24초 유지 → 배출 <b>1회</b><br>4대 순차 배출 간격 최소 <b>3.2초</b></div>
+          <div class="mut" style="font-size:13px">측정기 2~4: M2413 / M2423 / M2433</div>
+        </div>
       </div>
     </div>
   </div>
-  <div class="fo"><span>2A 배터리 셀 디지털 트윈 · 최종 발표 (12/8)</span><span>파란색 = ON · 측정기 2~4: M2413 / M2423 / M2433</span></div>
+  <div class="fo"><span>CELLECT · 2A Digital Twin</span><span>Team_2A.gxw · MAIN</span></div>
 </section>
 
 <section class="slide">
   <div class="hd">
     <div class="hd-top"><div class="no">02 동작 원리</div><div class="pg-top"></div></div>
-    <h1>데이터 흐름 — <em>측정값에서 대시보드</em>까지</h1>
+    <h1>데이터</h1>
+    <p>측정값 → 브리지 이벤트 → 공용 API → Oracle Cloud DB → Grafana</p>
   </div>
   <div class="bd">
     <!-- Clean 5-lane pipeline (no overlapping floating callouts!) -->
-    <div class="card grow a" style="--d:1;padding:18px 20px;display:flex;align-items:center;justify-content:center">
-      <svg width="1416" height="476" viewBox="0 0 1416 476">
+    <div class="card a" style="--d:1;padding:14px 20px;display:flex;align-items:center;justify-content:center">
+      <svg width="1416" height="430" viewBox="0 0 1416 476">
         <defs>
           <marker id="md-nv" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,1 L9,5 L0,9z" fill="#13325A"/></marker>
           <marker id="md-te" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,1 L9,5 L0,9z" fill="#0F766E"/></marker>
@@ -1488,7 +1420,7 @@ table.tb td.num { font-family: 'Barlow Semi Condensed', 'IBM Plex Sans KR', sans
           <rect x="0" y="0" width="260" height="42" rx="7" fill="#1E3A8A"/><text x="130" y="27" font-size="15.5" font-weight="700" fill="#FFFFFF">1. PLC (측정)</text>
           <rect x="289" y="0" width="260" height="42" rx="7" fill="#0B1F3A"/><text x="419" y="27" font-size="15.5" font-weight="700" fill="#FFFFFF">2. 통합 브리지</text>
           <rect x="578" y="0" width="260" height="42" rx="7" fill="#0F766E"/><text x="708" y="27" font-size="15.5" font-weight="700" fill="#FFFFFF">3. 공용 API</text>
-          <rect x="867" y="0" width="260" height="42" rx="7" fill="#0F766E"/><text x="997" y="27" font-size="15.5" font-weight="700" fill="#FFFFFF">4. 공용 DB (PostgreSQL)</text>
+          <rect x="867" y="0" width="260" height="42" rx="7" fill="#0F766E"/><text x="997" y="27" font-size="15.5" font-weight="700" fill="#FFFFFF">4. Oracle Cloud DB</text>
           <rect x="1156" y="0" width="260" height="42" rx="7" fill="#15803D"/><text x="1286" y="27" font-size="15.5" font-weight="700" fill="#FFFFFF">5. Grafana SCADA</text>
 
           <g fill="#F1F5F9" stroke="#E2E8F0">
@@ -1566,49 +1498,68 @@ table.tb td.num { font-family: 'Barlow Semi Condensed', 'IBM Plex Sans KR', sans
       </svg>
     </div>
 
-    <div class="key a" style="--d:4">
-      <b>run 16</b>
-      <span>측정 · 판정 · 분류 · 레인 진입 · 팔레트 적재 이벤트 <strong>1,398건</strong> (event_log) · 적재 셀 <strong>413개 모두</strong> 측정 기록까지 연결</span>
+    <div class="a" style="--d:4;display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:170px;gap:29px;height:170px;padding:0 20px;overflow:hidden">
+      <div style="position:relative"><img class="thumb" src="img/fio_testers.jpg" style="width:100%;height:100%"><span class="vt" style="--tc:#1E3A8A;left:8px;bottom:8px">측정기 T1</span></div>
+      <div class="card" style="background:#0B1F3A;padding:12px 14px;font-family:'JetBrains Mono',monospace;font-size:12.5px;line-height:1.6;color:#CBD5E1;overflow:hidden"><span style="color:#7DD3FC">"type"</span>: "cell.test_end",<br><span style="color:#7DD3FC">"cell"</span>: 1645, <span style="color:#7DD3FC">"tester"</span>: "T1",<br><span style="color:#7DD3FC">"grade"</span>: "B", <span style="color:#7DD3FC">"seq"</span>: …<br><span style="color:#64748B">// 예시</span></div>
+      <div class="card" style="background:#0B1F3A;padding:12px 14px;font-family:'JetBrains Mono',monospace;font-size:13px;line-height:1.7;color:#CBD5E1;display:flex;flex-direction:column;justify-content:center"><span>POST /events</span><span style="color:#4ADE80">200 OK · stored</span><span style="color:#94A3B8">재전송 → 중복 무시</span></div>
+      <div class="card" style="padding:10px 12px;overflow:hidden"><table style="width:100%;font-size:12px;border-collapse:collapse;font-family:'JetBrains Mono',monospace"><tr style="color:#0F766E;font-weight:700"><td>cell</td><td>T</td><td>OCV</td><td>IR</td></tr><tr><td>1645</td><td>T1</td><td>3650</td><td>38</td></tr><tr><td>1646</td><td>T2</td><td>3641</td><td>37</td></tr><tr><td>1647</td><td>T4</td><td>3655</td><td>36</td></tr></table><div class="mut" style="font-size:11.5px;margin-top:4px">cell_inspection (예시)</div></div>
+      <div style="position:relative"><img class="thumb" src="img/graf_main.jpg" style="width:100%;height:100%;object-position:top"><span class="vt" style="--tc:#15803D;left:8px;bottom:8px">Grafana 회차 총괄</span></div>
     </div>
   </div>
-  <div class="fo"><span>2A 배터리 셀 디지털 트윈 · 최종 발표 (12/8)</span><span>검증 쿼리: docs/final/acceptance.sql · 결과 docs/final/run-16.txt</span></div>
+  <div class="fo"><span>CELLECT · 2A Digital Twin</span><span>검증 쿼리: docs/final/acceptance.sql · 결과 docs/final/run-16.txt</span></div>
 </section>
 
 <section class="slide">
   <div class="hd">
     <div class="hd-top"><div class="no">03 운전 결과</div><div class="pg-top"></div></div>
-    <h1>run 16 — <em>89분 연속 운전</em>, 검사 473 → 팔레트 104</h1>
+    <h1>결과</h1>
+    <p>run 16 · 2026-12-07 21:06 ~ 22:35 · 89.2분 연속 운전 (공용 DB 집계)</p>
   </div>
   <div class="bd">
     <div class="row grow" style="gap:22px;align-items:stretch">
-      <div class="media  a" style="--d:1;width:880px"><video src="media/line_overview.mp4" poster="media/line_overview.jpg" muted loop playsinline preload="auto"></video><div class="media-cap"><i></i>run 16 운전 중 Factory I/O</div></div>
-      <div class="col grow" style="gap:14px">
-        <div class="card nv kpi a" style="--d:2;flex:1"><div class="v">473 <small>셀</small> → 104 <small>팔레트</small></div><div class="l">검사 → 출고 (12/7 · 89.2분)</div></div>
-        <div class="row" style="gap:14px;flex:1">
-          <div class="card kpi a" style="--d:3;flex:1"><div class="v">467</div><div class="l">분류 셀</div></div>
-          <div class="card kpi a" style="--d:4;flex:1"><div class="v">413</div><div class="l">팔레트 적재 셀</div></div>
+      <div class="card pad a" style="--d:1;flex:1.25;display:flex;flex-direction:column;gap:16px">
+        <div style="display:flex;justify-content:space-between;align-items:baseline"><h3>셀 흐름</h3><span class="mut" style="font-size:13.5px">셀 수 · run 16</span></div>
+        <div class="col grow" style="gap:14px;justify-content:center">
+          <div style="display:grid;grid-template-columns:110px 1fr;align-items:center;gap:14px"><div style="font-weight:700;color:var(--g)">검사</div><div class="gx" style="--d:2;width:100%;height:60px;background:#13325A;border-radius:6px;display:flex;align-items:center;padding:0 16px;color:#fff;font-size:26px;font-weight:700"><span class="num-font">473</span><span style="font-size:14px;font-weight:500;margin-left:10px;color:#CBD5E1">합격 460 · NG 11 · 재측정 대기 2</span></div></div>
+          <div style="display:grid;grid-template-columns:110px 1fr;align-items:center;gap:14px"><div style="font-weight:700;color:var(--g)">분류</div><div class="gx" style="--d:3;width:98.7%;height:60px;background:#1E4976;border-radius:6px;display:flex;align-items:center;padding:0 16px;color:#fff;font-size:26px;font-weight:700"><span class="num-font">467</span><span style="font-size:14px;font-weight:500;margin-left:10px;color:#CBD5E1">비전 ID 판독 → A/B/C/NG 레인</span></div></div>
+          <div style="display:grid;grid-template-columns:110px 1fr;align-items:center;gap:14px"><div style="font-weight:700;color:var(--g)">팔레트 적재</div><div class="gx" style="--d:4;width:87.3%;height:60px;background:#0284C7;border-radius:6px;display:flex;align-items:center;padding:0 16px;color:#fff;font-size:26px;font-weight:700"><span class="num-font">413</span><span style="font-size:14px;font-weight:500;margin-left:10px;color:#E0F2FE">3레인 갠트리 · 셀 ID 100% 추적</span></div></div>
+          <div style="display:grid;grid-template-columns:110px 1fr;align-items:center;gap:14px"><div style="font-weight:700;color:var(--g)">출고 팔레트</div><div class="gx" style="--d:5;width:22%;min-width:170px;height:60px;background:#15803D;border-radius:6px;display:flex;align-items:center;padding:0 16px;color:#fff;font-size:26px;font-weight:700"><span class="num-font">104</span><span style="font-size:14px;font-weight:500;margin-left:10px">× 4셀</span></div></div>
         </div>
-        <div class="row" style="gap:14px;flex:1">
-          <div class="card kpi a" style="--d:5;flex:1"><div class="v" style="color:var(--good)">100<small>%</small></div><div class="l">적재 셀 ID ↔ 측정 기록</div></div>
-          <div class="card kpi a" style="--d:6;flex:1"><div class="v">17</div><div class="l">재측정 셀</div></div>
+        <div style="border-top:1px solid var(--ln);padding-top:12px;display:flex;gap:26px;font-size:14px;color:var(--g)">
+          <span><b style="color:var(--nv)">run 19 재현</b> · 21.4분</span><span>검사 <b>114</b></span><span>분류 <b>107</b></span><span>적재 <b>102</b></span><span>팔레트 <b>27</b></span><span>ID 추적 <b>100%</b></span>
         </div>
       </div>
+      <div style="flex:1;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(3,1fr);gap:14px">
+        <div class="card nv kpi a" style="--d:2"><div class="v">89.2<small> 분</small></div><div class="l">연속 운전 · 운전 중 알람 0</div></div>
+        <div class="card kpi a" style="--d:3"><div class="v" style="color:var(--good)">100<small>%</small></div><div class="l">적재 셀 ID ↔ 측정 기록 (413/413)</div></div>
+        <div class="card kpi a" style="--d:4"><div class="v">1,398</div><div class="l">DB 이벤트 (event_log)</div></div>
+        <div class="card kpi a" style="--d:5"><div class="v">17</div><div class="l">재측정 RT 셀</div></div>
+        <div class="card kpi a" style="--d:6"><div class="v">4<small> 대</small></div><div class="l">측정기 병렬 · 112~125셀씩</div></div>
+        <div class="card kpi a" style="--d:7"><div class="v" style="color:var(--warn)">1<small> / 5</small></div><div class="l">검증 기준 달성 (분류 정확성) · P.18</div></div>
+      </div>
     </div>
-    <div class="key a" style="--d:7"><b>중간보고 대비</b><span>12/1 <strong>1셀 적재</strong> → 12/7 <strong>3레인 · 팔레트 104개 출고</strong>, 측정부터 적재까지 같은 셀 ID로 DB 기록</span></div>
   </div>
-  <div class="fo"><span>2A 배터리 셀 디지털 트윈 · 최종 발표 (12/8)</span><span>run 19 (21분 · 검사 114 · 팔레트 27)로 재현 확인</span></div>
+  <div class="fo"><span>CELLECT · 2A Digital Twin</span><span>docs/final/run-16.txt · run-19.txt · acceptance.sql</span></div>
 </section>
 
 <section class="slide">
   <div class="hd">
     <div class="hd-top"><div class="no">03 운전 결과</div><div class="pg-top"></div></div>
-    <h1>검사 — 측정기 4대가 <em>고르게 나눠</em> 측정</h1>
+    <h1>검사</h1>
+    <p>측정기 4대 병렬 · OCV · IR 측정 (run 16)</p>
   </div>
   <div class="bd">
     <div class="row grow" style="gap:22px;align-items:stretch">
-      <div class="media  a" style="--d:1;width:820px"><video src="media/testers.mp4" poster="media/testers.jpg" muted loop playsinline preload="auto"></video><div class="media-cap"><i></i>로봇 투입 → OCV · IR 측정</div></div>
+      <div class="media a" style="--d:1;width:820px"><video src="media/testers.mp4" poster="media/testers.jpg" muted loop playsinline preload="auto"></video>
+        <span class="vt" style="--tc:#2563EB;left:27%;top:14%">T1</span>
+        <span class="vt" style="--tc:#2563EB;left:30%;top:30%">T2</span>
+        <span class="vt" style="--tc:#2563EB;left:35%;top:46%">T3</span>
+        <span class="vt" style="--tc:#2563EB;left:45%;top:63%">T4</span>
+        <span class="vt out" style="--tc:#38BDF8;left:62%;top:30%">로봇 투입 → OCV · IR → 배출</span>
+        <span class="vt out" style="--tc:#38BDF8;left:3%;bottom:5%">투입 컨베이어</span>
+        <div class="media-cap"><i></i>측정기 4대 · run 16 녹화</div></div>
       <div class="col grow" style="gap:14px">
-        <div class="card a" style="--d:2;overflow:hidden"><table class="tb"><tr><th>측정기</th><th>검사 수</th><th>NG %</th><th>평균 OCV (mV)</th><th>평균 IR (mΩ)</th></tr><tr><td><b>2A-T1</b></td><td class="num">113</td><td class="num">4.4</td><td class="num">3,653</td><td class="num">39.2</td></tr><tr><td><b>2A-T2</b></td><td class="num">125</td><td class="num">3.2</td><td class="num">3,645</td><td class="num">38.2</td></tr><tr><td><b>2A-T3</b></td><td class="num">112</td><td class="num">3.6</td><td class="num">3,642</td><td class="num">37.9</td></tr><tr><td><b>2A-T4</b></td><td class="num">123</td><td class="num">0.8</td><td class="num">3,649</td><td class="num">36.7</td></tr><tr><td><b>2A-RT (재측정)</b></td><td class="num">17</td><td class="num">0.0</td><td class="num">—</td><td class="num">—</td></tr></table></div>
+        <div class="card a" style="--d:2;overflow:hidden"><table class="tb"><tr><th>측정기</th><th>검사 수</th><th>NG %</th><th>평균 OCV (mV)</th><th>평균 IR (mΩ)</th></tr><tr><td><b>2A-T1</b></td><td class="num">113</td><td class="num">4.4</td><td class="num">3,653</td><td class="num">39.2</td></tr><tr><td><b>2A-T2</b></td><td class="num">125</td><td class="num">3.2</td><td class="num">3,645</td><td class="num">38.2</td></tr><tr><td><b>2A-T3</b></td><td class="num">112</td><td class="num">3.6</td><td class="num">3,642</td><td class="num">37.9</td></tr><tr><td><b>2A-T4</b></td><td class="num">123</td><td class="num">0.8</td><td class="num">3,649</td><td class="num">36.7</td></tr><tr><td><b>2A-RT (재측정)</b></td><td class="num">17</td><td class="num">0.0</td><td class="num">3,665</td><td class="num">42.4</td></tr></table></div>
         <div class="card pad grow a" style="--d:3">
           <h4>측정기별 편향</h4>
           <ul class="b sm" style="margin-top:8px">
@@ -1620,158 +1571,177 @@ table.tb td.num { font-family: 'Barlow Semi Condensed', 'IBM Plex Sans KR', sans
       </div>
     </div>
   </div>
-  <div class="fo"><span>2A 배터리 셀 디지털 트윈 · 최종 발표 (12/8)</span><span>run 16 · acceptance.sql '측정기별' 집계</span></div>
+  <div class="fo"><span>CELLECT · 2A Digital Twin</span><span>run 16 · acceptance.sql '측정기별' 집계</span></div>
 </section>
 
 <section class="slide">
   <div class="hd">
     <div class="hd-top"><div class="no">03 운전 결과</div><div class="pg-top"></div></div>
-    <h1>분류 — 비전이 <em>셀 ID</em>를 읽고 등급 레인으로</h1>
+    <h1>분류</h1>
+    <p>비전이 셀 ID를 읽고 판정 등급 레인으로 (run 16)</p>
   </div>
   <div class="bd">
     <div class="row grow" style="gap:22px;align-items:stretch">
-      <div class="media  a" style="--d:1;width:960px"><video src="media/sorter.mp4" poster="media/sorter.jpg" muted loop playsinline preload="auto"></video><div class="media-cap"><i></i>빨간 상자 = 비전 ID 판독</div><div class="speed">×1.5</div></div>
+      <div class="media a" style="--d:1;width:960px"><video src="media/sorter.mp4" poster="media/sorter.jpg" muted loop playsinline preload="auto"></video>
+        <span class="vt" style="--tc:#DC2626;left:22%;top:72%">비전 ID 판독</span>
+        <span class="vt out" style="--tc:#52D399;left:6%;top:7%">A · B · C 레인</span>
+        <div class="media-cap r" style="top:auto;bottom:12px"><i></i>말풍선 = run 16 DB의 실제 셀 ID · 판정 → 레인</div><div class="speed">×1.5</div></div>
       <div class="col grow" style="gap:14px">
         <div class="card kpi a" style="--d:2;flex:1"><div class="v">467</div><div class="l">분류 셀 (run 16)</div></div>
-        <div class="card kpi a" style="--d:3;flex:1"><div class="v" style="color:var(--good)">464</div><div class="l">판정 등급 = 분류 요청 레인</div></div>
-        <div class="card kpi a" style="--d:4;flex:1"><div class="v" style="color:var(--ng)">3</div><div class="l">오류 · 재측정 합격 셀이 NG 레인으로</div></div>
-      </div>
-    </div>
-    <div class="key warn a" style="--d:5"><b>확인된 문제</b><span>요청 오류 3건 = <strong>2A-RT 재측정 합격 셀</strong>이 NG 요청 · 적재 레인 불일치 <strong>9건</strong> (B 요청 7 · 요청 없음 1 · NG 요청 1이 C 팔레트)</span></div>
-  </div>
-  <div class="fo"><span>2A 배터리 셀 디지털 트윈 · 최종 발표 (12/8)</span><span>acceptance.sql 2 · 판정 등급과 분류 요청 레인 대조</span></div>
-</section>
-
-<section class="slide">
-  <div class="hd">
-    <div class="hd-top"><div class="no">03 운전 결과</div><div class="pg-top"></div></div>
-    <h1>재측정 · 포장 — 복귀 셀을 따라가 <em>4셀 팔레트</em>까지</h1>
-  </div>
-  <div class="bd">
-    <div class="row grow" style="gap:18px;align-items:stretch">
-      <div class="col" style="flex:1;gap:14px">
-        <div class="media grow a" style="--d:1;"><video src="media/rt_birdseye.mp4" poster="media/rt_birdseye.jpg" muted loop playsinline preload="auto"></video><div class="media-cap"><i></i>재측정 RT (노란 상자)</div><div class="speed">×2</div></div>
-        <div class="media grow a" style="--d:2;"><video src="media/rework_track.mp4" poster="media/rework_track.jpg" muted loop playsinline preload="auto"></video><div class="media-cap"><i></i>셀 추적 · 컨베이어 → 비전 → 포장 레인</div><div class="speed">×2</div></div>
-      </div>
-      <div class="col" style="flex:1;gap:14px">
-        <div class="media grow a" style="--d:3;"><video src="media/pack.mp4" poster="media/pack.jpg" muted loop playsinline preload="auto"></video><div class="media-cap"><i></i>레인별 갠트리 · 4셀 적재 → 출고</div><div class="speed">×2</div></div>
-        <div class="card pad-sm a" style="--d:4;display:flex;align-items:center;justify-content:space-between;gap:0"><div style="flex:1;padding:0 16px"><div class="scale-v" style="font-size:36px;font-weight:700;color:var(--nv);line-height:1">104<small style="font-family:'IBM Plex Sans KR';font-size:15px;color:var(--g2);margin-left:3px">개</small></div><div class="mut" style="font-size:13px;margin-top:4px">출고 팔레트</div></div><div class="vl"></div><div style="flex:1;padding:0 16px"><div class="scale-v" style="font-size:36px;font-weight:700;color:var(--nv);line-height:1">17<small style="font-family:'IBM Plex Sans KR';font-size:15px;color:var(--g2);margin-left:3px">셀</small></div><div class="mut" style="font-size:13px;margin-top:4px">재측정 셀</div></div><div class="vl"></div><div style="flex:1;padding:0 16px"><div class="scale-v" style="font-size:36px;font-weight:700;color:var(--nv);line-height:1">6<small style="font-family:'IBM Plex Sans KR';font-size:15px;color:var(--g2);margin-left:3px">개</small></div><div class="mut" style="font-size:13px;margin-top:4px">등급 혼합 팔레트</div></div></div>
+        <div class="card kpi a" style="--d:3;flex:1"><div class="v" style="color:var(--good)">467</div><div class="l">요청 당시 판정 등급 = 분류 요청 레인 · 오류 0</div></div>
+        <div class="card kpi a" style="--d:4;flex:1"><div class="v" style="color:var(--ng)">9</div><div class="l">요청과 다른 팔레트에 적재 · B 레인 정체</div></div>
       </div>
     </div>
   </div>
-  <div class="fo"><span>2A 배터리 셀 디지털 트윈 · 최종 발표 (12/8)</span><span>혼합 팔레트 원인: B 레인 픽업 정체 (남은 문제 참고)</span></div>
+  <div class="fo"><span>CELLECT · 2A Digital Twin</span><span>acceptance.sql 2 · 판정 등급과 분류 요청 레인 대조</span></div>
 </section>
 
 <section class="slide">
   <div class="hd">
     <div class="hd-top"><div class="no">03 운전 결과</div><div class="pg-top"></div></div>
-    <h1>SCADA — 팔레트가 나가면 <em>DB · 관제 화면</em>이 같이 움직임</h1>
+    <h1>재측정 · 포장</h1>
+    <p>재측정 셀을 셀 ID로 추적 · RT → 본선 복귀 → 등급 레인 → 4셀 팔레트</p>
   </div>
   <div class="bd">
-    <div class="media grow a" style="--d:1;"><video src="media/grafana_live.mp4" poster="media/grafana_live.jpg" muted loop playsinline preload="auto"></video><div class="media-cap"><i></i>왼쪽 Factory I/O · 오른쪽 Grafana (노란 상자: 팔레트 출고 → 완료 Kit 95 → 96)</div></div>
-    <div class="row a" style="--d:2;gap:14px;height:190px"><div class="media a" style="--d:3;flex:1"><img src="img/graf_main.jpg" alt="회차 총괄" style="object-fit:cover;object-position:top"><div class="media-cap"><i></i>회차 총괄</div></div><div class="media a" style="--d:4;flex:1"><img src="img/graf_process.jpg" alt="공정 평면도" style="object-fit:cover;object-position:top"><div class="media-cap"><i></i>공정 평면도</div></div><div class="media a" style="--d:5;flex:1"><img src="img/graf_quality.jpg" alt="품질 · 설비" style="object-fit:cover;object-position:top"><div class="media-cap"><i></i>품질 · 설비</div></div><div class="media a" style="--d:6;flex:1"><img src="img/graf_alarm.jpg" alt="알람" style="object-fit:cover;object-position:top"><div class="media-cap"><i></i>알람</div></div></div>
-  </div>
-  <div class="fo"><span>2A 배터리 셀 디지털 트윈 · 최종 발표 (12/8)</span><span>Grafana · 회차(run) 선택 · 10초 갱신 · 공용 PostgreSQL 조회</span></div>
-</section>
-
-<section class="slide">
-  <div class="hd">
-    <div class="hd-top"><div class="no">03 운전 결과</div><div class="pg-top"></div></div>
-    <h1>HMI — <em>8장 작화</em>, WinGP 실연결은 미검증</h1>
-  </div>
-  <div class="bd">
-    <div class="row grow" style="gap:24px;align-items:stretch">
-      <!-- Left 2x2 HMI gallery (clean top titlebar, zero screenshot overlap) -->
-      <div style="display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:14px;width:930px">
-        <div class="hmi-frame a" style="--d:1">
-          <div class="hmi-bar"><span class="dot-w"><i></i>B100 · 메인 운전</span><span class="mono" style="font-size:11.5px;color:#8FB4D8">작화 완료</span></div>
-          <img src="img/B100.png" alt="B100 메인 운전">
-        </div>
-        <div class="hmi-frame a" style="--d:2">
-          <div class="hmi-bar"><span class="dot-w"><i></i>B210 · 검사기 상세</span><span class="mono" style="font-size:11.5px;color:#8FB4D8">작화 완료</span></div>
-          <img src="img/B210.png" alt="B210 검사기 상세">
-        </div>
-        <div class="hmi-frame a" style="--d:3">
-          <div class="hmi-bar"><span class="dot-w"><i></i>B300 · 검사 · 분류</span><span class="mono" style="font-size:11.5px;color:#8FB4D8">작화 완료</span></div>
-          <img src="img/B300.png" alt="B300 검사·분류">
-        </div>
-        <div class="hmi-frame a" style="--d:4">
-          <div class="hmi-bar"><span class="dot-w"><i></i>B500 · 알람 이력</span><span class="mono" style="font-size:11.5px;color:#8FB4D8">작화 완료</span></div>
-          <img src="img/B500.png" alt="B500 알람">
+    <div class="row grow" style="gap:18px;align-items:stretch;padding-bottom:4px">
+      <div class="col" style="flex:1;gap:14px">
+        <div class="media grow a" style="--d:1;"><video id="rw-clip" src="media/rework_track.mp4" poster="media/rework_track.jpg" muted loop playsinline preload="auto"></video>
+          <span class="vt" style="--tc:#2563EB;left:3%;bottom:6%">R0016-001160 · T3 NG → RT B 합격 → 팔레트 B-25</span>
+          <div class="media-cap"><i></i>① 재측정 셀 추적 · RT → 본선 복귀</div><div class="speed">×3</div></div>
+        <div class="media grow a" style="--d:2;"><video src="media/sorter.mp4" poster="media/sorter.jpg" muted loop playsinline preload="auto"></video>
+          <span class="vt" style="--tc:#D97706;left:3%;bottom:6%">R0016-001170 · 재검 합격 → C 레인</span>
+          <div class="media-cap"><i></i>② 같은 셀 ID로 등급 레인 진입</div><div class="speed">×1.5</div></div>
+      </div>
+      <div class="col" style="flex:1;gap:14px">
+        <div class="media grow a" style="--d:3;flex:2"><video src="media/pack.mp4" poster="media/pack.jpg" muted loop playsinline preload="auto"></video>
+          <span class="vt" style="--tc:#6D28D9;left:3%;bottom:6%">R0016-001043 → 팔레트 C-21 · 1번 칸</span>
+          <div class="media-cap"><i></i>③ 갠트리 4셀 적재 → 출고 · DB 기록</div><div class="speed">×2</div></div>
+        <div class="card pad-sm a" style="--d:4;display:flex;align-items:center;justify-content:space-between;gap:0">
+          <div style="flex:1;padding:0 16px"><div class="scale-v" style="font-size:34px;font-weight:700;color:var(--nv);line-height:1">17<small style="font-family:'IBM Plex Sans KR';font-size:15px;color:var(--g2);margin-left:3px">셀</small></div><div class="mut" style="font-size:13px;margin-top:4px">재측정 (ID 유지)</div></div><div class="vl"></div>
+          <div style="flex:1;padding:0 16px"><div class="scale-v" style="font-size:34px;font-weight:700;color:var(--nv);line-height:1">104<small style="font-family:'IBM Plex Sans KR';font-size:15px;color:var(--g2);margin-left:3px">개</small></div><div class="mut" style="font-size:13px;margin-top:4px">출고 팔레트</div></div><div class="vl"></div>
+          <div style="flex:1;padding:0 16px"><div class="scale-v" style="font-size:34px;font-weight:700;color:var(--ng);line-height:1">6<small style="font-family:'IBM Plex Sans KR';font-size:15px;color:var(--g2);margin-left:3px">개</small></div><div class="mut" style="font-size:13px;margin-top:4px">등급 혼합 팔레트</div></div>
         </div>
       </div>
+    </div>
+  </div>
+  <div class="fo"><span>CELLECT · 2A Digital Twin</span><span>셀 ID: run 16 event_log (cell.sorted · cell.packed) · 혼합 원인 = B 레인 픽업 정체 (P.20)</span></div>
+</section>
 
-      <!-- Right status panel -->
+<section class="slide">
+  <div class="hd">
+    <div class="hd-top"><div class="no">03 운전 결과</div><div class="pg-top"></div></div>
+    <h1>SCADA</h1>
+    <p>팔레트 출고 → DB 기록 → Grafana 완료 Kit 95 → 96 (10초 주기 갱신)</p>
+  </div>
+  <div class="bd">
+    <div class="row grow" style="gap:16px;align-items:stretch">
+      <div class="media fit a" style="--d:1;width:560px;flex:none"><video src="media/fio_live.mp4" poster="media/fio_live.jpg" muted loop playsinline preload="auto"></video>
+        <div class="media-cap"><i></i>① Factory I/O · 팔레트 출고</div></div>
+      <svg width="40" height="60" viewBox="0 0 40 60" style="flex:none;align-self:center"><path d="M4 30H32M25 23l8 7-8 7" fill="none" stroke="#13325A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <div class="media fit grow a" style="--d:2"><video src="media/graf_live.mp4" poster="media/graf_live.jpg" muted loop playsinline preload="auto"></video>
+        <div class="media-cap"><i></i>② Grafana 회차 총괄 · 완료 Kit 갱신</div></div>
+    </div>
+    <div class="row a" style="--d:3;gap:14px;height:150px;flex:none">
+      <div class="media" style="flex:1"><img src="img/graf_main.jpg" alt="회차 총괄" style="object-fit:cover;object-position:top"><div class="media-cap"><i></i>회차 총괄</div></div>
+      <div class="media" style="flex:1"><img src="img/graf_process.jpg" alt="공정 평면도" style="object-fit:cover;object-position:center 45%"><div class="media-cap"><i></i>공정 평면도</div></div>
+      <div class="media" style="flex:1"><img src="img/graf_quality.jpg" alt="품질 · 설비" style="object-fit:cover;object-position:center 45%"><div class="media-cap"><i></i>품질 · 설비</div></div>
+      <div class="media" style="flex:1"><img src="img/graf_alarm.jpg" alt="알람" style="object-fit:cover;object-position:center 45%"><div class="media-cap"><i></i>알람</div></div>
+    </div>
+  </div>
+  <div class="fo"><span>CELLECT · 2A Digital Twin</span><span>Grafana · 회차 선택 · Oracle Cloud PostgreSQL 조회</span></div>
+</section>
+
+<section class="slide">
+  <div class="hd">
+    <div class="hd-top"><div class="no">03 운전 결과</div><div class="pg-top"></div></div>
+    <h1>HMI</h1>
+    <p>GP-Pro EX 운전 화면 · 기본 8장 + 창 2장 · 화면 이동 확인, PLC 연결 전</p>
+  </div>
+  <div class="bd">
+    <div class="row grow" style="gap:22px;align-items:stretch;padding-bottom:4px">
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:1fr 1fr;gap:12px;width:1060px">
+        <div class="hmi-frame a" style="--d:1"><div class="hmi-bar"><span class="dot-w"><i></i>B100 · 메인 운전</span></div><img src="img/B100.png" alt="B100"></div>
+        <div class="hmi-frame a" style="--d:2"><div class="hmi-bar"><span class="dot-w"><i></i>B200 · 설비 관제</span></div><img src="img/B200.png" alt="B200"></div>
+        <div class="hmi-frame a" style="--d:3"><div class="hmi-bar"><span class="dot-w"><i></i>B210 · 검사기 상세</span></div><img src="img/B210.png" alt="B210"></div>
+        <div class="hmi-frame a" style="--d:4"><div class="hmi-bar"><span class="dot-w"><i></i>B300 · 검사 · 분류</span></div><img src="img/B300.png" alt="B300"></div>
+        <div class="hmi-frame a" style="--d:5"><div class="hmi-bar"><span class="dot-w"><i></i>B400 · 포장 · 인계</span></div><img src="img/B400.png" alt="B400"></div>
+        <div class="hmi-frame a" style="--d:6"><div class="hmi-bar"><span class="dot-w"><i></i>B500 · 알람</span></div><img src="img/B500.png" alt="B500"></div>
+      </div>
       <div class="col grow" style="gap:14px">
-        <div class="card pad a" style="--d:5;flex:1;border-top:4px solid var(--good);display:flex;flex-direction:column;gap:10px">
-          <div style="display:flex;justify-content:space-between;align-items:center">
-            <h3>완료된 항목</h3>
-            <span class="pill ok">작화 · 서버 준비</span>
-          </div>
+        <div class="card pad a" style="--d:7;flex:1;border-top:4px solid var(--good);display:flex;flex-direction:column;gap:10px">
+          <div style="display:flex;justify-content:space-between;align-items:center"><h3>완료</h3><span class="pill ok">작화 · 이동</span></div>
           <ul class="b sm g">
-            <li>운전 화면 <b>8장(B100~B510)</b> 작화 완료</li>
-            <li>브리지 MC 3E 서버(<span class="code-pill">:5010</span>) 자동 시험 통과</li>
-            <li>START · STOP · RESET · 알람 확인 · 범위 검사 구현</li>
-            <li>알람 <b>22종</b> 및 램프 계약(<span class="code-pill">D2910~</span> <span class="code-pill">M2210~</span>) 정의</li>
+            <li>화면 <b>10장</b> 작화 (기본 8 · 창 2)</li>
+            <li>F12 시뮬레이션: 메인 → 설비 → 검사·분류 → 포장·인계 → 알람 이동 확인</li>
+            <li>GP-Pro EX 4.08 변환본 · Error Check 오류 0</li>
+            <li>브리지 MC 3E 서버 <span class="code-pill">:5010</span> 준비</li>
           </ul>
         </div>
-
-        <div class="card pad a" style="--d:6;flex:1;border-top:4px solid #D97706;display:flex;flex-direction:column;gap:10px">
-          <div style="display:flex;justify-content:space-between;align-items:center">
-            <h3>남은 작업</h3>
-            <span class="pill part">연결 전</span>
-          </div>
+        <div class="card pad a" style="--d:8;flex:1;border-top:4px solid #D97706;display:flex;flex-direction:column;gap:10px">
+          <div style="display:flex;justify-content:space-between;align-items:center"><h3>남은 작업</h3><span class="pill part">연결 전</span></div>
           <ul class="b sm a-st">
-            <li>화면 부품 ↔ 실제 PLC 태그 연결 (<span class="mono" style="font-size:12.5px">io-map.csv</span>)</li>
-            <li>WinGP 실접속 및 운전 조작 통합 검증</li>
-            <li>알람 램프·점멸(<span class="code-pill">M2204</span>) PLC 래더 반영</li>
-            <li>운전반 시인성 · UI 마무리 개선</li>
+            <li>값 표시 · RESET · STOP 동작 미완</li>
+            <li>화면 항목 ↔ PLC · 브리지 주소 매핑</li>
+            <li>WinGP 실접속 · 제어 동작 미검증</li>
           </ul>
-        </div>
-
-        <div class="card soft pad-sm a" style="--d:7;font-size:13.5px;color:var(--g);line-height:1.5">
-          <b style="color:var(--nv)">현재 상태:</b> 작화 완료 · 브리지 MC 3E 서버 준비 · 발표 PC WinGP 실접속은 확인 못 함.
         </div>
       </div>
     </div>
   </div>
-  <div class="fo"><span>2A 배터리 셀 디지털 트윈 · 최종 발표 (12/8)</span><span>GP-Pro EX · B100~B510 · 브리지 MC 3E :5010</span></div>
+  <div class="fo"><span>CELLECT · 2A Digital Twin</span><span>Cellect-2A-PCAT-v408.prx · 2A-HMI-gray (12/8 인계)</span></div>
 </section>
 
 <section class="slide">
   <div class="hd">
     <div class="hd-top"><div class="no">03 운전 결과</div><div class="pg-top"></div></div>
-    <h1>비정상 상황 — <em>통신 끊김</em> 1건 시험, 7건 미시험</h1>
+    <h1>알람</h1>
+    <p>통신 끊김 알람 구현 · 나머지 비정상 시나리오 7건은 아직</p>
   </div>
   <div class="bd">
-    <div class="row grow" style="gap:22px;align-items:stretch">
-      <div class="media fit a" style="--d:1;width:760px"><video src="media/alarm.mp4" poster="media/alarm.jpg" muted loop playsinline preload="auto"></video><div class="media-cap"><i></i>run 17 · Factory I/O 연결 끊김 → 알람 배너 (빨간 상자)</div></div>
-      <div class="card a" style="--d:2;flex:1;overflow:hidden"><table class="tb"><tr><th>No</th><th>상황</th><th>기대 동작</th><th>결과</th></tr><tr><td class="num">1</td><td>센서 신호 안 들어옴</td><td class="txt">타임아웃 알람, 구역 정지</td><td><span class="verdict na">미시험</span></td></tr><tr><td class="num">2</td><td>센서 계속 켜짐</td><td class="txt">잔류 감지 알람, 투입 금지</td><td><span class="verdict na">미시험</span></td></tr><tr><td class="num">3</td><td>셀 걸림(잼)</td><td class="txt">구역 정지, 상류 대기</td><td><span class="verdict na">미시험</span></td></tr><tr><td class="num">4</td><td>비상정지</td><td class="txt">전 구역 정지 → 리셋 → 재기동</td><td><span class="verdict na">미시험</span></td></tr><tr><td class="num">5</td><td>레인 가득 참</td><td class="txt">그 구간 투입 대기</td><td><span class="verdict na">미시험</span></td></tr><tr><td class="num">6</td><td>LOT 불량 반복</td><td class="txt">LOT 보류, 공급 차단</td><td><span class="verdict na">미시험</span></td></tr><tr><td class="num">7</td><td>조립 설비 미준비</td><td class="txt">세트 공급 대기</td><td><span class="verdict na">미시험</span></td></tr><tr><td class="num">8</td><td>통신 끊김</td><td class="txt">전 구역 정지, 재연결 후 복구</td><td><span class="pill ok">알람 20 발생·해제</span></td></tr></table></div>
+    <div class="row grow" style="gap:22px;align-items:stretch;padding-bottom:4px">
+      <div class="media fit a" style="--d:1;width:900px;flex:none"><video src="media/alarm.mp4" poster="media/alarm.jpg" muted loop playsinline preload="auto"></video><div class="media-cap"><i></i>run 17 · Factory I/O 연결 끊김 → 알람 발생 → 재연결 → 해제</div></div>
+      <div class="col grow" style="gap:14px">
+        <div class="card pad a" style="--d:2;border-top:4px solid var(--good);display:flex;flex-direction:column;gap:12px">
+          <div style="display:flex;justify-content:space-between;align-items:center"><h3>구현 · 통신 끊김</h3><span class="pill ok">동작 확인</span></div>
+          <div style="display:grid;grid-template-columns:auto 1fr;gap:8px 14px;font-size:15px;align-items:center">
+            <span class="code-pill">22:47:20</span><span>알람 20 발생 · Factory I/O 연결 끊김</span>
+            <span class="code-pill">22:47:27</span><span>7초 뒤 해제 (재연결)</span>
+          </div>
+          <div class="mut" style="font-size:13.5px">브리지 감시 → DB alarm.raised / alarm.cleared → Grafana 알람 배너</div>
+        </div>
+        <div class="card pad grow a" style="--d:3;border-top:4px solid #94A3B8;display:flex;flex-direction:column;gap:10px">
+          <div style="display:flex;justify-content:space-between;align-items:center"><h3>아직 · 시나리오 7건</h3><span class="pill part">미구현</span></div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px">
+            <span class="tag-chip" style="font-size:15px">센서 신호 없음</span><span class="tag-chip" style="font-size:15px">센서 계속 켜짐</span><span class="tag-chip" style="font-size:15px">셀 걸림(잼)</span><span class="tag-chip" style="font-size:15px">비상정지</span><span class="tag-chip" style="font-size:15px">레인 가득 참</span><span class="tag-chip" style="font-size:15px">LOT 불량 반복</span><span class="tag-chip" style="font-size:15px">조립 설비 미준비</span>
+          </div>
+          <div class="mut" style="font-size:13.5px;margin-top:auto">PLC 알람 워드 <span class="code-pill">D2910~</span> 래더 반영 후 시험</div>
+        </div>
+      </div>
     </div>
-    <div class="key warn a" style="--d:3"><b>범위</b><span>run 17 알람 20 발생 22:47:20 → 해제 22:47:27 (run-17.txt) · 전 구역 정지·복구 동작은 기록 없음 · <strong>PLC 알람 워드(D2910~) 미구현</strong>으로 7건 미시험</span></div>
   </div>
-  <div class="fo"><span>2A 배터리 셀 디지털 트윈 · 최종 발표 (12/8)</span><span>계획서 v0.18 비정상 8건 · DB alarm.raised / alarm.cleared</span></div>
+  <div class="fo"><span>CELLECT · 2A Digital Twin</span><span>계획서 v0.18 비정상 8건 · docs/final/run-17.txt</span></div>
 </section>
 
 <section class="slide">
   <div class="hd">
-    <div class="hd-top"><div class="no">04 검증과 남은 과제</div><div class="pg-top"></div></div>
-    <h1>검증 기준 대비 — ID 추적은 100%, <em>기준 5개는 모두 미달</em></h1>
+    <div class="hd-top"><div class="no">04 검증 · 다음</div><div class="pg-top"></div></div>
+    <h1>검증</h1>
+    <p>계획서 v0.18 기준 5개 · 분류 정확성 달성 · 4개 미달 (run 16 · run 19 같은 쿼리)</p>
   </div>
   <div class="bd">
-    <div class="card a" style="--d:1;overflow:hidden"><table class="tb" style="font-size:16px">
-      <tr><th>기준 (계획서 v0.18)</th><th>목표</th><th>run 16 · 89분 · 473셀</th><th>run 19 · 21분 · 114셀</th><th>판정</th></tr><tr><td><b>세트 전압 편차 감소</b></td><td>50% 이상</td><td class="verdict ng">15.1% (202.8 → 172.3 mV)</td><td class="verdict ng">13.9% (190.0 → 163.6 mV)</td><td><span class="pill wip">미달</span></td></tr><tr><td><b>분류 오류</b></td><td>0건</td><td class="verdict ng">3건 / 467셀</td><td class="verdict ng">1건 / 107셀</td><td><span class="pill wip">미달</span></td></tr><tr><td><b>NG · 재측정 셀 유출</b></td><td>0건</td><td class="verdict ng">NG 1 · 재측정 1</td><td class="verdict ng">재측정 1</td><td><span class="pill wip">미달</span></td></tr><tr><td><b>셀 ID 추적 · 혼합 팔레트 0</b></td><td>100% · 0개</td><td class="verdict ng">100% (413/413) · 혼합 6</td><td class="verdict ng">100% (102/102) · 혼합 1</td><td><span class="pill wip">미달</span></td></tr><tr><td><b>비정상 8건</b></td><td>8건 일치</td><td class="verdict ng">1건 시험 (run 17)</td><td class="verdict na">—</td><td><span class="pill wip">미달</span></td></tr>
+    <div class="card grow a" style="--d:1;overflow:hidden"><table class="tb" style="font-size:19px;height:100%">
+      <tr><th>기준 (계획서 v0.18)</th><th>목표</th><th>run 16 · 89분 · 473셀</th><th>run 19 · 21분 · 114셀</th><th>판정</th></tr><tr><td><b>세트 전압 편차 감소</b></td><td>50% 이상</td><td class="verdict ng">15.1% (202.8 → 172.3 mV)</td><td class="verdict ng">13.9% (190.0 → 163.6 mV)</td><td><span class="pill wip">미달</span></td></tr><tr><td><b>분류 오류</b></td><td>0건</td><td style="color:var(--good);font-weight:700">0건 / 467셀</td><td style="color:var(--good);font-weight:700">0건 / 107셀</td><td><span class="pill ok">달성</span></td></tr><tr><td><b>NG · 재측정 셀 유출</b></td><td>0건</td><td class="verdict ng">NG 1 · 재측정 1</td><td class="verdict ng">재측정 1</td><td><span class="pill wip">미달</span></td></tr><tr><td><b>셀 ID 추적 · 혼합 팔레트 0</b></td><td>100% · 0개</td><td><span style="color:var(--good);font-weight:700">추적 100% (413/413)</span> · <span class="verdict ng">혼합 6</span></td><td><span style="color:var(--good);font-weight:700">추적 100% (102/102)</span> · <span class="verdict ng">혼합 1</span></td><td><span class="pill wip">미달</span></td></tr><tr><td><b>비정상 8건</b></td><td>8건 일치</td><td class="verdict ng">1건 시험 (run 17)</td><td class="verdict na">—</td><td><span class="pill wip">미달</span></td></tr>
     </table></div>
-    <div class="card pad-sm a" style="--d:2;display:flex;align-items:center;justify-content:space-between;gap:0"><div style="flex:1;padding:0 16px"><div class="scale-v" style="font-size:36px;font-weight:700;color:var(--nv);line-height:1">0<small style="font-family:'IBM Plex Sans KR';font-size:15px;color:var(--g2);margin-left:3px">/ 5</small></div><div class="mut" style="font-size:13px;margin-top:4px">기준 달성</div></div><div class="vl"></div><div style="flex:1;padding:0 16px"><div class="scale-v" style="font-size:36px;font-weight:700;color:var(--nv);line-height:1">6<small style="font-family:'IBM Plex Sans KR';font-size:15px;color:var(--g2);margin-left:3px">개</small></div><div class="mut" style="font-size:13px;margin-top:4px">등급 혼합 팔레트 (run 16)</div></div><div class="vl"></div><div style="flex:1;padding:0 16px"><div class="scale-v" style="font-size:36px;font-weight:700;color:var(--nv);line-height:1">2<small style="font-family:'IBM Plex Sans KR';font-size:15px;color:var(--g2);margin-left:3px">개</small></div><div class="mut" style="font-size:13px;margin-top:4px">4셀 아닌 팔레트 (run 16)</div></div><div class="vl"></div><div style="flex:1;padding:0 16px"><div class="scale-v" style="font-size:36px;font-weight:700;color:var(--nv);line-height:1">0<small style="font-family:'IBM Plex Sans KR';font-size:15px;color:var(--g2);margin-left:3px">건</small></div><div class="mut" style="font-size:13px;margin-top:4px">운전 중 알람 (run 16 · 19)</div></div></div>
-    <div class="key a" style="--d:3"><b>계산</b><span>공용 DB에서 <strong>같은 쿼리</strong>(acceptance.sql)로 두 회차 계산 · 편차는 같은 셀을 투입 순서 4개 묶음과 실제 팔레트 4개 묶음으로 비교</span></div>
+    <div class="card pad-sm a" style="--d:2;display:flex;align-items:center;justify-content:space-between;gap:0"><div style="flex:1;padding:0 16px"><div class="scale-v" style="font-size:36px;font-weight:700;color:var(--nv);line-height:1">1<small style="font-family:'IBM Plex Sans KR';font-size:15px;color:var(--g2);margin-left:3px">/ 5</small></div><div class="mut" style="font-size:13px;margin-top:4px">기준 달성 (분류 정확성)</div></div><div class="vl"></div><div style="flex:1;padding:0 16px"><div class="scale-v" style="font-size:36px;font-weight:700;color:var(--nv);line-height:1">6<small style="font-family:'IBM Plex Sans KR';font-size:15px;color:var(--g2);margin-left:3px">개</small></div><div class="mut" style="font-size:13px;margin-top:4px">등급 혼합 팔레트 (run 16)</div></div><div class="vl"></div><div style="flex:1;padding:0 16px"><div class="scale-v" style="font-size:36px;font-weight:700;color:var(--nv);line-height:1">2<small style="font-family:'IBM Plex Sans KR';font-size:15px;color:var(--g2);margin-left:3px">개</small></div><div class="mut" style="font-size:13px;margin-top:4px">4셀 아닌 팔레트 (run 16)</div></div><div class="vl"></div><div style="flex:1;padding:0 16px"><div class="scale-v" style="font-size:36px;font-weight:700;color:var(--nv);line-height:1">0<small style="font-family:'IBM Plex Sans KR';font-size:15px;color:var(--g2);margin-left:3px">건</small></div><div class="mut" style="font-size:13px;margin-top:4px">운전 중 알람 (run 16 · 19)</div></div></div>
   </div>
-  <div class="fo"><span>2A 배터리 셀 디지털 트윈 · 최종 발표 (12/8)</span><span>docs/final/run-16.txt · run-19.txt</span></div>
+  <div class="fo"><span>CELLECT · 2A Digital Twin</span><span>docs/final/run-16.txt · run-19.txt</span></div>
 </section>
 
 <section class="slide">
   <div class="hd">
-    <div class="hd-top"><div class="no">04 검증과 남은 과제</div><div class="pg-top"></div></div>
-    <h1>중간보고 이후 해결 — <em>1셀 적재</em>에서 <em>3레인 연속 운전</em>까지</h1>
+    <div class="hd-top"><div class="no">04 검증 · 다음</div><div class="pg-top"></div></div>
+    <h1>개선</h1>
+    <p>12/1 중간보고 1셀 적재 → 12/7 3레인 연속 운전</p>
   </div>
   <div class="bd">
     <div class="grow" style="display:flex;flex-direction:column;justify-content:center">
@@ -1779,87 +1749,114 @@ table.tb td.num { font-family: 'Barlow Semi Condensed', 'IBM Plex Sans KR', sans
       <div class="pcr-row a" style="--d:1"><div class="pcr-cell pcr-p">재측정 복귀 셀이 검사기 배출 셀과 합류부에서 충돌</div><div class="ba-arw">→</div><div class="pcr-cell pcr-c">복귀 셀과 배출 셀이 같은 합류 구간에 동시 진입</div><div class="ba-arw">→</div><div class="pcr-cell pcr-f ok"><span>합류부 대기 스토퍼</span><span class="pill ok">해결</span></div></div><div class="pcr-row a" style="--d:2"><div class="pcr-cell pcr-p">포장 픽업 정체 · 팔레트가 차지 않음</div><div class="ba-arw">→</div><div class="pcr-cell pcr-c">픽업 비전이 갠트리 안쪽에 있었음</div><div class="ba-arw">→</div><div class="pcr-cell pcr-f ok"><span>비전을 레인 벨트로 이동</span><span class="pill ok">해결</span></div></div><div class="pcr-row a" style="--d:3"><div class="pcr-cell pcr-p">분류 · 적재가 DB에 남지 않음</div><div class="ba-arw">→</div><div class="pcr-cell pcr-c">브리지에 레인 진입 · 팔레트 적재 이벤트 규칙 없음</div><div class="ba-arw">→</div><div class="pcr-cell pcr-f ok"><span>규칙 2개 추가</span><span class="pill ok">해결</span></div></div><div class="pcr-row a" style="--d:4"><div class="pcr-cell pcr-p">재측정 셀이 DB에 다른 셀로 기록</div><div class="ba-arw">→</div><div class="pcr-cell pcr-c">측정마다 새 셀 번호 생성</div><div class="ba-arw">→</div><div class="pcr-cell pcr-f ok"><span>처음 셀 ID 유지</span><span class="pill ok">해결</span></div></div><div class="pcr-row a" style="--d:5"><div class="pcr-cell pcr-p">PLC 3대 · 시뮬레이터 3개 동시 운전</div><div class="ba-arw">→</div><div class="pcr-cell pcr-c">시뮬레이터 3개를 A → B → C 순서로 띄워야 함</div><div class="ba-arw">→</div><div class="pcr-cell pcr-f ok"><span>단일 CPU 프로젝트로 통합</span><span class="pill ok">해결</span></div></div>
     </div>
   </div>
-  <div class="fo"><span>2A 배터리 셀 디지털 트윈 · 최종 발표 (12/8)</span><span>12/1 중간보고 → 12/7 run 16</span></div>
+  <div class="fo"><span>CELLECT · 2A Digital Twin</span><span>12/1 중간보고 → 12/7 run 16</span></div>
 </section>
 
 <section class="slide">
   <div class="hd">
-    <div class="hd-top"><div class="no">04 검증과 남은 과제</div><div class="pg-top"></div></div>
-    <h1>남은 문제 — <em>원인</em>과 다음 조치</h1>
+    <div class="hd-top"><div class="no">04 검증 · 다음</div><div class="pg-top"></div></div>
+    <h1>NEXT</h1>
+    <p>남은 문제 4건 · 근거 수치 · 원인 · 다음 조치 · 풀리는 기준</p>
   </div>
   <div class="bd">
-    <div class="grow" style="display:flex;flex-direction:column;justify-content:center">
-      <div class="pcr-row pcr-head"><div>증상</div><div></div><div>원인 · 근거</div><div></div><div>다음 조치</div></div>
-      <div class="pcr-row a" style="--d:1"><div class="pcr-cell pcr-p">B 레인 픽업 정체 → 혼합 팔레트 6 · 적재 레인 불일치 9</div><div class="ba-arw">→</div><div class="pcr-cell pcr-c">픽업 센서가 비었을 때 1 (active-low) · 셀이 붙어 오면 센서가 계속 막혀 픽업 신호(상승 에지)가 안 나옴</div><div class="ba-arw">→</div><div class="pcr-cell pcr-f wip"><span>두 번째 센서 또는 타이머</span><span class="pill wip">미해결</span></div></div><div class="pcr-row a" style="--d:2"><div class="pcr-cell pcr-p">재측정 합격 셀이 NG 레인으로</div><div class="ba-arw">→</div><div class="pcr-cell pcr-c">run 16 3건 · run 19 1건 · 모두 2A-RT 합격 판정 셀</div><div class="ba-arw">→</div><div class="pcr-cell pcr-f wip"><span>재측정 결과 → 분류 요청 경로 추적</span><span class="pill wip">원인 미확인</span></div></div><div class="pcr-row a" style="--d:3"><div class="pcr-cell pcr-p">세트 전압 편차 감소 15%</div><div class="ba-arw">→</div><div class="pcr-cell pcr-c">목표 50% · run 16에 혼합 팔레트 6개 포함</div><div class="ba-arw">→</div><div class="pcr-cell pcr-f part"><span>등급 폭 재검토 · 혼합 해소 후 재측정</span><span class="pill part">미달</span></div></div><div class="pcr-row a" style="--d:4"><div class="pcr-cell pcr-p">PLC 알람 · HMI 연동</div><div class="ba-arw">→</div><div class="pcr-cell pcr-c">알람은 브리지 통신 알람만 · PLC 알람 워드 미구현 · WinGP 실접속 미확인</div><div class="ba-arw">→</div><div class="pcr-cell pcr-f part"><span>알람 워드 구현 후 비정상 7건 시험</span><span class="pill part">미완</span></div></div>
+    <div class="card grow a" style="--d:1;overflow:hidden">
+      <table class="tb" style="font-size:16.5px;height:100%">
+        <tr><th style="width:44px">#</th><th style="width:260px">문제 · 근거</th><th>원인</th><th style="width:300px">다음 조치</th><th style="width:170px">풀리는 기준</th><th style="width:110px">영역</th></tr>
+        <tr>
+          <td class="num"><b>1</b></td>
+          <td><b>B 레인 픽업 정체</b><div class="mut" style="font-size:13px">혼합 팔레트 6 · 레인 불일치 9 (run 16)</div></td>
+          <td class="txt">픽업 센서가 비었을 때 1 (active-low) · 셀이 붙어 오면 상승 에지가 안 나옴 · 레벨 조건 패치는 전 레인 정지로 되돌림</td>
+          <td class="txt">두 번째 센서 또는 체류 타이머로 픽업 트리거</td>
+          <td><span class="tag-chip">④ 혼합 팔레트 0</span> <span class="tag-chip">① 편차</span></td>
+          <td><span class="tag-chip">PLC ③</span></td>
+        </tr>
+        <tr>
+          <td class="num"><b>2</b></td>
+          <td><b>NG · 재측정 셀 유출</b><div class="mut" style="font-size:13px">run 16 NG 1 · 재측정 1 · run 19 재측정 1</div></td>
+          <td class="txt">원인 미확인 · run 17에서 분류 뒤 측정 기록이 붙은 셀 2개 (RT 결과 ID 불일치 가능)</td>
+          <td class="txt">RT 결과 셀 ID 교차 확인 · 적재 직전 최종 판정 확인</td>
+          <td><span class="tag-chip">③ 유출 0</span></td>
+          <td><span class="tag-chip">PLC ② · 브리지</span></td>
+        </tr>
+        <tr>
+          <td class="num"><b>3</b></td>
+          <td><b>세트 전압 편차 감소 15%</b><div class="mut" style="font-size:13px">목표 50% · 202.8 → 172.3 mV</div></td>
+          <td class="txt">run 16 팔레트에 혼합 6개 포함 · 등급 폭 조정 전</td>
+          <td class="txt">1 해결 후 재측정 · 등급 폭(OCV 경계) 재검토</td>
+          <td><span class="tag-chip">① 편차 50%</span></td>
+          <td><span class="tag-chip">판정 기준</span></td>
+        </tr>
+        <tr>
+          <td class="num"><b>4</b></td>
+          <td><b>비정상 7건 · HMI 연결</b><div class="mut" style="font-size:13px">8건 중 1건 시험 · WinGP 미검증</div></td>
+          <td class="txt">PLC 알람 워드 <span class="code-pill">D2910~</span> 미구현 · HMI 화면 ↔ 주소 매핑 없음</td>
+          <td class="txt">알람 워드 래더 반영 → 7건 시험 · io-map으로 HMI 태그 연결</td>
+          <td><span class="tag-chip">⑤ 비정상 8건</span></td>
+          <td><span class="tag-chip">PLC · HMI</span></td>
+        </tr>
+      </table>
     </div>
-    <div class="key warn a" style="--d:5"><b>시도</b><span>픽업 조건을 에지 → 레벨로 바꾼 패치는 <strong>모든 레인을 멈추게 해서 되돌림</strong> · 센서가 비었을 때 켜지는 구조라 레벨 조건은 항상 참</span></div>
+    <div class="row a" style="--d:2;gap:14px">
+      <div class="card pad-sm" style="flex:1;display:flex;align-items:center;gap:14px"><span class="step-n" style="width:34px;height:34px;border-radius:8px;background:var(--nv);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center">1</span><span style="font-size:15px">B 레인 픽업 → <b>혼합 팔레트 0</b></span></div>
+      <div class="card pad-sm" style="flex:1;display:flex;align-items:center;gap:14px"><span class="step-n" style="width:34px;height:34px;border-radius:8px;background:var(--nv);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center">2</span><span style="font-size:15px">RT ID 확인 → <b>유출 0</b></span></div>
+      <div class="card pad-sm" style="flex:1;display:flex;align-items:center;gap:14px"><span class="step-n" style="width:34px;height:34px;border-radius:8px;background:var(--nv);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center">3</span><span style="font-size:15px">같은 acceptance 쿼리로 <b>재판정</b></span></div>
+    </div>
   </div>
-  <div class="fo"><span>2A 배터리 셀 디지털 트윈 · 최종 발표 (12/8)</span><span>근거: run 16 · run 19 acceptance 결과, 12/7 래더 시험</span></div>
+  <div class="fo"><span>CELLECT · 2A Digital Twin</span><span>근거: run 16 · run 19 acceptance 결과 · 12/7 래더 시험</span></div>
 </section>
 
 <section class="slide">
   <div class="hd">
     <div class="hd-top"><div class="no">SUMMARY</div><div class="pg-top"></div></div>
-    <h1>정리 — 라인과 추적은 <em>동작</em>, 품질 기준은 <em>미달</em></h1>
+    <h1>정리</h1>
+    <p>89분 연속 운전 · 셀 ID 추적 100% · 품질 기준은 다음 단계</p>
   </div>
   <div class="bd">
-    <div class="row grow" style="gap:22px;align-items:stretch">
-      <div class="card pad a" style="--d:1;flex:1;border-top:5px solid var(--good);display:flex;flex-direction:column;gap:14px">
-        <div style="display:flex;justify-content:space-between;align-items:center">
-          <div><div class="k">VERIFIED</div><h3 style="font-size:24px;color:var(--good);margin-top:2px">확인한 것</h3></div>
-          <span class="pill ok">Done</span>
-        </div>
-        <ul class="b g" style="font-size:18.5px;line-height:1.95;margin-top:6px">
-          <li>89분 연속 운전 <span class="mut" style="font-size:14px">(run 16 · 알람 0)</span></li>
-          <li>검사 473 → 팔레트 104 <span class="mut" style="font-size:14px">(3레인)</span></li>
-          <li>적재 셀 ID 추적 <span class="mut" style="font-size:14px">(100% · 413/413)</span></li>
-          <li>DB 이벤트 기록 <span class="mut" style="font-size:14px">(1,398건)</span></li>
-          <li>통신 끊김 알람 발생·해제 <span class="mut" style="font-size:14px">(run 17)</span></li>
+    <div class="card pad-sm a" style="--d:1;display:flex;align-items:center;justify-content:space-between;gap:0">
+      <div style="flex:1;padding:6px 16px"><div class="scale-v" style="font-size:40px;font-weight:700;color:var(--nv);line-height:1">89.2<small style="font-family:'IBM Plex Sans KR';font-size:15px;color:var(--g2);margin-left:3px">분</small></div><div class="mut" style="font-size:13px;margin-top:4px">연속 운전 · 알람 0</div></div><div class="vl"></div>
+      <div style="flex:1;padding:6px 16px"><div class="scale-v" style="font-size:40px;font-weight:700;color:var(--nv);line-height:1">473<small style="font-family:'IBM Plex Sans KR';font-size:15px;color:var(--g2);margin-left:3px">셀</small></div><div class="mut" style="font-size:13px;margin-top:4px">검사</div></div><div class="vl"></div>
+      <div style="flex:1;padding:6px 16px"><div class="scale-v" style="font-size:40px;font-weight:700;color:var(--nv);line-height:1">104<small style="font-family:'IBM Plex Sans KR';font-size:15px;color:var(--g2);margin-left:3px">팔레트</small></div><div class="mut" style="font-size:13px;margin-top:4px">3레인 출고</div></div><div class="vl"></div>
+      <div style="flex:1;padding:6px 16px"><div class="scale-v" style="font-size:40px;font-weight:700;color:var(--good);line-height:1">100<small style="font-family:'IBM Plex Sans KR';font-size:15px;color:var(--g2);margin-left:3px">%</small></div><div class="mut" style="font-size:13px;margin-top:4px">셀 ID 추적 (413/413)</div></div><div class="vl"></div>
+      <div style="flex:1;padding:6px 16px"><div class="scale-v" style="font-size:40px;font-weight:700;color:var(--nv);line-height:1">1,398<small style="font-family:'IBM Plex Sans KR';font-size:15px;color:var(--g2);margin-left:3px">건</small></div><div class="mut" style="font-size:13px;margin-top:4px">DB 이벤트</div></div><div class="vl"></div>
+      <div style="flex:1;padding:6px 16px"><div class="scale-v" style="font-size:40px;font-weight:700;color:var(--nv);line-height:1">2,037<small style="font-family:'IBM Plex Sans KR';font-size:15px;color:var(--g2);margin-left:3px">스텝</small></div><div class="mut" style="font-size:13px;margin-top:4px">단일 CPU 래더 · I/O 209</div></div>
+    </div>
+    <div class="row grow" style="gap:18px;align-items:stretch">
+      <div class="card pad a" style="--d:2;flex:1;border-top:5px solid var(--good);display:flex;flex-direction:column;gap:10px">
+        <div style="display:flex;justify-content:space-between;align-items:center"><h3 style="color:var(--good)">된 것</h3><span class="pill ok">Done</span></div>
+        <ul class="b g" style="font-size:19px;line-height:2.1">
+          <li>3D 라인 · 단일 CPU · 브리지 통합 운전</li>
+          <li>측정 → 팔레트 셀 ID 추적</li>
+          <li>Oracle Cloud DB · Grafana 관제</li>
+          <li>분류 요청 오류 0 (467/467)</li>
+          <li>통신 끊김 알람 발생 · 해제</li>
         </ul>
-        <div class="card soft pad-sm" style="margin-top:auto;font-size:13.5px;color:var(--good);font-weight:700;background:var(--good-bg);border-color:var(--good-bd)">
-          공용 DB acceptance 쿼리로 확인
-        </div>
       </div>
-
-      <div class="card pad a" style="--d:2;flex:1;border-top:5px solid #D97706;display:flex;flex-direction:column;gap:14px">
-        <div style="display:flex;justify-content:space-between;align-items:center">
-          <div><div class="k">MISSED</div><h3 style="font-size:24px;color:var(--warn);margin-top:2px">미달 · 미완</h3></div>
-          <span class="pill part">미달 5/5</span>
-        </div>
-        <ul class="b a-st" style="font-size:18.5px;line-height:1.95;margin-top:6px">
-          <li>세트 전압 편차 감소 15% <span class="mut" style="font-size:14px">(목표 50%)</span></li>
-          <li>분류 오류 3 · 유출 2 · 혼합 팔레트 6 <span class="mut" style="font-size:14px">(목표 0)</span></li>
-          <li>비정상 8건 중 1건 시험</li>
-          <li>HMI WinGP 실접속 미확인</li>
+      <div class="card pad a" style="--d:3;flex:1;border-top:5px solid #D97706;display:flex;flex-direction:column;gap:10px">
+        <div style="display:flex;justify-content:space-between;align-items:center"><h3 style="color:var(--warn)">미달</h3><span class="pill part">4 / 5 미달</span></div>
+        <ul class="b a-st" style="font-size:19px;line-height:2.1">
+          <li>편차 감소 15% <span class="mut" style="font-size:13.5px">(목표 50%)</span></li>
+          <li>유출 2 · 혼합 팔레트 6</li>
+          <li>비정상 8건 중 1건</li>
+          <li>HMI ↔ PLC 연결 전</li>
         </ul>
-        <div class="card soft pad-sm" style="margin-top:auto;font-size:13.5px;color:var(--warn);font-weight:700;background:var(--warn-bg);border-color:var(--warn-bd)">
-          run 16 · 19 같은 결과
-        </div>
       </div>
-
-      <div class="card pad a" style="--d:3;flex:1;border-top:5px solid var(--ac);display:flex;flex-direction:column;gap:14px">
-        <div style="display:flex;justify-content:space-between;align-items:center">
-          <div><div class="k">NEXT</div><h3 style="font-size:24px;color:var(--ac);margin-top:2px">다음 조치</h3></div>
-          <span class="pill info">Next</span>
-        </div>
-        <ul class="b sk" style="font-size:18.5px;line-height:1.95;margin-top:6px">
-          <li>B 레인 픽업 조건 보완 (센서 · 타이머)</li>
-          <li>재측정 결과 → 분류 요청 경로 수정</li>
-          <li>등급 폭 재검토 후 편차 재측정</li>
-          <li>PLC 알람 워드 · 비정상 7건 · WinGP</li>
+      <div class="card pad a" style="--d:4;flex:1;border-top:5px solid var(--ac);display:flex;flex-direction:column;gap:10px">
+        <div style="display:flex;justify-content:space-between;align-items:center"><h3 style="color:var(--ac)">다음</h3><span class="pill info">Next</span></div>
+        <ul class="b sk" style="font-size:19px;line-height:2.1">
+          <li>B 레인 픽업 보완</li>
+          <li>RT 결과 셀 ID 확인</li>
+          <li>알람 워드 · 비정상 7건</li>
+          <li>같은 쿼리로 재판정</li>
         </ul>
-        <div class="card soft pad-sm" style="margin-top:auto;font-size:13.5px;color:#0369A1;font-weight:700;background:var(--sky-bg);border-color:var(--sky-bd)">
-          같은 acceptance 쿼리로 재검증
-        </div>
       </div>
     </div>
-
-    <div class="key a" style="--d:4;padding:20px 28px;font-size:19px">
-      <b>한 줄 요약</b>
-      <span>가상 라인이 <strong>89분 동안 알람 없이</strong> 셀을 팔레트까지 보냈고, 적재한 셀은 모두 DB로 추적합니다. 다음은 <strong>품질 기준</strong>입니다.</span>
+    <div class="card nv a" style="--d:5;display:flex;align-items:center;justify-content:space-between;padding:22px 34px;margin-bottom:4px">
+      <img src="img/cellect-wordmark-white.svg" alt="CELLECT" style="height:58px">
+      <div style="font-size:38px;font-weight:700;letter-spacing:-0.5px">감사합니다</div>
+      <div style="font-size:18px;color:#7DD3FC;font-weight:700">Q &amp; A</div>
     </div>
   </div>
-  <div class="fo"><span>2A 배터리 셀 디지털 트윈 · 최종 발표 (12/8)</span><b>감사합니다 · Q &amp; A</b></div>
+  <div class="fo"><span>CELLECT · 2A Digital Twin</span><span>Team Cellect · 박해준 · 김동혁 · 이순필 · 정연우 · 최예현</span></div>
 </section>
 
 </div>
@@ -1874,27 +1871,27 @@ table.tb td.num { font-family: 'Barlow Semi Condensed', 'IBM Plex Sans KR', sans
 
 <script>
 const NOTES = [
-  "표지: 디지털 트윈 2A팀 최종 발표입니다. 배터리 셀을 측정하고 등급별로 나눠 4셀 팔레트로 포장하는 전공정을 가상 라인으로 만들고, 12월 7일 89분 연속 운전 결과로 말씀드리겠습니다.",
-  "목차: 라인 소개, 동작 원리, 운전 결과, 검증과 남은 과제 순서입니다. 결론부터 말씀드리면 라인은 89분 연속 운전했고 적재한 셀은 모두 DB로 추적됩니다. 계획서 검증 기준 다섯 개는 모두 미달입니다.",
-  "팀 구성입니다. PLC는 공정별로 세 명이 나눠 맡았고, 정연우님이 HMI와 Grafana, 제가 브리지와 공용 DB를 맡았습니다. 세 PLC 프로젝트는 12월 7일 단일 CPU 프로젝트 하나로 합쳐 2,037스텝입니다.",
-  "공정 흐름: 셀은 투입, 측정기 4대 병렬 측정, 판정·합류, 등급별 분류, 로봇 포장 순서로 흐릅니다. 재측정 대상은 RT에서 다시 측정한 뒤 본선으로 돌아가고, NG는 따로 배출합니다.",
-  "이것이 저희가 만든 라인입니다. 왼쪽에 측정기 4대, 가운데 A·B·C 세 포장 레인, 오른쪽 아래가 재측정 RT입니다. 12월 7일 run 16에서 89분 동안 473셀을 검사해 팔레트 104개를 출고했습니다.",
-  "시스템 구조: 가운데 Python 브리지가 Factory I/O(Modbus), HMI(MC 3E), GX Simulator2의 단일 CPU(MX Component), 공용 DB API를 연결합니다. 중간보고 때 PLC 3대였던 것을 단일 CPU 한 프로젝트로 합쳤고, run 16에서 이벤트 1,398건이 DB에 기록됐습니다.",
-  "신호 흐름: 센서 감지, PLC 입력, 래더 판단, 출력, 3D 구동을 브리지 주기마다 반복합니다. 예시는 측정기 1 출구입니다.",
-  "합류 제어 이유: 측정기 4대가 합류 벨트 1개를 공유하므로 동시 배출 시 충돌합니다. 철도 단선 통표처럼 공용 플래그 M2450 하나를 잡은 측정기만 진입하도록 설계했습니다.",
-  "합류 제어 래더: 앞 장 순서도를 4개 렁으로 옮긴 실제 코드입니다. 오른쪽은 운전 중 GX Works2 모니터와 Factory I/O를 나란히 찍은 화면으로, 래더 비트가 켜지는 순간 벨트가 같이 움직입니다.",
-  "데이터 흐름: 측정값과 판정, 분류, 적재 이벤트를 브리지가 셀 ID와 회차 번호로 묶어 outbox를 거쳐 공용 API로 보냅니다. run 16에서 1,398건이 기록됐고, 적재한 413셀 모두 측정 기록까지 이어집니다.",
-  "운전 결과 요약입니다. 12월 7일 run 16에서 89분 동안 알람 없이 473셀을 검사해 팔레트 104개를 출고했습니다. 중간보고 때 1셀 적재였던 것이 3레인 팔레트 출고까지 왔고, 적재한 413셀 모두 측정 기록까지 추적됩니다.",
-  "검사입니다. run 16에서 측정기 네 대가 112~125셀씩 고르게 나눠 검사했고, 측정기별 평균 OCV 차이는 최대 11 mV, IR 차이는 최대 2.5 mΩ입니다. RT는 재측정 전용으로 17셀을 다시 측정했습니다.",
-  "분류입니다. 빨간 상자가 비전 판독 위치로, 셀 ID를 읽어 DB의 판정 등급대로 A·B·C 레인에 넣습니다. 467셀 중 464셀은 판정 등급과 분류 요청 레인이 일치했고, 틀린 3건은 모두 재측정에서 합격한 셀이 NG로 요청된 경우입니다. 또 B 레인 정체 때문에 9셀이 요청과 다른 C 팔레트에 적재됐습니다.",
-  "재측정과 포장입니다. 재측정 대상 셀은 RT에서 다시 측정한 뒤 본선으로 돌아가고, 아래 영상은 한 셀을 따라 비전 판독을 거쳐 포장 레인까지 가는 모습입니다. 레인마다 갠트리가 같은 등급 셀 네 개를 팔레트에 올려 출고합니다. 등급이 섞인 팔레트 6개가 나왔고, 원인은 B 레인 픽업 정체입니다.",
-  "SCADA입니다. 왼쪽 라인에서 팔레트가 출고되면 DB에 적재 이벤트가 기록되고, 10초 안에 오른쪽 관제 화면의 완료 Kit 숫자가 95에서 96으로 올라갑니다. 아래는 회차 총괄, 공정 평면도, 품질·설비, 알람 화면입니다.",
-  "HMI입니다. GP-Pro EX로 운전 화면 8장을 작화했고 브리지 쪽 MC 3E 서버는 준비돼 있습니다. 발표 PC에서 WinGP로 실제 접속해 기동·정지하는 것은 확인하지 못했습니다.",
-  "비정상 상황입니다. 계획서의 8건 중 통신 끊김 1건만 시험했습니다. Factory I/O 연결을 끊자 브리지 알람 20이 발생했고 7초 뒤 해제가 DB에 기록됐습니다. 전 구역 정지와 복구 동작은 따로 기록하지 못했습니다. PLC 쪽 알람 워드를 구현하지 못해 나머지 7건은 시험하지 못했습니다.",
-  "검증 기준 대비 결과입니다. 셀 ID 추적은 두 회차 모두 100%지만, 등급이 섞인 팔레트가 있어 기준 4도 미달입니다. 전압 편차 감소는 15.1%와 13.9%로 목표 50%에 못 미쳤고, 분류 오류와 재측정 셀 유출이 남았습니다. 두 회차 모두 같은 쿼리로 DB에서 계산했습니다.",
-  "중간보고 이후 해결한 문제입니다. 재측정 복귀 셀 충돌은 대기 스토퍼로, 포장 픽업 정체는 비전을 레인 벨트로 옮겨 해결했고, 분류와 적재 이벤트 규칙을 추가해 DB 추적이 가능해졌습니다. PLC 세 개는 단일 CPU 프로젝트로 합쳤습니다.",
-  "남은 문제입니다. 가장 큰 것은 B 레인 픽업 정체입니다. 픽업 센서가 비었을 때 켜지는 방식이라 셀이 붙어 들어오면 픽업 신호가 나오지 않습니다. 레벨 조건으로 바꾼 패치는 모든 레인을 멈추게 해서 되돌렸고, 두 번째 센서나 타이머가 필요합니다. 재측정 합격 셀이 NG로 가는 문제는 원인을 아직 찾지 못했습니다.",
-  "정리하면, 가상 라인이 89분 동안 알람 없이 셀을 팔레트까지 보냈고 적재한 셀은 모두 DB에서 측정 기록까지 추적합니다. 검증 기준 다섯 개는 모두 미달이며, 다음 조치는 B 레인 픽업 보완, 재측정 결과 반영 경로 수정, 비정상 시험입니다. 감사합니다."
+  "표지: Team Cellect의 2A 디지털 트윈 최종 발표입니다. 배터리 셀을 측정하고 등급별로 나눠 4셀 팔레트로 포장하는 라인을 Factory I/O와 GX Simulator2로 만들었습니다.",
+  "목차: 왼쪽은 B 프로젝트 전체 흐름입니다. 저희 2A가 셀을 측정·분류해 4셀 Kit로 넘기면 C에서 실물 팩을 조립하고 2B가 후공정을 맡습니다. 이력은 Oracle Cloud의 공용 DB로 이어집니다. 발표는 라인, 동작 원리, 운전 결과, 검증과 다음 순서입니다.",
+  "Team Cellect입니다. PLC는 공정별로 박해준(투입·측정·합류), 김동혁(분류·재측정), 이순필(포장)이 맡았고, 정연우가 HMI와 Grafana, 최예현이 브리지와 공용 DB를 맡았습니다.",
+  "공정: 투입, 측정기 4대 병렬 측정, 판정·합류, 비전 ID 판독 후 등급 분류, 로봇 포장 순서입니다. 재측정 대상은 RT에서 다시 측정한 뒤 본선으로 돌아가고 NG는 따로 배출합니다.",
+  "라인: 실제 Factory I/O 화면입니다. 왼쪽 측정기 4대, 가운데 A·B·C 포장 레인, 오른쪽 아래 재측정 RT입니다.",
+  "아키텍처: 가운데 Python 브리지가 Factory I/O(Modbus), 단일 CPU PLC(MX Component), HMI(MC 3E), Oracle Cloud의 공용 API·DB를 연결합니다. DB에 쌓인 이벤트는 Grafana가 관제 화면으로 보여줍니다.",
+  "신호 흐름: 측정기 1 출구를 예로 들면, 센서가 켜지면 브리지가 X1041을 PLC에 쓰고, 래더가 합류 벨트가 비었는지 M2450을 보고 판단해 Y101A로 출구 벨트를 돌립니다. 아래는 실제 GX Works2 모니터 화면입니다.",
+  "합류 제어: 측정기 4대 출구가 합류 벨트 하나로 모입니다. 두 셀이 동시에 들어가면 충돌하기 때문에, 공용 플래그 M2450을 잡은 측정기 한 대만 배출하고 3초 뒤 해제해 다음 측정기에 넘깁니다.",
+  "래더: 왼쪽은 운전 중 GX Works2 모니터, 오른쪽은 같은 순간의 Factory I/O입니다. ① 셀 도착과 합류 비어 있음이 맞으면 SET M2403, ② M2450이 켜지고 T250 3초, ③ 3초 뒤 해제되어 다음 측정기 차례입니다.",
+  "데이터: 측정이 끝나면 브리지가 셀 ID와 함께 이벤트를 만들고, 네트워크가 끊겨도 outbox에 보관했다가 공용 API로 보냅니다. Oracle Cloud의 DB가 셀·측정·알람 테이블로 나누고 Grafana가 조회합니다.",
+  "결과: 12월 7일 run 16에서 89분 동안 알람 없이 473셀을 검사해 467셀을 분류하고 413셀을 팔레트 104개로 출고했습니다. 적재한 셀은 모두 측정 기록까지 추적됩니다. run 19에서도 같은 흐름이 재현됐습니다.",
+  "검사: 측정기 네 대가 112~125셀씩 고르게 나눠 측정했고, 측정기별 평균 차이는 OCV 최대 11 mV, IR 최대 2.5 mΩ입니다. RT는 재측정 전용으로 17셀을 다시 측정했습니다.",
+  "분류: 비전이 셀 ID를 읽고 판정 등급 레인으로 보냅니다. 467셀 모두 요청 당시 판정 등급과 분류 요청 레인이 일치했습니다. 다만 B 레인 정체로 9셀이 요청과 다른 팔레트에 적재됐습니다.",
+  "재측정과 포장: 표시된 셀이 재측정 RT에서 다시 측정된 뒤 본선으로 돌아가 같은 ID로 포장 레인까지 가는 모습입니다. 레인마다 갠트리가 4셀을 팔레트에 올려 출고합니다. 등급이 섞인 팔레트 6개는 B 레인 정체 때문입니다.",
+  "SCADA: 팔레트가 출고되면 DB에 적재 이벤트가 기록되고 Grafana 관제 화면의 완료 Kit 숫자가 올라갑니다. 아래는 회차 총괄, 공정 평면도, 품질·설비, 알람 화면입니다.",
+  "HMI: GP-Pro EX로 기본 화면 8장과 창 2장을 작화했고 F12 시뮬레이션에서 화면 이동까지 확인했습니다. 값 표시와 RESET·STOP, WinGP 실접속은 아직입니다.",
+  "알람: 통신 끊김 알람은 구현해 run 17에서 확인했습니다. Factory I/O 연결을 끊자 알람 20이 22시 47분 20초에 발생했고 7초 뒤 해제가 DB에 기록됐습니다. 나머지 비정상 시나리오 7건은 PLC 알람 워드를 구현한 뒤 시험합니다.",
+  "검증: 계획서 기준 5개 중 분류 정확성은 달성했습니다. 셀 ID 추적은 100%지만 혼합 팔레트가 있어 기준 4는 미달이고, 전압 편차 감소 15%, 유출 2건, 비정상 시험 1건으로 나머지도 미달입니다. 두 회차 모두 같은 쿼리로 계산했습니다.",
+  "개선: 중간보고 이후 재측정 복귀 셀 충돌, 포장 픽업 정체, DB 기록 누락, 재측정 셀 ID 분리, PLC 3대 운전 문제를 해결해 3레인 연속 운전까지 왔습니다.",
+  "NEXT: 가장 큰 문제는 B 레인 픽업 정체입니다. 센서가 비었을 때 켜지는 구조라 셀이 붙어 오면 픽업 신호가 나오지 않습니다. 두 번째 센서나 타이머로 풀면 혼합 팔레트가 사라집니다. 유출은 원인을 아직 찾지 못해 RT 결과의 셀 ID를 교차 확인할 계획입니다.",
+  "정리: 89분 연속 운전, 473셀 검사, 팔레트 104개, 셀 ID 추적 100%입니다. 기준 5개 중 1개 달성, 4개는 다음 과제입니다. 감사합니다."
 ];
 
 // Gantt chart builder (refined executive style)
