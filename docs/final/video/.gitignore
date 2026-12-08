@@ -1,0 +1,6 @@
+# build outputs: py -3 -X utf8 cards.py r16.json && build.py && narrate.py recreate these
+seg/
+tts/
+txt/
+subs.ass
+*.html

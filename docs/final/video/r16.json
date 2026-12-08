@@ -1,1 +1,9 @@
-{"run": 16, "minutes": 89, "tested": "473", "sorted": "467", "packed": "413", "pallets": "104", "traced": "100%", "events": "1,398", "reworked": "17", "alarm": "7초", "iss1": "run 16 70분 이후 레인 B 픽업 정지 → B 셀 8개가 C 팔레트에 적재", "iss2": "run 16 3건: A·B·C 판정 셀이 NG 레인으로", "spread": "15.1", "wrong": "3", "leak": "NG 1 · 재검 1"}
+{"run": 16, "minutes": 89, "window": "12/7 21:06–22:35", "tested": "473", "measured": "490", "sorted": "467", "packed": "413",
+ "pallets": "104", "traced": "100%", "events": "1,398", "reworked": "17", "ng": "11",
+ "ev": [["cell.test_end", "490", "검사 1회마다 1건 · OCV·IR·판정·검사기 (재검 17회 포함)"],
+        ["cell.sorted", "467", "비전 판독 뒤 분기 요청 · 셀 ID → A/B/C/NG 레인"],
+        ["cell.packed", "413", "갠트리 적재 · 셀 ID → 팔레트 번호 + 칸 번호"],
+        ["cell.pick_missed", "27", "갠트리가 셀을 못 집은 순간 (C 10회 · B 17회)"],
+        ["hmi.command", "1", "HMI 정지 버튼 (22:35:03)"]],
+ "spread": "15.1", "spread_from": "202.8", "spread_to": "172.3", "mixed": "6", "b_to_c": "8", "b_miss": "17",
+ "wrong": "3", "leak_ng": "1", "leak_retest": "1"}
