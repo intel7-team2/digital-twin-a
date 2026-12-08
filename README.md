@@ -3,9 +3,24 @@
 <img src="docs/assets/cellect-wordmark.svg" alt="Cellect" height="56">
 
 인텔 과정 B 프로젝트(디지털 트윈) 2A **Cellect**(Cell + Select) 저장소.
-배터리 조립·검사 공정과 연계할 **가상 전공정**을 Factory I/O + MELSEC Q로 만든다.
+배터리 조립·검사 공정과 연계할 **가상 전공정**을 Factory I/O + MELSEC Q로 만들었다.
 
-현재 계획서는 [v0.18 (hwp)](docs/plan_v0.18.hwp)다. 교수님 피드백(계획서는 hwp로 통일, 보고서처럼 너무 자세하지 않게)에 맞춰 과정 양식과 1조a 계획서 구성을 섞어 다시 썼다. 계획서에서 뺀 상세 규칙은 [설계 메모](docs/design-notes.md)에 있다. 팀 구분은 2A(후공정은 2B), 지도교수는 김유성 교수님이다. [검토·인계 노트](docs/handoff/HANDOFF_2026-11-17.md)에 문제 정의와 미확정 항목을 정리했다.
+> **B 프로젝트 종료 (2026-12-08 최종 발표).** 최종 상태는 태그 `b-final`이다.
+> 다음 과정 프로젝트(C)는 새 저장소에서 시작한다. 여기서 가져갈 부분은 [C 프로젝트로 가져갈 것](#c-프로젝트로-가져갈-것)에 정리했다.
+
+## 최종 결과 (run 16 · 12/7 · 89.2분 연속 운전)
+
+셀 473 검사 → 467 분류 → 413 적재 → 팔레트 104 출고, 적재 셀 ID ↔ 측정 기록 100% (413/413), DB 이벤트 1,398건.
+검증 기준 5개 중 달성 2 · 조정 2 · 미달 1 ([acceptance.sql](docs/final/acceptance.sql), [run-16.txt](docs/final/run-16.txt)).
+
+| 산출물 | 위치 |
+|---|---|
+| 최종 발표 deck | [docs/final/deck/deck_final.html](docs/final/deck/deck_final.html) (`assemble.py`로 생성, `bundle.py`로 단일 파일) |
+| 시연 영상 | [docs/final/video/](docs/final/video/) — `cards.py` → `build.py` → `narrate.py` (영상 원본은 Drive `00_temp/dtwin`) |
+| 검증 쿼리 · 결과 | [docs/final/acceptance.sql](docs/final/acceptance.sql), `run-14/16/17/19.txt` |
+| 통합 시운전 기록 | [docs/final/packout3-integration.md](docs/final/packout3-integration.md) |
+| 중간보고 | [docs/midterm/](docs/midterm/), 초안 [docs/report/](docs/report/) |
+| 계획서 | [docs/plan_v0.18.hwp](docs/plan_v0.18.hwp) |
 
 ## 팀 최종 통합본 실행
 
@@ -30,32 +45,39 @@ GX Works2나 실물 Q03UDE가 구동하는 것이 아니다. `plc/softplc.py`가
 ## 폴더 구조
 
 ```
-docs/                 방향·결정 문서, 계획서
-  plan_v0.x.hwp       계획서 (가장 높은 번호가 최신, v0.17부터 hwp만)
-  design-notes.md     계획서에서 뺀 상세 규칙 (구현 참고용)
-  interface.md        PLC 디바이스 배정, Python 브리지 신호 규약 (초안)
-  open-decisions.md   사람이 정해 줘야 하는 것 + 제안, 일정 제안
-  abnormal-cases.md   비정상 상황 시험 8건 (재현·기대 동작·복구)
-  analysis/           PLC 없이 돌리는 분석 (세트 편차 비교 시뮬 등)
-  assets/cellect-*    팀 로고 (워드마크, 흰색 워드마크, 프사용 512px)
-  assets/hwp/         계획서 그림 (html 원본과 png)
-  tools/hwp/          계획서 hwp 생성 도구
-  archive/            지나간 버전 (참고용)
-factoryio/
-  scenes/             Factory I/O 씬 파일 (.factoryio)
-  tools/              씬 파일을 텍스트로 만드는 스크립트
+공통 브리지.pyw       팀 최종 통합본 실행기 (GX 프로젝트 열기 · 씬 열기 · 브리지 ON)
+team_final.py         같은 실행을 명령행으로
+bridge/               PLC ↔ Factory I/O ↔ 공용 DB 브리지 (표준 라이브러리만, README 참고)
+  drivers/            Modbus · MX Component · 메모리 드라이버
+  config/             라인·씬별 설정 (toml)
 plc/
-  tagmap.md           Factory I/O 주소 <-> PLC 디바이스 (씬과 같이 생성됨)
-  line_v0.csv         GX Works2에서 읽어 들이는 래더 (명령어 목록)
-  line_v0.txt         같은 래더를 설명과 함께 읽는 용도
-  tools/              래더 생성 스크립트
+  team_single_cpu/    최종 단일 CPU 프로젝트 Team_2A.gxw (MAIN · SORTER · PACKOUT)
+  role1~3/            역할별 래더와 통합 전 패치
+factoryio/
+  scenes/             Factory I/O 씬 (최종: line_2a_packout3.factoryio)
+  tools/              씬 생성·수정 스크립트
+docs/
+  final/              최종 발표 · 영상 · 검증 쿼리 · run 결과
+  scada/              Grafana 대시보드 생성기 · 프로비저닝 · DB 연동
+  hmi/                GP-Pro EX 작화 (4.08 프로젝트 · 화면 png)
+  midterm/ report/    중간보고 (발표 · 보고서)
+  analysis/           PLC 없이 돌리는 분석 (세트 편차 시뮬 등)
+  tools/hwp/          계획서 · 보고서 hwp 생성 도구
+  archive/            지나간 버전
 ```
 
-아직 안 정해져서 안 만든 폴더 (정해지면 추가):
+## C 프로젝트로 가져갈 것
 
-- `collector/` PLC 값 읽어서 DB에 쌓는 파이썬 수집기
-- `web/` 대시보드, 셀 이력 조회 화면
-- `db/` 테이블 스키마 (B팀과 공유)
+| 가져갈 것 | 위치 | 메모 |
+|---|---|---|
+| 브리지 골격 | `bridge/` (`core` · `drivers` · `tags` · `collect`) | 스캔·쓰기 큐·드라이버 분리 구조는 그대로 쓸 수 있다. 2A 전용인 `lanes` · `rework` · `grade_id`는 빼고 시작 |
+| 공용 DB 기록 | `bridge/collect.py` + 별도 `battery-db` 저장소 | 로컬 outbox → HTTPS `POST /events`. 이벤트 이름 규칙(`cell.*`, `alarm.*`, `hmi.command`)과 `R<run>-<번호>` ID 규칙 재사용. VM 주소·키는 저장소에 넣지 않는다 |
+| 검증 쿼리 방식 | `docs/final/acceptance.sql` | 계획서 기준마다 쿼리 1개, run 번호만 바꿔 같은 쿼리로 재판정 |
+| Grafana | `docs/scada/` | 대시보드를 스크립트로 생성 · 읽기 전용 계정 · SSH 터널 |
+| Factory I/O 씬 도구 | `factoryio/tools/` | 씬 XML을 스크립트로 수정 (비전 추가, 레이아웃 병합) |
+| 발표 · 영상 도구 | `docs/final/deck/`, `docs/final/video/` | HTML deck 생성, 셀 ID 말풍선 추적, TTS 내레이션 · 자막 · BGM |
+
+배운 것: PLC를 역할별로 따로 만들고 마지막 이틀(12/6~7)에 단일 CPU로 합쳤더니 커밋 139개 중 54개(39%)가 그 통합 시운전에 들었다. C에서는 처음부터 한 프로젝트 · 한 씬에 주소 대역을 나눠 붙이고, 매일 통합 run을 돌린다.
 
 ## 규칙
 
